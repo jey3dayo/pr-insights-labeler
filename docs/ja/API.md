@@ -126,46 +126,46 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 
 ### ラベル設定パラメータ
 
-#### `apply_size_labels`
+#### `size_enabled`
 
 - **型**: `string` (boolean)
 - **必須**: ❌
 - **デフォルト**: `"true"`
-- **説明**: 内部パラメータです（PR Insights Labeler のサイズラベルが自動で適用されます）
+- **説明**: サイズラベルの付与を切り替えます
 - 使用例:
 
   ```yaml
-  apply_size_labels: "true"
+  size_enabled: "true"
   ```
 
-#### `size_label_thresholds`
+#### `size_thresholds`
 
 - **型**: `string` (JSON)
 - **必須**: ❌
-- **デフォルト**: `'{"S": {"additions": 100, "files": 10}, "M": {"additions": 500, "files": 30}, "L": {"additions": 1000, "files": 50}}'`
-- **説明**: 内部パラメータです（サイズラベルのしきい値は `.github/pr-labeler.yml` で設定してください）
+- **デフォルト**: `'{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}'`
+- **説明**: 追加行数に基づくサイズラベルのしきい値を指定します
 - バリデーション:
-  - `S`、`M`、`L` の3つのサイズ定義が必須です
-  - 各サイズに `additions` と `files` フィールドが必須です
-  - 値は非負の整数のみ指定できます
-  - `additions` と `files` のそれぞれについて、`S ≤ M ≤ L` の単調性を満たす必要があります
+  - `small`、`medium`、`large`、`xlarge` の4つのしきい値が必須です
+  - 各値は非負の数値で、`small < medium < large < xlarge` の順に指定します
 - 使用例:
 
   ```yaml
-  size_label_thresholds: '{"S": {"additions": 50, "files": 5}, "M": {"additions": 200, "files": 15}, "L": {"additions": 500, "files": 30}}'
+  size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
   ```
 
 - エラーパターン:
-  - 必須フィールド欠如: `Missing required size thresholds (S, M, L)`
-  - 単調性違反: `Size thresholds must be monotonic (S ≤ M ≤ L for additions)`
-  - 負の値: `Threshold values for size S must be non-negative`
+  - 必須フィールドの欠如や型の不一致: `Missing or invalid required size thresholds (small, medium, large, xlarge)`
+  - 順序の違反: `size.thresholds.small (200) must be less than medium (200)`
+  - 負の値: `Size threshold values must be non-negative`
+
+複雑度・カテゴリ・リスク・ディレクトリのラベル入力は[設定ガイド](../en/configuration.md#input-parameters)を参照してください。
 
 #### `large_files_label`
 
 - **型**: `string`
 - **必須**: ❌
 - **デフォルト**: `"auto/large-files"`
-- **説明**: ファイルサイズまたは行数の制限違反を検出した際に付与するラベル名です
+- **説明**: ファイルサイズの制限違反を検出した際に付与するラベル名です
 - 使用例:
 
   ```yaml
@@ -185,6 +185,20 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
   too_many_files_label: "auto/too-many-files"
   too_many_files_label: "too-large-pr"
   ```
+
+#### `too_many_lines_label`
+
+- **型**: `string`
+- **必須**: ❌
+- **デフォルト**: `"auto/too-many-lines"`
+- **説明**: ファイル行数の制限違反を検出した際に付与するラベル名です
+
+#### `excessive_changes_label`
+
+- **型**: `string`
+- **必須**: ❌
+- **デフォルト**: `"auto/excessive-changes"`
+- **説明**: PR 全体の追加行数の制限違反を検出した際に付与するラベル名です
 
 ---
 
@@ -226,8 +240,8 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - **型**: `string` (`""` | `"true"` | `"false"`)
 - **必須**: ❌
 - **デフォルト**: `""`（無効）
-- **説明**: 大きなファイル（`auto/large-files` ラベルまたはサイズ違反）を検出したときにワークフローを失敗させます
-- **判定条件**: `auto/large-files` ラベルが付与された場合、または実際のファイルサイズ違反が検出された場合
+- **説明**: ファイルサイズまたはファイル行数の上限に違反した場合にワークフローを失敗させます
+- **判定条件**: 有効なチェックに対し、対応する違反があるか、`large_files_label` または `too_many_lines_label` で指定したラベルが PR に付いている場合
 - 使用例:
 
   ```yaml
@@ -241,7 +255,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - **必須**: ❌
 - **デフォルト**: `""`（無効）
 - **説明**: ファイル数超過（`auto/too-many-files` ラベルまたはファイル数違反）を検出したときにワークフローを失敗させます
-- **判定条件**: `auto/too-many-files` ラベルが付与された場合、または実際のファイル数違反が検出された場合
+- **判定条件**: `pr_files_limit_enabled` が有効で、ファイル数違反があるか、`too_many_files_label` で指定したラベルが PR に付いている場合
 - 使用例:
 
   ```yaml
@@ -600,18 +614,18 @@ JSON の解析やバリデーションに失敗したときに発生するエラ
 2. 必須フィールドの欠如:
 
    ```
-   [ParseError] Missing required size thresholds (S, M, L)
+   [ParseError] Missing or invalid required size thresholds (small, medium, large, xlarge)
    ```
 
-   **対処**: `S`、`M`、`L` のすべてを定義してください。
+   **対処**: `small`、`medium`、`large`、`xlarge` のすべてを数値で定義してください。
 
 3. 単調性の違反:
 
    ```
-   [ParseError] Size thresholds must be monotonic (S ≤ M ≤ L for additions)
+   [ParseError] size.thresholds.small (200) must be less than medium (200)
    ```
 
-   **対処**: `S ≤ M ≤ L` の順序を満たすように値を設定してください。
+   **対処**: `small < medium < large < xlarge` の順に指定してください。
 
 ### GitHubAPIError
 
@@ -942,7 +956,7 @@ createConfigurationError(
 const error = createConfigurationError('file_size_limit', '10KB 20MB');
 
 // 翻訳版 (JA: "設定フィールドが無効です: file_size_limit")
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createConfigurationError('file_size_limit', '10KB 20MB');
 
 // カスタムメッセージ版
@@ -978,7 +992,7 @@ createGitHubAPIError(
 const error = createGitHubAPIError('API request failed', 404);
 
 // JA: "GitHub APIエラー: APIリクエストが失敗しました"
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createGitHubAPIError('APIリクエストが失敗しました', 404);
 ```
 
@@ -1014,7 +1028,7 @@ createFileSystemError(
 const error = createFileSystemError('/path/to/file', 'read');
 
 // JA: "ファイルの読み込みに失敗しました: /path/to/file"
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createFileSystemError('/path/to/file', 'read');
 
 // EN: "File not found: /missing.ts"
@@ -1046,7 +1060,7 @@ createParseError(
 const error = createParseError('100XYZ');
 
 // JA: "無効な形式: 100XYZ"
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createParseError('100XYZ');
 
 // カスタムメッセージ（JSONパースエラー用）
@@ -1077,7 +1091,7 @@ createFileAnalysisError(file: string): FileAnalysisError
 const error = createFileAnalysisError('src/test.ts');
 
 // JA: "ファイルの分析に失敗しました: src/test.ts"
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createFileAnalysisError('src/test.ts');
 ```
 
@@ -1087,7 +1101,7 @@ const errorJa = createFileAnalysisError('src/test.ts');
 
 ```typescript
 createDiffError(
-  source: 'local-git' | 'github-api',
+  source: 'local-git' | 'github-api' | 'both',
   customMessage?: string
 ): DiffError
 ```
@@ -1101,7 +1115,7 @@ createDiffError(
 const error = createDiffError('local-git', 'git command failed');
 
 // JA: "差分の取得に失敗しました: gitコマンドが失敗しました"
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createDiffError('local-git', 'gitコマンドが失敗しました');
 ```
 
@@ -1122,7 +1136,7 @@ createPatternError(pattern: string): PatternError
 const error = createPatternError('*.invalid');
 
 // JA: "無効なパターン: *.invalid"
-initializeI18n({ language: 'ja' } as Config);
+initializeI18n('ja');
 const errorJa = createPatternError('*.invalid');
 ```
 
@@ -1255,14 +1269,14 @@ export const createMyNewError = (detail: string, customMessage?: string): MyNewE
 ```typescript
 describe('MyNewError', () => {
   it('should return English message', () => {
-    initializeI18n({ language: 'en' } as Config);
+    initializeI18n('en');
     const error = createMyNewError('test detail');
     expect(error.message).toContain('My new error message');
     expect(error.message).toContain('test detail');
   });
 
   it('should return Japanese message', () => {
-    initializeI18n({ language: 'ja' } as Config);
+    initializeI18n('ja');
     const error = createMyNewError('テスト詳細');
     expect(error.message).toContain('新しいエラーメッセージ');
     expect(error.message).toContain('テスト詳細');
@@ -1273,7 +1287,7 @@ describe('MyNewError', () => {
 #### ステップ5: 型定義を再生成する
 
 ```bash
-pnpm build
+pnpm run generate:i18n-types
 ```
 
 このコマンドにより `scripts/generate-i18n-types.ts` が実行され、翻訳キーの型定義が自動で更新されます。
@@ -1348,14 +1362,14 @@ throw createConfigurationError('field', value);
 describe('Error Factory i18n', () => {
   // 英語テスト
   it('should return English message', () => {
-    initializeI18n({ language: 'en' } as Config);
+    initializeI18n('en');
     const error = createXxxError(...);
     expect(error.message).toContain('Expected English text');
   });
 
   // 日本語テスト
   it('should return Japanese message', () => {
-    initializeI18n({ language: 'ja' } as Config);
+    initializeI18n('ja');
     const error = createXxxError(...);
     expect(error.message).toContain('期待される日本語テキスト');
   });
@@ -1387,7 +1401,7 @@ describe('Error Factory i18n', () => {
 
 #### Q2: 翻訳リソースに新しいキーを追加したあと、型エラーが出ます
 
-**A**: `pnpm build` を実行して型定義を再生成してください。`scripts/generate-i18n-types.ts` により翻訳キーの型定義が自動で更新されます。
+**A**: `pnpm run generate:i18n-types` を実行してください。`scripts/generate-i18n-types.ts` が翻訳キーの型定義を更新します。
 
 #### Q3: 既存のエラーメッセージを翻訳対応にする手順を教えてください
 
@@ -1402,8 +1416,8 @@ describe('Error Factory i18n', () => {
 **A**: 現在は `en` と `ja` のみをサポートしています。新しい言語を追加する場合は、次の3箇所を更新してください。
 
 1. `src/locales/{lang}/` ディレクトリを追加します
-2. `src/types/i18n.d.ts` の `LanguageCode` に言語コードを追加します
-3. `src/i18n.ts` の `normalizeLanguageCode` 関数を更新します
+2. `scripts/generate-i18n-types.ts` の `LanguageCode` に言語コードを追加し、`pnpm run generate:i18n-types` を実行します
+3. `src/i18n.ts` のリソース登録と `normalizeLanguageCode` を更新します
 
 #### Q5: エラーメッセージに複数の変数を埋め込めますか？
 
@@ -1424,9 +1438,9 @@ t('errors', 'myError', { file: 'test.ts', line: 42, message: 'syntax error' });
 
 ## 📚 関連ドキュメント
 
-- [README.md](../README.md) - 基本的な使用方法
+- [README.ja.md](../../README.ja.md) - 基本的な使用方法
 - [action.yml](../../action.yml) - アクション定義
-- [pattern-matcher.ts](../../src/pattern-matcher.ts) - デフォルト除外パターン一覧
+- [default-excludes.ts](../../src/configs/default-excludes.ts) - デフォルト除外パターン一覧
 - [src/errors/factories.ts](../../src/errors/factories.ts) - エラーファクトリー実装
 - [src/locales/](../../src/locales/) - 翻訳リソース
 - [**tests**/error-factories-i18n.test.ts](../../__tests__/error-factories-i18n.test.ts) - i18n テスト

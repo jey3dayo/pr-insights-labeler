@@ -69,6 +69,7 @@ Complete reference for all input parameters, output variables, and configuration
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     large_files_label: "violations/large-files"
     too_many_files_label: "violations/too-many-files"
     excessive_changes_label: "violations/excessive-changes"
@@ -81,21 +82,21 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 | Parameter | Required | Default | Description |
 | ----------------------- | -------- | ------------------------------------ | --------------------------------------------------- |
 | `size_enabled` | ❌ | `true` | Enable size labels (size/small, size/medium, etc.) |
-| `size_thresholds` | ❌ | `{"small": 200, "medium": 500, ...}` | Size label thresholds (JSON, additions-based) |
+| `size_thresholds` | ❌ | `{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}` | Size label thresholds (JSON, additions-based) |
 | `complexity_enabled` | ❌ | `false` | Enable complexity labels (complexity/medium, high) |
 | `complexity_thresholds` | ❌ | `{"medium": 15, "high": 30}` | Complexity label thresholds (JSON) |
-| `category_enabled` | ❌ | `true` | Enable category labels (category/tests, docs, etc.) |
+| `category_enabled` | ❌ | `true` | Enable category labels (`category/tests`, `category/documentation`, etc.) |
 | `risk_enabled` | ❌ | `true` | Enable risk labels (risk/high, risk/medium) |
 
 ### Examples
 
 ```yaml
-# Default: All labels enabled
+# Default: Size, category, and risk labels enabled
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
-# Disable complexity labels only
+# Keep complexity labels disabled
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -106,7 +107,7 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
-    size_thresholds: '{"small": 50, "medium": 200, "large": 500}'
+    size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
     complexity_enabled: "true"
     complexity_thresholds: '{"medium": 15, "high": 30}'
     category_enabled: "false"
@@ -132,22 +133,26 @@ These parameters control workflow failures based on applied labels or actual vio
 # Pattern 1: Strict file size checking
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_large_files: "true"
 
 # Pattern 2: Strict file count checking
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_too_many_files: "true"
 
 # Pattern 3: Fail if PR size is "large" or above
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_pr_size: "large"
     size_enabled: "true"  # fail_on_pr_size requires size_enabled
 
 # Pattern 4: Combined strict mode
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_large_files: "true"
     fail_on_too_many_files: "true"
     fail_on_pr_size: "xlarge"
@@ -168,6 +173,7 @@ These parameters control workflow failures based on applied labels or actual vio
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     additional_exclude_patterns: |
       **/*.generated.ts
       **/*.gen.go
@@ -282,7 +288,7 @@ complexity_thresholds: '{"medium": 10, "high": 20}'
 
 Risk labels assess the potential impact and safety of PR changes. The evaluation considers:
 
-1. **CI Status** (when available)
+1. **CI Status** (when available and enabled)
 2. File Change Patterns
 3. Commit Message Analysis
 
@@ -290,11 +296,8 @@ Risk labels assess the potential impact and safety of PR changes. The evaluation
 
 **`risk/high`** is applied when:
 
-- **CI checks failed** (tests, type-check, build, or lint)
-- New feature in core functionality without test files
-  - Detected by commit messages starting with `feat:`, `feat(`, `feature:`, or `feature(`
-  - Changes in `core_paths` (default: `src/**`)
-  - No test files added (`*.test.ts`, `*.spec.ts`, `__tests__/**`)
+- A monitored CI check failed (tests, type-check, build, or lint)
+- A file matches `core_paths` (default `src/**`), `high_if_no_tests_for_core` is enabled, and the PR changes no recognized test files. Recognized test files include paths under `tests/` or `__tests__/` and `.test` or `.spec` files ending in `.ts`, `.tsx`, `.js`, or `.jsx`.
 
 **`risk/medium`** is applied when:
 
@@ -306,13 +309,9 @@ Risk labels assess the potential impact and safety of PR changes. The evaluation
 
 #### No risk label
 
-- Refactoring with all CI passed
+- Refactoring with all four monitored CI check types passing takes precedence over path-based risk rules.
   - Detected by commit messages starting with `refactor:` or `refactor(`
-  - All CI checks succeeded
-- Documentation-only changes
-  - Detected by commit messages starting with `docs:` or `docs(`
-- Test-only changes
-  - Detected by commit messages starting with `test:` or `test(`
+- Changes that match no risk rule, such as documentation-only or test-only changes outside `config_files` when monitored CI checks do not fail.
 
 #### Default Risk Configuration
 
@@ -351,10 +350,9 @@ risk:
 
 ### Q: How do I avoid `risk/high` for new features?
 
-**A:** Add test files in the same PR:
+**A:** Add a recognized test file in the same PR to avoid the core-without-tests rule. A monitored CI failure can still trigger `risk/high`.
 
 ```yaml
-# This will not get risk/high
 files:
   - src/features/new-feature.ts      # New feature
   - src/features/new-feature.test.ts # Test file added ✅
@@ -366,10 +364,10 @@ This action writes analysis results to the GitHub Actions workflow summary page 
 
 ### Display Content
 
-- 📊 **Basic Metrics**: Total additions, file count, excluded files, execution time
+- 📊 **Basic Metrics**: Total additions, file count, and excluded files
 - ⚠️ **Violation Details**: Detailed table of files exceeding size/line limits
 - 📈 **Large Files List**: Top 100 files (sorted by size)
-- 🕐 **Execution Time**: ISO 8601 format (UTC)
+- 🕐 **Analysis Time**: Timestamp in UTC
 
 ### Size Limits and Behavior
 
@@ -384,6 +382,7 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
     enable_summary: "false"  # Disable summary output
 ```
 
@@ -424,9 +423,10 @@ The following files are automatically excluded from analysis:
 - **Build artifacts**: `dist/**`, `build/**`, `.next/**`, `out/**`, `target/**`
 - **Minified files**: `*.min.js`, `*.min.css`, `*.bundle.js`
 - **Source maps**: `*.map`
-- **Binary files**: Images (`.png`, `.jpg`, `.gif`, etc.), Videos, Executables
+- **Binary files**: Images (`.png`, `.jpg`, `.gif`, etc.), videos, and executables are detected separately from the default exclusion patterns
 - **Cache**: `.cache/**`, `.turbo/**`, `.parcel-cache/**`
-- **Generated files**: `*.generated.*`, `*.gen.ts`, `*.gen.go`
+- **Generated files**: `*.generated.*`, `*.gen.ts`, `*.gen.js`
+- **Test files**: `**/__tests__/**`, `**/*.test.ts`, `**/*.spec.ts`, and snapshots (`**/__snapshots__/**`, `**/*.snap`)
 - **Test coverage**: `coverage/**`, `.nyc_output/**`
 - **IDE/Editor**: `.vscode/**`, `.idea/**`
 - **Spec-driven metadata**: `.claude/**`, `.codex/**`, `.kiro/**`, `.agents/**`
@@ -441,6 +441,8 @@ The following files are automatically excluded from analysis:
 You can customize PR Insights Labeler behavior by creating `.github/pr-labeler.yml`.
 
 ### File Structure
+
+See the [Category Guide](categories.md) for detailed information about default categories and custom category creation.
 
 ```yaml
 # .github/pr-labeler.yml
@@ -457,9 +459,6 @@ size:
     xlarge: 1500   # Extra large PR threshold (default: 3000)
 
 # Category label settings
-
-See the [Category Guide](categories.md) for detailed information about default categories and custom category creation.
-
 categories:
   - label: "category/tests"
     patterns:
@@ -536,4 +535,4 @@ PR Insights Labeler works immediately with default settings even without `.githu
 
 - [Advanced Usage Guide](advanced-usage.md) - Real-world examples and advanced configurations
 - [Troubleshooting Guide](troubleshooting.md) - Common issues and solutions
-- [Main README](../README.md) - Quick start and overview
+- [Main README](../../README.md) - Quick start and overview

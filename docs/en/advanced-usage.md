@@ -552,7 +552,9 @@ Localization resolves through the priority chain described in the [Configuration
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     language: ja
+```
 
+```yaml
 # Repo-wide default with multilingual display names
 # (still overridden by workflow input)
 # .github/pr-labeler.yml
@@ -565,7 +567,9 @@ categories:
     display_name:
       en: 'Test Files'
       ja: 'テストファイル'
+```
 
+```yaml
 # Environment fallback when input/config omit language
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
@@ -594,4 +598,4 @@ categories:
 
 - [Configuration Guide](configuration.md) - Complete input parameters reference
 - [Troubleshooting Guide](troubleshooting.md) - Common issues and solutions
-- [Main README](../README.md) - Quick start and overview
+- [Main README](../../README.md) - Quick start and overview

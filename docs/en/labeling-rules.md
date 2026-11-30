@@ -17,7 +17,7 @@ This guide summarizes how PR Insights Labeler assigns each label family. Use it 
 | Complexity        | `complexity/*` | ESLint cyclomatic complexity evaluation               |
 | Policy Violations | `auto/*`       | Workflow limit breaches (file count/size/etc.)        |
 
-All families can be individually enabled via workflow inputs (see `size_enabled`, `category_enabled`, `risk_enabled`, `complexity_enabled`). Labels are additive—multiple families can trigger simultaneously.
+Enable or disable the size, category, risk, and complexity checks with `size_enabled`, `category_enabled`, `risk_enabled`, and `complexity_enabled`. Each limit has its own `*_limit_enabled` input. Multiple label families can apply to the same PR.
 
 ## Size Labels (`size/*`)
 
@@ -33,25 +33,25 @@ All families can be individually enabled via workflow inputs (see `size_enabled`
 ## Category Labels (`category/*`)
 
 - Determined by file path globs. Multiple categories can be set because matching is additive.
-- Default mappings (see `docs/en/categories.md` for full details):
-  - Tests (`__tests__/**`, `**/*.test.ts(x)`) → `category/tests`
-  - CI/CD (`.github/workflows/**`) → `category/ci-cd`
-  - Documentation (`docs/**`, `*.md` excluding specs) → `category/documentation`
+- Default mappings (see the [Category Guide](categories.md) for full details):
+  - Tests (`__tests__/**`, `**/*.test.ts`, `**/*.test.tsx`) → `category/tests`
+  - CI/CD (`.github/workflows/**`, `.gitlab-ci.yml`) → `category/ci-cd`
+  - Documentation (`docs/**`, `**/*.md` excluding specs) → `category/documentation`
   - Config (`*.config.*`, `tsconfig.json`, `action.yml`, etc.) → `category/config`
   - Specs (`.kiro/**`, `specs/**`) → `category/spec`
   - Dependencies (`package.json`, lockfiles) → `category/dependencies`
   - Feature code (`src/features/**`, `src/components/**`) → `category/feature`
-  - Infrastructure (`.github/**`, `Dockerfile`, `terraform/**`) → `category/infrastructure`
+  - Infrastructure (`Dockerfile*`, `terraform/**`, `k8s/**`) → `category/infrastructure`
   - Security (`**/auth*/**`, `.env*`, `secrets/**`) → `category/security`
-- Add your own `path_labels` entries for extra categories.
+- Define your own entries in `categories` in `.github/pr-labeler.yml`.
 
 ## Risk Labels (`risk/*`)
 
 - Evaluate change impact using CI signals, core path coverage, and commit intent.
-- `risk/high` triggers when any CI check fails or when a `feat:*` change touches `src/**` without matching tests (`*.test.ts`, `*.spec.ts`, `__tests__/**`).
+- `risk/high` triggers when a monitored CI check fails or when a PR changes a core file (default `src/**`) without any recognized test files, with the corresponding checks enabled.
 - `risk/medium` triggers for configuration-heavy updates (e.g., `.github/workflows/**`, `package.json`, `tsconfig.json`, or any `config_files` glob).
-- No risk label is applied for `docs:*`, `test:*`, or `refactor:*` changes with passing CI.
-- Configure via the `risk` block in `.github/pr-labeler.yml` (see `docs/en/configuration.md`).
+- Refactoring with all four monitored CI check types passing takes precedence over path-based risk rules. Other changes receive no risk label when none of the rules match.
+- Configure the `risk` block in `.github/pr-labeler.yml`. See [Risk Labels](configuration.md#risk-labels) for the full rules.
 
 ## Complexity Labels (`complexity/*`)
 
@@ -78,6 +78,6 @@ All families can be individually enabled via workflow inputs (see `size_enabled`
 
 ## Where to Go Next
 
-- `docs/en/configuration.md` – All inputs and label customization knobs.
-- `docs/en/categories.md` – In-depth explanations and pattern tables for every category label.
-- `docs/en/advanced-usage.md` – Edge cases (fork PRs, strict policies, localization).
+- [Configuration Guide](configuration.md) – All inputs and label customization options.
+- [Category Guide](categories.md) – In-depth explanations and pattern tables for every category label.
+- [Advanced Usage Guide](advanced-usage.md) – Fork PRs, strict policies, and localization.

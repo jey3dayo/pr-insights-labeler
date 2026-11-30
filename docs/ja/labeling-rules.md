@@ -19,7 +19,7 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
 |ポリシー違反|`auto/*`|設定した制限値の超過検出|
 <!-- prettier-ignore-end -->
 
-各ファミリーはワークフロー入力（`size_enabled` など）で個別に有効・無効を切り替えられます。ラベルは加算方式のため、複数の種類が同時に付与されます。
+ラベル種別はワークフロー入力（`size_enabled` など）で切り替えられます。ポリシー違反は各制限の `*_limit_enabled` で切り替えます。異なる種別のラベルは同時に付与されます。
 
 ## サイズラベル (`size/*`)
 
@@ -43,21 +43,19 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
   - 仕様書（`.kiro/**`, `specs/**`）→ `category/spec`
   - 依存関係（`package.json`, ロックファイル類）→ `category/dependencies`
   - 機能コード（`src/features/**`, `src/components/**`）→ `category/feature`
-  - インフラ（`.github/**`, `Dockerfile`, `terraform/**`）→ `category/infrastructure`
+  - インフラ（`Dockerfile*`, `terraform/**`, `k8s/**` など）→ `category/infrastructure`
   - セキュリティ（`**/auth*/**`, `.env*`, `secrets/**`）→ `category/security`
-- 独自のカテゴリを追加したい場合は、`path_labels` に glob パターンとラベルの組を定義します。
+- 独自のカテゴリを追加する場合は、`.github/pr-labeler.yml` の `categories` にラベルと glob パターンを定義します。
 
 ## リスクラベル (`risk/*`)
 
 - CI の実行結果、コアパスに対するテストの有無、コミットメッセージを組み合わせて判定します。
 - 次のいずれかに該当すると `risk/high` が付与されます。
   - CI チェック（lint / type-check / test / build）のいずれかが失敗している場合
-  - `feat:` 系のコミットで `src/**` を変更しており、テスト（`*.test.ts`、`*.spec.ts`、`__tests__/**`）が含まれない場合
-- 次のいずれかに該当すると `risk/medium` が付与されます。
-  - `.github/workflows/**`、`package.json`、`tsconfig.json` などの設定ファイルが変更されている場合
-  - `risk.config_files` にマッチするパスが更新されている場合
-- `docs:`、`test:`、`refactor:` の変更で CI が成功している場合は、リスクラベルは付与されません。
-- 対象パスやしきい値は、`.github/pr-labeler.yml` の `risk` ブロックで調整できます。
+  - `risk.high_if_no_tests_for_core` が有効で、コアパス（デフォルトは `src/**`）に変更があり、テストの変更が含まれない場合
+- 高リスクの条件に該当せず、`risk.config_files` に一致するファイルが変更されている場合、`risk/medium` が付与されます。デフォルトの対象は `.github/workflows/**`、`package.json`、`tsconfig.json` です。
+- 変更種別が `refactor` で、テスト・型チェック・ビルド・lint がすべて成功している場合は、リスクラベルの付与をスキップします。
+- 対象パスや判定条件は、`.github/pr-labeler.yml` の `risk` ブロックで調整できます。
 
 ## 複雑度ラベル (`complexity/*`)
 
@@ -79,7 +77,7 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
 
 ## ラベル自動作成
 
-- `always-auto-create-labels` 仕様により、必要なラベルは常に自動で作成されます。色や説明文を手作業で設定する必要はありません。
+- 必要なラベルはデフォルトで自動作成されます。`.github/pr-labeler.yml` の `labels.create_missing: false` で通常のラベルの自動作成を止められます。ディレクトリベースのラベル付与にはこの設定は適用されません。
 - ラベルの作成に失敗しないよう、ワークフローの権限に `pull-requests: write` を含めてください。
 
 ## 参考ドキュメント

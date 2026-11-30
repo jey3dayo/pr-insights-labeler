@@ -24,7 +24,7 @@ PR Insights Labeler provides 9 default categories:
 | `category/spec` | Specification documents | `.kiro/**`, `.specify/**` | 仕様 |
 | `category/dependencies` | Dependency management files | `package.json`, lock files | 依存関係 |
 | `category/feature` | New feature implementations | `src/features/**`, `src/components/**` | 新機能 |
-| `category/infrastructure` | Infrastructure and DevOps | `.github/**`, `Dockerfile`, `terraform/**` | インフラ |
+| `category/infrastructure` | Infrastructure and DevOps | `Dockerfile*`, `terraform/**`, `k8s/**` | インフラ |
 | `category/security` | Security-related changes | `**/auth*/**`, `.env*`, `secrets/**` | セキュリティ |
 
 ## Category Details
@@ -66,11 +66,11 @@ PR Insights Labeler provides 9 default categories:
 
 - GitHub Actions workflows
 - CI configuration files
-- Deployment scripts
 
 #### Patterns
 
 - `.github/workflows/**` - GitHub Actions workflow files
+- `.gitlab-ci.yml`, `.circleci/**`, `Jenkinsfile`, `.travis.yml`, `azure-pipelines.yml`, `.buildkite/**` - Other CI/CD configs
 
 #### Use Cases
 
@@ -230,9 +230,9 @@ PR Insights Labeler provides 9 default categories:
 
 #### Exclude Patterns
 
-- `**/*.test.*` - Test files (classified as `category/tests`)
-- `**/*.spec.*` - Spec files (classified as `category/tests`)
-- `**/__tests__/**` - Test directories (classified as `category/tests`)
+- `**/*.test.*` - Test files
+- `**/*.spec.*` - Spec files
+- `**/__tests__/**` - Test directories
 
 #### Use Cases
 
@@ -246,7 +246,7 @@ PR Insights Labeler provides 9 default categories:
 - `src/components/UserProfile.tsx`
 - `features/search/SearchBar.tsx`
 
-**Note**: Test files within feature/component directories are excluded and classified as `category/tests` instead.
+Test files within feature or component directories can receive `category/tests` when they also match its patterns.
 
 ### category/infrastructure
 
@@ -254,7 +254,6 @@ PR Insights Labeler provides 9 default categories:
 
 #### Detection Targets
 
-- GitHub configuration files
 - Container configuration files
 - Infrastructure as Code files
 - Tool version management files
@@ -262,7 +261,6 @@ PR Insights Labeler provides 9 default categories:
 
 #### Patterns
 
-- `.github/**` - GitHub configuration (issues, PR templates, etc.)
 - `Dockerfile*` - Docker container definitions
 - `docker-compose*` - Docker Compose files
 - `terraform/**` - Terraform IaC files
@@ -280,13 +278,10 @@ PR Insights Labeler provides 9 default categories:
 
 #### Example Matches
 
-- `.github/ISSUE_TEMPLATE/bug_report.md`
 - `Dockerfile`
 - `terraform/main.tf`
 - `k8s/deployment.yaml`
 - `.mise.toml`
-
-**Note**: `.github/workflows/**` also matches `category/ci-cd` and will receive both labels.
 
 ### category/security
 
@@ -363,8 +358,8 @@ PR Insights Labeler uses an **additive labeling policy**. If a PR contains chang
 
 A PR with these changes:
 
-- `src/features/authentication/login.ts` → `category/feature`
-- `src/features/authentication/login.test.ts` → `category/tests`
+- `src/features/search/query.ts` → `category/feature`
+- `src/features/search/query.test.ts` → `category/tests`
 - `README.md` → `category/documentation`
 
 Will receive all three labels: `category/feature`, `category/tests`, and `category/documentation`.
@@ -379,4 +374,4 @@ Will receive all three labels: `category/feature`, `category/tests`, and `catego
 
 - [Configuration Guide](configuration.md) - Detailed configuration options
 - [Advanced Usage](advanced-usage.md) - Custom category examples
-- [README](../README.md) - Project overview
+- [README](../../README.md) - Project overview

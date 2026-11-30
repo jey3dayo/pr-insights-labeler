@@ -119,7 +119,7 @@ PR Insights Labeler の新バージョンをリリースするための手順書
 - [ ] `dist/` ディレクトリがコミットされています
 
   ```bash
-  git status dist/
+  git ls-files --error-unmatch dist/index.js
   # 期待: dist/index.js が追跡されている
   ```
 
@@ -181,9 +181,9 @@ cat package.json | grep version
 vim package.json
 
 # または npm version コマンドを使用
-npm version patch  # 1.0.0 → 1.0.1
-npm version minor  # 1.0.0 → 1.1.0
-npm version major  # 1.0.0 → 2.0.0
+npm version patch --no-git-tag-version  # 1.0.0 → 1.0.1
+npm version minor --no-git-tag-version  # 1.0.0 → 1.1.0
+npm version major --no-git-tag-version  # 1.0.0 → 2.0.0
 ```
 
 ### Step 4: ビルドを実行する
@@ -399,10 +399,10 @@ pnpm build
 
 ```bash
 # テストを詳細モードで実行
-pnpm test -- --reporter=verbose
+pnpm run test:vitest --reporter=verbose
 
 # 特定のテストのみ実行
-pnpm test -- path/to/test.test.ts
+pnpm run test:vitest path/to/test.test.ts
 
 # カバレッジレポートを確認
 pnpm test:coverage
