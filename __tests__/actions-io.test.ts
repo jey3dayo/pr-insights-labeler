@@ -6,18 +6,13 @@ import {
   getActionInputs,
   getGitHubToken,
   logDebug,
-  logDebugI18n,
   logError,
-  logErrorI18n,
   logInfo,
-  logInfoI18n,
   logWarning,
-  logWarningI18n,
   setActionOutputs,
   setFailed,
 } from '../src/actions-io';
-import { resetI18n } from '../src/i18n';
-import { clearGitHubTokens, setupI18nTestEnglish, setupI18nTestJapanese } from './__fixtures__/index.js';
+import { clearGitHubTokens, setupI18nTestEnglish } from './__fixtures__/index.js';
 
 vi.mock('@actions/core');
 
