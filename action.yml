@@ -161,14 +161,14 @@ inputs:
 
   # 認証
   github_token:
-    description: "GitHub token for API access (required). Provide explicitly or ensure GITHUB_TOKEN/GH_TOKEN environment variable is set"
+    description: "GitHub token for API access (required)"
     required: true
 
 outputs:
   large_files:
     description: "JSON array of files exceeding the file size limit with violation details"
   pr_additions:
-    description: "Total lines added across analyzed files (excluded, binary, and failed files are not counted)"
+    description: "Total lines added in PR (files excluded by patterns, binary files, and files that failed analysis are not counted; files skipped by the file-count limit are counted)"
   pr_files:
     description: "Total number of files in PR (excluding removed files)"
   exceeds_file_size:

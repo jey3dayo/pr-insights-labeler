@@ -351,7 +351,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - **型**: `string`
 - **必須**: ✅
 - **説明**: GitHub API 認証に使用するトークンを指定します
-- **優先順位**: `github_token` 入力 > `GITHUB_TOKEN` 環境変数 > `GH_TOKEN` 環境変数
+- **補足**: 環境変数へのフォールバックはありません。`github_token` 入力が必須です
 - 権限要件:
   - `pull-requests: write` - ラベルの管理に必要です
   - `issues: write` - コメントの投稿に必要です
@@ -363,7 +363,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
   ```
 
 - エラーパターン:
-  - トークン未設定: `GitHub token is required. Set github_token input or GITHUB_TOKEN/GH_TOKEN environment variable`
+  - トークン未設定: `ConfigurationError`（GitHub token is required）
 
 ---
 
@@ -592,7 +592,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 
    ```
    [ConfigurationError] GitHub token is required.
-   Set github_token input or GITHUB_TOKEN/GH_TOKEN environment variable
    ```
 
    **対処**: `github_token` を明示的に設定してください。

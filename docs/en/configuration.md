@@ -29,7 +29,7 @@ Complete reference for all input parameters, output variables, and configuration
 
 | Parameter | Required | Default | Description |
 | -------------------- | -------- | ------- | --------------------------------------------------------------------- |
-| `github_token` | ✅ | - | GitHub token for API access (`${{ secrets.GITHUB_TOKEN }}`). If omitted, the `GITHUB_TOKEN` or `GH_TOKEN` environment variable is used |
+| `github_token` | ✅ | - | GitHub token for API access (`${{ secrets.GITHUB_TOKEN }}`) |
 | `file_size_limit` | ❌ | `100KB` | Maximum file size (e.g., `100KB`, `1.5MB`, `500000`) |
 | `file_size_limit_enabled` | ❌ | `true` | Enable per-file size checks (set to `false` to skip size-limit violations and labels) |
 | `file_lines_limit` | ❌ | `500` | Maximum lines per file (current file total lines, not diff additions) |
@@ -390,7 +390,7 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 | Variable | Type | Description | Example |
 | -------------------- | ------ | ----------------------------------------- | ----------------------------------------------------- |
 | `large_files` | string | JSON array of files exceeding the file size limit | `[{"file":"src/large.ts","actualValue":2000000,...}]` |
-| `pr_additions` | string | Total lines added across analyzed files (excluded, binary, and failed files are not counted) | `"150"` |
+| `pr_additions` | string | Total lines added in PR (files excluded by patterns, binary files, and files that failed analysis are not counted; files skipped by the file-count limit are counted) | `"150"` |
 | `pr_files` | string | Total number of files (excluding removed) | `"10"` |
 | `exceeds_file_size` | string | Whether any file exceeds size limit | `"true"` / `"false"` |
 | `exceeds_file_lines` | string | Whether any file exceeds line limit | `"true"` / `"false"` |
