@@ -275850,12 +275850,15 @@ async function handleSkipOrDelete(existingCommentId, token, context) {
 
 function github_label_utils_fetchCurrentLabels(token, owner, repo, pullNumber) {
     const octokit = getOctokit(token);
+    return fetchLabelsWithOctokit(octokit, { owner, repo, pullNumber }, 'Failed to get labels');
+}
+function fetchLabelsWithOctokit(octokit, context, errorPrefix) {
     return index_cjs/* ResultAsync */.EN.fromPromise(octokit.rest.issues.listLabelsOnIssue({
-        owner,
-        repo,
-        issue_number: pullNumber,
+        owner: context.owner,
+        repo: context.repo,
+        issue_number: context.pullNumber,
     }), (error) => {
-        return factories_createGitHubAPIError(`Failed to get labels: ${helpers_ensureError(error).message}`, extractErrorStatus(error));
+        return factories_createGitHubAPIError(`${errorPrefix}: ${helpers_ensureError(error).message}`, extractErrorStatus(error));
     }).map(response => response.data.map(label => label.name));
 }
 async function getCurrentLabels(token, context) {
@@ -281772,6 +281775,7 @@ async function tryAddLabel(octokit, context, label, result) {
 
 
 
+
 const MAX_RETRIES = 3;
 const INITIAL_RETRY_DELAY_MS = 1000;
 function applyLabels(token, context, decisions, config, managedLabels) {
@@ -281789,13 +281793,7 @@ function applyLabels(token, context, decisions, config, managedLabels) {
     });
 }
 function label_applicator_getCurrentLabels(octokit, context) {
-    return index_cjs/* ResultAsync */.EN.fromPromise(octokit.rest.issues.listLabelsOnIssue({
-        owner: context.owner,
-        repo: context.repo,
-        issue_number: context.pullNumber,
-    }), (error) => {
-        return factories_createGitHubAPIError(`Failed to get current labels: ${helpers_ensureError(error).message}`, extractErrorStatus(error));
-    }).map(response => response.data.map(label => label.name));
+    return fetchLabelsWithOctokit(octokit, context, 'Failed to get current labels');
 }
 function calculateLabelDiff(decisions, currentLabels, policies, managedLabels = []) {
     const toAdd = [];

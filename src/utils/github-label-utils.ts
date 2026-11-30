@@ -12,14 +12,22 @@ export function fetchCurrentLabels(
 ): ResultAsync<string[], GitHubAPIError> {
   const octokit = github.getOctokit(token);
 
+  return fetchLabelsWithOctokit(octokit, { owner, repo, pullNumber }, 'Failed to get labels');
+}
+
+export function fetchLabelsWithOctokit(
+  octokit: ReturnType<typeof github.getOctokit>,
+  context: PRContext,
+  errorPrefix: string,
+): ResultAsync<string[], GitHubAPIError> {
   return ResultAsync.fromPromise(
     octokit.rest.issues.listLabelsOnIssue({
-      owner,
-      repo,
-      issue_number: pullNumber,
+      owner: context.owner,
+      repo: context.repo,
+      issue_number: context.pullNumber,
     }),
     (error): GitHubAPIError => {
-      return createGitHubAPIError(`Failed to get labels: ${ensureError(error).message}`, extractErrorStatus(error));
+      return createGitHubAPIError(`${errorPrefix}: ${ensureError(error).message}`, extractErrorStatus(error));
     },
   ).map(response => response.data.map(label => label.name));
 }
