@@ -38,7 +38,8 @@ vi.mock('../../src/label-applicator', () => ({
   applyLabels: vi.fn(),
 }));
 
-vi.mock('../../src/ci-status.js', () => ({
+vi.mock('../../src/ci-status.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../src/ci-status.js')>()),
   getCIStatus: vi.fn(),
 }));
 
@@ -362,6 +363,24 @@ describe('workflow/stages/labeling', () => {
     expect(result.isOk()).toBe(true);
 
     expect(logInfoI18n).toHaveBeenCalledWith('directoryLabeling.noLabelsMatched');
+  });
+
+  it('skips risk reads when risk is disabled', async () => {
+    const ctx = {
+      ...context,
+      labelerConfig: { ...context.labelerConfig, risk: { ...context.labelerConfig.risk, enabled: false } },
+    };
+    expect((await applyLabelsStage(ctx, artifacts)).isOk()).toBe(true);
+    expect(getCIStatus).not.toHaveBeenCalled();
+    expect(octokitMock.paginate).not.toHaveBeenCalled();
+  });
+
+  it('skips commit reads when CI is unavailable or failed', async () => {
+    for (const status of [null, { tests: 'failed', typeCheck: 'passed', build: 'passed', lint: 'passed' }] as const) {
+      vi.mocked(getCIStatus).mockReturnValue(okAsync(status));
+      expect((await applyLabelsStage(context, artifacts)).isOk()).toBe(true);
+      expect(octokitMock.paginate).not.toHaveBeenCalled();
+    }
   });
 
   it('continues when CI status retrieval fails', async () => {

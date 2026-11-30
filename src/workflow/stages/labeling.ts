@@ -3,7 +3,7 @@ import type { Result } from 'neverthrow';
 import { ResultAsync } from 'neverthrow';
 
 import { getEnvVar, logDebugI18n, logErrorI18n, logInfoI18n, logWarning, logWarningI18n } from '../../actions-io';
-import { getCIStatus } from '../../ci-status.js';
+import { anyCIFailed, getCIStatus } from '../../ci-status.js';
 import { DEFAULT_CATEGORIES } from '../../configs/categories.js';
 import { convertCategoriesToDirectoryConfig } from '../../directory-labeler/category-to-directory-config.js';
 import type { LoadConfigError } from '../../directory-labeler/config-loader.js';
@@ -53,7 +53,7 @@ async function enrichContextWithCIStatus(
   extendedPRContext: PRContext,
 ): Promise<void> {
   const useCiStatus = labelerConfig.risk.use_ci_status ?? true;
-  if (!useCiStatus) {
+  if (!labelerConfig.risk.enabled || !useCiStatus) {
     return;
   }
 
@@ -75,6 +75,10 @@ async function enrichContextWithCIStatus(
   } else {
     logInfoI18n('ciStatus.notAvailable');
     logWarning(`CI status unavailable: ${ciStatusResult.error.message}`);
+  }
+
+  if (!extendedPRContext.ciStatus || anyCIFailed(extendedPRContext.ciStatus)) {
+    return;
   }
 
   const commitMessagesResult = await fetchCommitMessages(
