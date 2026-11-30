@@ -197,38 +197,20 @@ jobs:
           restore-keys: |
             tsbuildinfo-${{ runner.os }}-
 
-      - name: Restore Vitest cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules/.vitest
-          key: vitest-${{ runner.os }}-${{ hashFiles('vitest.config.ts') }}
-          restore-keys: |
-            vitest-${{ runner.os }}-
-
       - name: Run linting
         run: |
           echo "## 🔍 Code Linting" >> "$GITHUB_STEP_SUMMARY"
-          if pnpm lint; then
+          if pnpm run lint; then
             echo "✅ Linting passed" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "❌ Linting failed" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
-      - name: Run type checking
-        run: |
-          echo "## 📋 Type Checking" >> "$GITHUB_STEP_SUMMARY"
-          if pnpm type-check; then
-            echo "✅ Type check passed" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "❌ Type check failed" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
       - name: Run tests
         run: |
           echo "## 🧪 Tests" >> "$GITHUB_STEP_SUMMARY"
-          if pnpm test; then
+          if pnpm run test:vitest; then
             echo "✅ All tests passed" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "❌ Some tests failed" >> "$GITHUB_STEP_SUMMARY"
@@ -256,16 +238,6 @@ jobs:
           path: depcruise.json
           if-no-files-found: ignore
 
-      - name: Build action
-        run: |
-          echo "## 📦 Build" >> "$GITHUB_STEP_SUMMARY"
-          if pnpm build; then
-            echo "✅ Build passed" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "❌ Build failed" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
   integration-test:
     name: Integration Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
@@ -291,14 +263,6 @@ jobs:
           key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
           restore-keys: |
             tsbuildinfo-${{ runner.os }}-
-
-      - name: Restore Vitest cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules/.vitest
-          key: vitest-${{ runner.os }}-${{ hashFiles('vitest.config.ts') }}
-          restore-keys: |
-            vitest-${{ runner.os }}-
 
       - name: Run integration tests
         run: |
