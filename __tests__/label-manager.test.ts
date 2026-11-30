@@ -7,13 +7,7 @@ vi.mock('@actions/core');
 
 import type { Violations } from '../src/errors';
 import { initializeI18n, resetI18n } from '../src/i18n.js';
-import {
-  addLabels,
-  getCurrentLabels,
-  getCurrentPRLabels,
-  getDetailLabels,
-  removeLabels,
-} from '../src/label-manager';
+import { addLabels, getCurrentLabels, getCurrentPRLabels, getDetailLabels, removeLabels } from '../src/label-manager';
 
 describe('LabelManager', () => {
   let mockOctokit: any;

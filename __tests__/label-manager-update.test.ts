@@ -7,10 +7,7 @@ vi.mock('@actions/core');
 
 import type { AnalysisResult } from '../src/file-metrics';
 import { initializeI18n, resetI18n } from '../src/i18n.js';
-import {
-  LabelConfig,
-  updateLabels,
-} from '../src/label-manager';
+import { LabelConfig, updateLabels } from '../src/label-manager';
 
 describe('LabelManager (updateLabels)', () => {
   let mockOctokit: any;
