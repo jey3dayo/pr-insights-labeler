@@ -78,6 +78,7 @@ on:
 
 jobs:
   check:
+    runs-on: ubuntu-latest
     permissions:
       pull-requests: write
       issues: write
@@ -374,13 +375,12 @@ The file count reported by PR Insights Labeler differs from the file count shown
 
 ### Cause
 
-PR Insights Labeler automatically excludes certain files by default:
+The Summary distinguishes **Total Files** from **Files Analyzed**. The analyzed count omits files that are skipped by filters, binary detection, the file count limit, or analysis errors. Default exclusion patterns include:
 
 - Lock files (`package-lock.json`, `yarn.lock`, etc.)
 - Dependencies (`node_modules/**`, `vendor/**`, etc.)
 - Build artifacts (`dist/**`, `build/**`, etc.)
 - Minified files (`*.min.js`, `*.min.css`)
-- Binary files (images, videos, executables)
 
 ### Solutions
 
@@ -390,32 +390,20 @@ Review the [Default Exclude Patterns](configuration.md#default-exclude-patterns)
 
 #### 2. Disable Default Excludes
 
-If you want to analyze all files, disable default exclusions:
+To include paths normally skipped by default exclusion patterns, disable those patterns:
 
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
-    use_default_excludes: "false"  # Analyze all files
+    use_default_excludes: "false"
 ```
 
 ⚠️ **Warning**: This may significantly increase analysis time and include irrelevant files (lock files, build artifacts).
 
 #### 3. Verify Excluded Files
 
-Check GitHub Actions Summary for the "Excluded from Analysis" section:
-
-```
-📊 PR Metrics
-- Total Additions: 150 lines
-- Files Changed: 10 files
-- Excluded from Analysis: 5 files
-
-Excluded from Analysis:
-- package-lock.json (lock file)
-- dist/index.js (build artifact)
-- src/large.min.js (minified file)
-```
+Compare **Total Files**, **Files Analyzed**, and the skipped-file counts in the GitHub Actions Summary. Expand the excluded-files list to see the matching paths.
 
 ### Related
 
@@ -477,15 +465,7 @@ Error: Unable to process summary. Size exceeds limit.
 
 ### Enable Debug Logging
 
-Enable debug logging for detailed output:
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-  env:
-    ACTIONS_STEP_DEBUG: true  # Enable debug logging
-```
+Set the repository secret or variable `ACTIONS_STEP_DEBUG` to `true` and rerun the workflow. See [Enabling step debug logging](https://docs.github.com/en/actions/how-tos/monitor-workflows/enable-debug-logging#enabling-step-debug-logging).
 
 ### Check GitHub Actions Summary
 
@@ -578,4 +558,4 @@ Please include:
 
 - [Configuration Guide](configuration.md) - Complete input parameters reference
 - [Advanced Usage Guide](advanced-usage.md) - Real-world examples and advanced configurations
-- [Main README](../README.md) - Quick start and overview
+- [Main README](../../README.md) - Quick start and overview

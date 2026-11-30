@@ -62,7 +62,7 @@ PR Insights Labeler の実践的な活用例と、高度な設定方法をまと
 
 第二の防御として、このアクション本体でも `pull_request_target` 実行時は解析前にローカルの `HEAD` がイベントの head SHA と一致するかを検証しています。一致しない場合は、誤ったリビジョンにラベルを付けるのではなくアクションを失敗させます。
 
-ポリシー設定ファイルと解析対象コードは分けて扱われます。イベントが `pull_request_target` の場合、`.github/pr-labeler.yml` と `.github/directory-labeler.yml` はどちらも、ローカルチェックアウトの内容にかかわらず GitHub API 経由でベースの参照（取得できない場合はデフォルトブランチ）から読み込まれます。そのため、これらの設定ファイルを変更するフォーク PR では新しい設定はプレビューされず、ベース側の設定が適用されます。一方、通常の `pull_request` イベントでは、`.github/pr-labeler.yml` は GitHub API 経由で head の参照から、`.github/directory-labeler.yml` はローカルチェックアウトから読み込まれるため、同一リポジトリ内の PR では従来どおり設定変更をプレビューできます。
+ポリシー設定ファイルと解析対象コードは分けて扱われます。イベントが `pull_request_target` の場合、`.github/pr-labeler.yml` と `.github/directory-labeler.yml` はどちらも GitHub API 経由でベースのコミットから読み込まれます。イベントにベースの SHA がない場合はデフォルトブランチを参照します。そのため、これらの設定ファイルを変更するフォーク PR ではベース側の設定が適用されます。通常の `pull_request` イベントでは、`.github/pr-labeler.yml` は GitHub API 経由で head の参照から、`.github/directory-labeler.yml` はローカルチェックアウトから読み込まれるため、同一リポジトリ内の PR で設定変更をプレビューできます。
 
 ### 設定例
 
@@ -230,7 +230,7 @@ jobs:
           fail_on_too_many_files: "true"    # ファイル数が上限を超えた場合に失敗
           fail_on_pr_size: "large"          # PRサイズが "large" 以上の場合に失敗
           size_enabled: "true"              # fail_on_pr_size の利用に必要
-          comment_on_pr: "always"           # 違反時は常にコメントを投稿
+          comment_on_pr: "always"           # 違反の有無にかかわらずコメントを投稿
 ```
 
 ### 厳格モードが向いているケース
@@ -421,7 +421,7 @@ jobs:
       - uses: jey3dayo/pr-insights-labeler@v1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          enable_directory_labeling: true  # 既定で有効。不要なら "false" を指定
+          enable_directory_labeling: "true"  # 既定で有効。不要なら "false" を指定
 ```
 
 ### 設定ファイル
@@ -532,7 +532,7 @@ rules:
     priority: 20
 ```
 
-`src/api/users.ts` が変更された場合、次のように判定されます。
+名前空間 `area` を `namespaces.exclusive` に指定した場合、`src/api/users.ts` の変更は次のように判定されます。
 
 - 両方のルールにマッチします
 - より具体的なパスを持つ `area:backend` が優先されます（最長マッチ）

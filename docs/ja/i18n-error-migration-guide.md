@@ -51,7 +51,7 @@ cat src/locales/ja/errors.json | jq .
 移行後のコードが英語・日本語の両環境で正しく動作することを確認します。
 
 ```bash
-pnpm test __tests__/error-factories-i18n.test.ts
+pnpm run test:vitest __tests__/error-factories-i18n.test.ts
 ```
 
 ---
@@ -225,7 +225,7 @@ function validateFileSize(input: string): Result<number, ConfigurationError> {
 ```typescript
 describe('validateFileSize - i18n', () => {
   it('should return English error message', () => {
-    initializeI18n({ language: 'en' } as Config);
+    initializeI18n('en');
     const result = validateFileSize('invalid');
 
     expect(result.isErr()).toBe(true);
@@ -236,7 +236,7 @@ describe('validateFileSize - i18n', () => {
   });
 
   it('should return Japanese error message', () => {
-    initializeI18n({ language: 'ja' } as Config);
+    initializeI18n('ja');
     const result = validateFileSize('invalid');
 
     expect(result.isErr()).toBe(true);
@@ -467,14 +467,7 @@ function parseThresholds(input: string): Result<Thresholds, ParseError> {
 
 #### 解決策
 
-```typescript
-// エントリーポイント（src/index.ts）で初期化を確認
-import { initializeI18n } from './i18n.js';
-import { mapInputs } from './input-mapper.js';
-
-const config = mapInputs();
-initializeI18n(config);  // 必須
-```
+実行時は、[初期化ステージ](../../src/workflow/stages/initialization.ts)で `initializeI18n(config.language)` が呼ばれます。テストでエラーファクトリーを直接呼ぶ場合は、事前に `initializeI18n('en')` または `initializeI18n('ja')` を実行します。
 
 ---
 
@@ -485,10 +478,6 @@ initializeI18n(config);  // 必須
 #### 解決策
 
 ```bash
-# 型定義の再生成
-pnpm build
-
-# または
 pnpm run generate:i18n-types
 ```
 
@@ -510,12 +499,12 @@ describe('My Test', () => {
   });
 
   it('should use English messages', () => {
-    initializeI18n({ language: 'en' } as Config);
+    initializeI18n('en');
     // ...
   });
 
   it('should use Japanese messages', () => {
-    initializeI18n({ language: 'ja' } as Config);
+    initializeI18n('ja');
     // ...
   });
 });
@@ -602,7 +591,7 @@ const error = createFileSystemError(path, 'notFound');
 2. 詳細な修正案内が必要なエラーはカスタムメッセージを継続して使います
 3. ファイルパスやステータスコードなどの技術情報は、翻訳せずにそのまま保持します
 4. テストでは英語・日本語の両方の出力を検証します
-5. 翻訳キーを追加したら `pnpm build`（または `pnpm run generate:i18n-types`）で型定義を再生成します
+5. 翻訳キーを追加したら `pnpm run generate:i18n-types` で型定義を再生成します
 
 #### 関連資料
 

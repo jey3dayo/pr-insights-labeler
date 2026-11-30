@@ -20,7 +20,7 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
 
 ```bash
 # インタラクティブリリース
-mise release
+mise run release
 
 # または
 bash scripts/release.sh
@@ -213,6 +213,6 @@ git push origin v2.0.0 v2
 
 ## 📚 参考資料
 
-- [GitHub Actions - Publishing actions in GitHub Marketplace](https://docs.github.com/en/actions/creating-actions/publishing-actions-in-github-marketplace)
+- [GitHub Actions - Publishing actions in GitHub Marketplace](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace)
 - [Semantic Versioning](https://semver.org/)
 - [リリース手順](release-process.md)

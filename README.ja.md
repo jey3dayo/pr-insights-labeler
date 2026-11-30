@@ -19,9 +19,9 @@ PR レビューの優先順位付けや確認作業を自動化して、レビ�
   - **全ファイル対象**: `.kiro/` や `.claude/` などのメタデータファイルも含めて分類します
   - 例: `category/tests`, `category/documentation`, `category/ci-cd`, `category/config`, `category/spec`
 - **⚠️ リスク評価**: テストを伴わないコアコードの変更などを検知し、マージ前に注意を促します
-  - **実行コードに特化**: ドキュメントやメタデータを除外し、アプリケーションコードのリスクに絞って評価します
-  - 例: `risk/high`（テスト更新を伴わないコア変更）、`risk/medium`（設定・インフラ変更）
-- **🧠 複雑度の可視化**: 変更ファイルの ESLint 複雑度を計測し、基準を超えた場合に `complexity/high` を付与します（オプトイン）
+  - **対象パスを設定可能**: 変更されたファイルのパスを、コアコードと設定ファイルのパターンに照らして評価します
+  - 例: `risk/high`（テスト更新を伴わないコア変更）、`risk/medium`（設定パターンに一致する変更）
+- **🧠 複雑度の可視化**: 変更ファイルの ESLint 複雑度を計測し、しきい値に応じて `complexity/medium` または `complexity/high` を付与します（オプトイン）
 - **📁 パスベースのカスタムラベル**: 柔軟な glob パターンを使って、ファイルパスに応じた独自のラベルを付与できます
   - 例: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
 - **🏷️ ラベルの自動作成**: リポジトリに未作成のラベルを自動で作成し、メタデータも同期するため事前準備は不要です
@@ -64,12 +64,12 @@ jobs:
 
 ### 2. 自動で適用される内容
 
-設定を終えると、すべての PR に次のラベルやレポートが自動で出力されます。
+解析対象の PR には、設定や変更内容に応じて次のラベルやレポートが出力されます。
 
 - **サイズラベル**: `size/small`, `size/medium`, `size/large`, `size/xlarge`, `size/xxlarge`
 - **カテゴリラベル**: `category/tests`, `category/documentation`, `category/ci-cd`, `category/dependencies` など
 - **リスクラベル**: `risk/high`, `risk/medium`（リスクを検出した場合のみ）
-- **複雑度ラベル**: ESLint の複雑度がしきい値を超えた場合に `complexity/high` を付与（有効化時）
+- **複雑度ラベル**: ESLint の複雑度がしきい値に達した場合に `complexity/medium` または `complexity/high` を付与（有効化時）
 - **GitHub Actions Summary**: CI の結果ページにメトリクス、違反一覧、改善のヒントを表示
 
 ### ラベル表示サンプル
@@ -123,11 +123,11 @@ permissions:
 | `category/tests`          | テストファイル | `**/*.test.ts`             |
 | `category/ci-cd`          | CI/CD 設定     | `.github/workflows/**`     |
 | `category/documentation`  | ドキュメント   | `docs/**`, `*.md`          |
-| `category/config`         | 設定ファイル   | `*.config.js`, `.env`      |
+| `category/config`         | 設定ファイル   | `vite.config.ts`           |
 | `category/spec`           | 仕様書         | `.kiro/specs/**`           |
 | `category/dependencies`   | ロックファイル | `package-lock.json`        |
 | `category/feature`        | 新機能         | `src/features/**`          |
-| `category/infrastructure` | インフラ       | `Dockerfile`, `.github/**` |
+| `category/infrastructure` | インフラ       | `Dockerfile`, `ansible/**` |
 | `category/security`       | セキュリティ   | `**/auth*/**`, `.env*`     |
 
 カテゴリラベルの詳しいルールは[カテゴリガイド](docs/en/categories.md)を参照してください。
@@ -138,16 +138,11 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 
 - `risk/high` - 慎重なレビューが必要な高リスク変更
   - CI チェックの失敗（tests、type-check、build、lint）
-  - テストファイルを含まないコア機能の新規追加
+  - 判定対象となるテストファイルを伴わないコアコードの変更
 - `risk/medium` - 注意が必要な中リスク変更
   - 設定ファイルの変更（`.github/workflows/**`、`package.json`、`tsconfig.json`）
-  - インフラやデプロイに関連する変更
 
-#### リスクラベルが付かない変更（安全な変更）
-
-- すべての CI チェックに通過したリファクタリング
-- ドキュメントのみの変更
-- テストのみの変更
+`risk.use_ci_status` が有効で、リファクタリングの CI チェック 4 種類すべての成功を確認できた場合や、どのルールにも該当しない場合は、リスクラベルを付けません。ドキュメントやテストだけの変更でも、監視対象の CI チェックが失敗すると `risk/high` が付きます。
 
 詳しい評価ロジックと FAQ は[リスクラベル詳細](docs/en/configuration.md#risk-labels)を参照してください。
 

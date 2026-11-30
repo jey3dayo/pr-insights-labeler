@@ -1,6 +1,6 @@
 # Release Notes Template
 
-This template defines the standard format for PR Insights Labeler release notes. It is automatically used by `scripts/release.sh` when creating new releases.
+This template defines the standard format for PR Insights Labeler release notes. `scripts/release.sh` generates release notes in this format.
 
 ## Standard Format
 
@@ -103,13 +103,13 @@ Automated quality assurance results. Include:
 
 ### 👥 Contributors
 
-List of contributors for this release. Automatically generated from git commits.
+List of commit authors for this release. Automatically generated from git commit author names.
 
 ### Auto-generated content
 
 - Extracted using `git shortlog -s -n`
 - Ordered by number of commits (descending)
-- GitHub usernames with @ prefix
+- Git commit author names prefixed with @
 
 ### 🔗 Full Changelog
 

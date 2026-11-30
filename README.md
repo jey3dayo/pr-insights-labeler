@@ -19,9 +19,9 @@ Streamline your PR review process with intelligent automation:
   - **All files**: Including metadata files (`.kiro/`, `.claude/`, etc.) for comprehensive classification
   - Example: `category/tests`, `category/documentation`, `category/ci-cd`, `category/config`, `category/spec`
 - **⚠️ Risk Assessment**: Flag high-risk changes (core modifications without tests) before merge
-  - **Code files only**: Excludes documentation and metadata to focus on executable code risks
-  - Example: `risk/high` (core changes without test updates), `risk/medium` (config/infrastructure changes)
-- **🧠 Complexity Insights**: Measure ESLint complexity for changed files and surface `complexity/high` labels (opt-in)
+  - **Configurable paths**: Checks changed files against core and configuration patterns
+  - Example: `risk/high` (core changes without test updates), `risk/medium` (matching configuration files)
+- **🧠 Complexity Insights**: Measure ESLint complexity for changed files and surface `complexity/medium` or `complexity/high` labels (opt-in)
 - **📁 Path-Based Labels**: Custom labels based on file paths using flexible glob patterns
   - Example: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
 - **🏷️ Auto Label Provisioning**: Automatically create and sync labels with default metadata—no manual setup required
@@ -64,12 +64,12 @@ jobs:
 
 ### 2. What You Get
 
-Once configured, every PR automatically receives:
+Once configured, each analyzed PR can receive:
 
 - **Size labels**: `size/small`, `size/medium`, `size/large`, `size/xlarge`, `size/xxlarge`
 - **Category labels**: `category/tests`, `category/documentation`, `category/ci-cd`, `category/dependencies`, etc.
 - **Risk labels**: `risk/high`, `risk/medium` (when applicable)
-- **Complexity labels**: `complexity/high` when ESLint complexity thresholds are exceeded (if enabled)
+- **Complexity labels**: `complexity/medium` or `complexity/high` when ESLint complexity meets the corresponding threshold (if enabled)
 - **GitHub Actions Summary**: Consolidated metrics, violation tables, and best-practice reminders directly in CI results
 
 ### Sample Label Preview
@@ -123,11 +123,11 @@ Automatically detect change types:
 | `category/tests`          | Test files     | `**/*.test.ts`             |
 | `category/ci-cd`          | CI/CD configs  | `.github/workflows/**`     |
 | `category/documentation`  | Docs           | `docs/**`, `*.md`          |
-| `category/config`         | Config files   | `*.config.js`, `.env`      |
+| `category/config`         | Config files   | `vite.config.ts`           |
 | `category/spec`           | Specifications | `.kiro/specs/**`           |
 | `category/dependencies`   | Lock files     | `package-lock.json`        |
 | `category/feature`        | New features   | `src/features/**`          |
-| `category/infrastructure` | Infrastructure | `Dockerfile`, `.github/**` |
+| `category/infrastructure` | Infrastructure | `Dockerfile`, `ansible/**` |
 | `category/security`       | Security       | `**/auth*/**`, `.env*`     |
 
 See the [Category Guide](docs/en/categories.md) for detailed information about category labels.
@@ -138,16 +138,11 @@ Assess the potential impact and safety of PR changes:
 
 - `risk/high` - High-risk changes requiring careful review
   - CI checks failed (tests, type-check, build, or lint)
-  - New features in core code without test files
+  - Core changes without recognized test files
 - `risk/medium` - Medium-risk changes requiring attention
   - Configuration file changes (`.github/workflows/**`, `package.json`, `tsconfig.json`)
-  - Infrastructure or deployment changes
 
-**No risk label** applied for safe changes:
-
-- Refactoring with all CI checks passing
-- Documentation-only changes
-- Test-only changes
+**No risk label** is selected for refactoring when `risk.use_ci_status` is enabled and all four CI check types report success, or when none of the rules above match. Documentation-only or test-only changes can still receive `risk/high` if a monitored CI check fails.
 
 See [Risk Label Details](docs/en/configuration.md#risk-labels) for complete evaluation logic and FAQ.
 
