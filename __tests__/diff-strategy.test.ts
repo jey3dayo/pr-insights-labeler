@@ -379,3 +379,118 @@ invalid line
     });
   });
 });
+
+describe('DiffStrategy (mutation audit survivors)', () => {
+  let mockExecAsync: ReturnType<typeof vi.fn>;
+  let mockListFiles: ReturnType<typeof vi.fn>;
+
+  const context = {
+    owner: 'test-owner',
+    repo: 'test-repo',
+    pullNumber: 123,
+    baseSha: 'base-sha',
+    headSha: 'head-sha',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetI18n();
+    initializeI18n('en');
+    mockExecAsync = (promisify as unknown as () => ReturnType<typeof vi.fn>)();
+    mockListFiles = vi.fn();
+    const mockOctokit = { rest: { pulls: { listFiles: mockListFiles } } };
+    vi.mocked(github.getOctokit).mockReturnValue(mockOctokit as never);
+    vi.mocked(core.debug).mockImplementation(() => {});
+    vi.mocked(core.info).mockImplementation(() => {});
+    vi.mocked(core.warning).mockImplementation(() => {});
+    vi.mocked(core.error).mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('should trim trailing whitespace from parsed filenames', async () => {
+    mockExecAsync.mockResolvedValue({
+      stdout: '10\t5\tsrc/padded.ts  \n20\t0\tsrc/normal.ts',
+      stderr: '',
+    });
+
+    const result = await getDiffFiles(context, 'test-token');
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.files.map(f => f.filename)).toEqual(['src/padded.ts', 'src/normal.ts']);
+    }
+  });
+
+  it('should reject lines where only one of additions or deletions is not a number', async () => {
+    mockExecAsync.mockResolvedValue({
+      stdout: 'abc\t5\tsrc/bad-additions.ts\n5\txyz\tsrc/bad-deletions.ts\n10\t5\tsrc/good.ts',
+      stderr: '',
+    });
+
+    const result = await getDiffFiles(context, 'test-token');
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.files.map(f => f.filename)).toEqual(['src/good.ts']);
+    }
+  });
+
+  it('should request pages in increasing order when paginating the GitHub API', async () => {
+    mockExecAsync.mockRejectedValue(new Error('Command not found'));
+
+    const requestedPages: number[] = [];
+    mockListFiles.mockImplementation((args: { page: number }) => {
+      requestedPages.push(args.page);
+      if (args.page === 1) {
+        return Promise.resolve({
+          data: Array.from({ length: 100 }, (_, i) => ({
+            filename: `file${i}.ts`,
+            additions: 10,
+            deletions: 5,
+            status: 'modified' as const,
+          })),
+        });
+      }
+      if (args.page === 2) {
+        return Promise.resolve({
+          data: [{ filename: 'file100.ts', additions: 1, deletions: 0, status: 'modified' as const }],
+        });
+      }
+      return Promise.resolve({ data: [] });
+    });
+
+    const result = await getDiffFiles(context, 'test-token');
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.files).toHaveLength(101);
+    }
+    expect(requestedPages).toEqual([1, 2, 3]);
+  });
+
+  it('should stop paginating after 100 full pages (safety limit)', async () => {
+    mockExecAsync.mockRejectedValue(new Error('Command not found'));
+
+    mockListFiles.mockImplementation(() =>
+      Promise.resolve({
+        data: Array.from({ length: 100 }, (_, i) => ({
+          filename: `file${i}.ts`,
+          additions: 10,
+          deletions: 5,
+          status: 'modified' as const,
+        })),
+      }),
+    );
+
+    const result = await getDiffFiles(context, 'test-token');
+
+    expect(result.isOk()).toBe(true);
+    expect(mockListFiles).toHaveBeenCalledTimes(100);
+    if (result.isOk()) {
+      expect(result.value.files).toHaveLength(10000);
+    }
+  });
+});
