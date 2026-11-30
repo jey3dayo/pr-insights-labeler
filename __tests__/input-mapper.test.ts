@@ -23,7 +23,6 @@ const getDefaultDirectoryLabelingInputs = () => ({
   use_default_excludes: 'true',
 });
 
-
 describe('InputMapper', () => {
   beforeEach(() => {
     vi.clearAllMocks();
