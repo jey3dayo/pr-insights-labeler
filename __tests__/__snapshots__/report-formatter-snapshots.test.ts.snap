@@ -1,0 +1,253 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > applied-labels-en 1`] = `
+"### 🏷️ Applied Labels
+
+- \`size/large\`
+- \`complexity/medium\`
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > basic-metrics-en 1`] = `
+"### 📈 Basic Metrics
+
+- Total Additions: **500**
+- Excluded Additions: **180**
+- Total Files Changed: **10**
+- Files Analyzed: **1**
+- Excluded from Analysis: **2**
+- Binary files skipped: **2**
+- Analysis Time: 2025-10-18 15:30:00 (UTC)
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > best-practices-en 1`] = `
+"<details>
+<summary>📚 Best Practices (Click to expand)</summary>
+
+#### File Size Guidelines
+- Aim for under 500 lines per file
+- For complex files, under 300 lines is ideal
+</details>
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > complexity-summary-en 1`] = `
+"## 📊 Code Complexity Analysis
+
+| Metrics | Value |
+|-----------|-----|
+| Maximum Complexity | 15 |
+| Average Complexity | 5.2 |
+| Analyzed Files | 15 |
+
+### High Complexity Files (Top 10)
+
+- [src/complex.ts](https://github.com/test/repo/blob/abc123def456/src/complex.ts): 15 (medium)
+  <details><summary>Function Complexity (Top 5)</summary>
+
+  - [processData](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L42): 15 (L42-58)
+  - [validateInput](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L120): 8 (L120-135)
+  </details>
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > excluded-files-en 1`] = `
+"<details>
+<summary>Excluded from Analysis (2)</summary>
+
+- \`node_modules/package.json\`
+- \`dist/index.js\`
+
+</details>
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > file-details-en 1`] = `
+"### 📈 Largest Files
+
+| File Name | Size | Lines | Changes |
+|------|------|------|------|
+| \`src/example.ts\` | 50 KB | 450 | +120/-30 |
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > improvement-actions-en 1`] = `
+"<details open>
+<summary><strong>💡 Improvement Actions</strong></summary>
+
+Here are some ways to reduce your PR size:
+
+#### 📦 PR Splitting Strategies
+- **Split by feature: Create separate PRs for independent features**
+- **Split by file groups: Group related files and merge incrementally**
+- **Separate refactoring and new features: Keep code improvements and new functionality in different PRs**
+
+#### 🔨 Large File Refactoring
+- Split functions or classes into multiple files
+- Extract common logic into separate modules
+- Organize files by layer (utils, services, components)
+
+#### 📄 Handling Generated/Lock Files
+- Lock files (package-lock.json, yarn.lock, etc.) are excluded from analysis by the default patterns
+- Manage build artifacts (dist/, build/) with \`.gitignore\`
+- Consider updating auto-generated code in separate PRs
+
+#### ⚙️ Excluding Files from Analysis
+If generated or non-reviewable files are causing the limit violations, you can exclude them from analysis with the \`additional_exclude_patterns\` workflow input:
+
+\`\`\`yaml
+- uses: jey3dayo/pr-insights-labeler@v1
+  with:
+    github_token: \${{ secrets.GITHUB_TOKEN }}
+    additional_exclude_patterns: |
+      **/*.generated.ts
+      **/__generated__/**
+      coverage/**
+\`\`\`
+
+Default exclude patterns (lock files, node_modules, dist, etc.) are applied when \`use_default_excludes: "true"\` (the default).
+
+</details>
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > violations-en 1`] = `
+"### 📊 Violations
+
+- **1 file(s) exceed size limit** (\`auto/large-files\`)
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > applied-labels-ja 1`] = `
+"### 🏷️ 適用されたラベル
+
+- \`size/large\`
+- \`complexity/medium\`
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > basic-metrics-ja 1`] = `
+"### 📈 基本メトリクス
+
+- 総追加行数: **500**
+- 除外ファイルの追加行数: **180**
+- 変更ファイル数: **10**
+- 解析対象ファイル数: **1**
+- 分析除外ファイル数: **2**
+- バイナリファイルをスキップ: **2**
+- 分析時刻: 2025-10-18 15:30:00 (UTC)
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > best-practices-ja 1`] = `
+"<details>
+<summary>📚 ベストプラクティス (クリックして展開)</summary>
+
+#### ファイルサイズガイドライン
+- 1ファイルあたり500行未満を目指す
+- 複雑なファイルの場合、300行未満が理想的
+</details>
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > complexity-summary-ja 1`] = `
+"## 📊 コード複雑度分析
+
+| メトリクス | 値 |
+|-----------|-----|
+| 最大複雑度 | 15 |
+| 平均複雑度 | 5.2 |
+| 分析ファイル数 | 15 |
+
+### 高複雑度ファイル（上位10件）
+
+- [src/complex.ts](https://github.com/test/repo/blob/abc123def456/src/complex.ts): 15 (中)
+  <details><summary>関数別複雑度（上位5件）</summary>
+
+  - [processData](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L42): 15 (L42-58)
+  - [validateInput](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L120): 8 (L120-135)
+  </details>
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > excluded-files-ja 1`] = `
+"<details>
+<summary>分析除外ファイル (2)</summary>
+
+- \`node_modules/package.json\`
+- \`dist/index.js\`
+
+</details>
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > file-details-ja 1`] = `
+"### 📈 サイズの大きいファイル
+
+| ファイル名 | サイズ | 行数 | 変更 |
+|------|------|------|------|
+| \`src/example.ts\` | 50 KB | 450 | +120/-30 |
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > improvement-actions-ja 1`] = `
+"<details open>
+<summary><strong>💡 改善アクション</strong></summary>
+
+PRサイズを削減する方法をいくつか紹介します：
+
+#### 📦 PR分割戦略
+- **機能別に分割: 独立した機能ごとに別々のPRを作成**
+- **ファイルグループ別に分割: 関連ファイルをグループ化して段階的にマージ**
+- **リファクタリングと新機能を分離: コード改善と新機能を別々のPRに分ける**
+
+#### 🔨 大規模ファイルのリファクタリング
+- 関数やクラスを複数のファイルに分割
+- 共通ロジックを別モジュールに抽出
+- レイヤー別にファイルを整理（utils、services、components）
+
+#### 📄 生成ファイル/ロックファイルの扱い
+- ロックファイル（package-lock.json、yarn.lock など）はデフォルトの除外パターンで分析対象外
+- \`.gitignore\`でビルド成果物（dist/、build/）を管理
+- 自動生成コードの更新は別PRで行うことを検討
+
+#### ⚙️ 分析対象からの除外設定
+自動生成ファイルなどレビュー対象外のファイルが制限超過の原因の場合は、ワークフローの\`additional_exclude_patterns\`入力で分析対象から除外できます：
+
+\`\`\`yaml
+- uses: jey3dayo/pr-insights-labeler@v1
+  with:
+    github_token: \${{ secrets.GITHUB_TOKEN }}
+    additional_exclude_patterns: |
+      **/*.generated.ts
+      **/__generated__/**
+      coverage/**
+\`\`\`
+
+ロックファイルや node_modules、dist などのデフォルト除外パターンは\`use_default_excludes: "true"\`（既定値）のとき適用されます。
+
+</details>
+
+"
+`;
+
+exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > violations-ja 1`] = `
+"### 📊 違反
+
+- **1個のファイルがサイズ制限を超過** (\`auto/large-files\`)
+
+"
+`;
