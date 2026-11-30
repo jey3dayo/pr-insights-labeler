@@ -6,6 +6,7 @@ import { AUTO_LABEL_PREFIX } from './configs/label-defaults.js';
 import { createGitHubAPIError, ensureError, extractErrorStatus, GitHubAPIError } from './errors/index.js';
 import type { LabelDecisions, LabelPolicyConfig, LabelUpdate } from './labeler-types.js';
 import type { PRContext } from './types.js';
+import { fetchLabelsWithOctokit } from './utils/github-label-utils.js';
 import { extractNamespace, matchesNamespacePattern } from './utils/namespace-utils.js';
 
 const MAX_RETRIES = 3;
@@ -40,19 +41,7 @@ export function getCurrentLabels(
   octokit: ReturnType<typeof github.getOctokit>,
   context: PRContext,
 ): ResultAsync<string[], GitHubAPIError> {
-  return ResultAsync.fromPromise(
-    octokit.rest.issues.listLabelsOnIssue({
-      owner: context.owner,
-      repo: context.repo,
-      issue_number: context.pullNumber,
-    }),
-    (error): GitHubAPIError => {
-      return createGitHubAPIError(
-        `Failed to get current labels: ${ensureError(error).message}`,
-        extractErrorStatus(error),
-      );
-    },
-  ).map(response => response.data.map(label => label.name));
+  return fetchLabelsWithOctokit(octokit, context, 'Failed to get current labels');
 }
 
 type LabelDiff = { toAdd: string[]; toRemove: string[] };
