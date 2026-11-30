@@ -34,6 +34,12 @@ export function decideLabelsForFiles(
   const defaultExcludePatterns =
     config.useDefaultExcludes !== false ? compilePatterns(DEFAULT_EXCLUDES as unknown as string[], options) : [];
 
+  const rules = config.rules.map(rule => ({
+    rule,
+    include: compilePatterns(rule.include, options, rule.priority),
+    exclude: rule.exclude ? compilePatterns(rule.exclude, options) : [],
+  }));
+
   const labelToFiles = new Map<
     string,
     { files: Set<string>; pattern: string; priority: number; matchLength: number }
@@ -42,15 +48,14 @@ export function decideLabelsForFiles(
   for (const file of files) {
     const normalizedFile = normalizePath(file);
 
+    if (defaultExcludePatterns.some(pattern => pattern.matcher(normalizedFile))) {
+      continue;
+    }
+
     let bestMatch: { label: string; pattern: string; priority: number; matchLength: number } | null = null;
 
-    for (const rule of config.rules) {
-      const includePatterns = compilePatterns(rule.include, options, rule.priority);
-
-      const userExcludePatterns = rule.exclude ? compilePatterns(rule.exclude, options) : [];
-      const allExcludePatterns = [...defaultExcludePatterns, ...userExcludePatterns];
-
-      const matchResult = matchIncludePatterns(normalizedFile, includePatterns, allExcludePatterns);
+    for (const { rule, include, exclude } of rules) {
+      const matchResult = matchIncludePatterns(normalizedFile, include, exclude);
 
       if (matchResult.matched && matchResult.matchedPattern && matchResult.matchLength !== undefined) {
         const currentPriority = matchResult.priority ?? 0;
