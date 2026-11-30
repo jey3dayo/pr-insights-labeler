@@ -23,20 +23,6 @@ const getDefaultDirectoryLabelingInputs = () => ({
   use_default_excludes: 'true',
 });
 
-const getDefaultPRLabelerInputs = () => ({
-  size_enabled: 'true',
-  size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-  complexity_enabled: 'false',
-  complexity_thresholds: '{"medium": 15, "high": 30}',
-  category_enabled: 'true',
-  risk_enabled: 'true',
-  file_size_limit_enabled: 'true',
-  pr_additions_limit_enabled: 'true',
-  pr_files_limit_enabled: 'true',
-  fail_on_large_files: '',
-  fail_on_too_many_files: '',
-  fail_on_pr_size: '',
-});
 
 describe('InputMapper', () => {
   beforeEach(() => {
