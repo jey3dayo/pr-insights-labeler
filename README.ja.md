@@ -20,7 +20,7 @@ PR レビューの優先順位付けや確認作業を自動化して、レビ�
   - 例: `category/tests`, `category/documentation`, `category/ci-cd`, `category/config`, `category/spec`
 - **⚠️ リスク評価**: テストを伴わないコアコードの変更などを検知し、マージ前に注意を促します
   - **対象パスを設定可能**: 変更されたファイルのパスを、コアコードと設定ファイルのパターンに照らして評価します
-  - 例: `risk/high`（テスト更新を伴わないコア変更）、`risk/medium`（設定・インフラ変更）
+  - 例: `risk/high`（テスト更新を伴わないコア変更）、`risk/medium`（設定パターンに一致する変更）
 - **🧠 複雑度の可視化**: 変更ファイルの ESLint 複雑度を計測し、しきい値に応じて `complexity/medium` または `complexity/high` を付与します（オプトイン）
 - **📁 パスベースのカスタムラベル**: 柔軟な glob パターンを使って、ファイルパスに応じた独自のラベルを付与できます
   - 例: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
@@ -142,7 +142,7 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 - `risk/medium` - 注意が必要な中リスク変更
   - 設定ファイルの変更（`.github/workflows/**`、`package.json`、`tsconfig.json`）
 
-リファクタリングで 4 種類すべての CI チェックが成功した場合や、どのルールにも該当しない場合は、リスクラベルを付けません。ドキュメントやテストだけの変更でも、監視対象の CI チェックが失敗すると `risk/high` が付きます。
+`risk.use_ci_status` が有効で、リファクタリングの CI チェック 4 種類すべての成功を確認できた場合や、どのルールにも該当しない場合は、リスクラベルを付けません。ドキュメントやテストだけの変更でも、監視対象の CI チェックが失敗すると `risk/high` が付きます。
 
 詳しい評価ロジックと FAQ は[リスクラベル詳細](docs/en/configuration.md#risk-labels)を参照してください。
 

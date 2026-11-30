@@ -50,7 +50,7 @@ Enable or disable the size, category, risk, and complexity checks with `size_ena
 - Evaluate change impact using CI signals, core path coverage, and commit intent.
 - `risk/high` triggers when a monitored CI check fails or when a PR changes a core file (default `src/**`) without any recognized test files, with the corresponding checks enabled.
 - `risk/medium` triggers for configuration-heavy updates (e.g., `.github/workflows/**`, `package.json`, `tsconfig.json`, or any `config_files` glob).
-- Refactoring with all four monitored CI check types passing takes precedence over path-based risk rules. Other changes receive no risk label when none of the rules match.
+- When `risk.use_ci_status` is enabled, refactoring with reported success for all four monitored CI check types takes precedence over path-based risk rules. Other changes receive no risk label when none of the rules match.
 - Configure the `risk` block in `.github/pr-labeler.yml`. See [Risk Labels](configuration.md#risk-labels) for the full rules.
 
 ## Complexity Labels (`complexity/*`)

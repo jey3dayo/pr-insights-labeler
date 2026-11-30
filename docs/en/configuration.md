@@ -309,7 +309,7 @@ Risk labels assess the potential impact and safety of PR changes. The evaluation
 
 #### No risk label
 
-- Refactoring with all four monitored CI check types passing takes precedence over path-based risk rules.
+- When `risk.use_ci_status` is enabled, refactoring with reported success for all four monitored CI check types takes precedence over path-based risk rules.
   - Detected by commit messages starting with `refactor:` or `refactor(`
 - Changes that match no risk rule, such as documentation-only or test-only changes outside `config_files` when monitored CI checks do not fail.
 

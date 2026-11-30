@@ -54,7 +54,7 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
   - CI チェック（lint / type-check / test / build）のいずれかが失敗している場合
   - `risk.high_if_no_tests_for_core` が有効で、コアパス（デフォルトは `src/**`）に変更があり、テストの変更が含まれない場合
 - 高リスクの条件に該当せず、`risk.config_files` に一致するファイルが変更されている場合、`risk/medium` が付与されます。デフォルトの対象は `.github/workflows/**`、`package.json`、`tsconfig.json` です。
-- 変更種別が `refactor` で、テスト・型チェック・ビルド・lint がすべて成功している場合は、リスクラベルの付与をスキップします。
+- `risk.use_ci_status` が有効で、変更種別が `refactor` かつテスト・型チェック・ビルド・lint すべての成功を確認できた場合は、リスクラベルの付与をスキップします。
 - 対象パスや判定条件は、`.github/pr-labeler.yml` の `risk` ブロックで調整できます。
 
 ## 複雑度ラベル (`complexity/*`)

@@ -20,7 +20,7 @@ Streamline your PR review process with intelligent automation:
   - Example: `category/tests`, `category/documentation`, `category/ci-cd`, `category/config`, `category/spec`
 - **⚠️ Risk Assessment**: Flag high-risk changes (core modifications without tests) before merge
   - **Configurable paths**: Checks changed files against core and configuration patterns
-  - Example: `risk/high` (core changes without test updates), `risk/medium` (config/infrastructure changes)
+  - Example: `risk/high` (core changes without test updates), `risk/medium` (matching configuration files)
 - **🧠 Complexity Insights**: Measure ESLint complexity for changed files and surface `complexity/medium` or `complexity/high` labels (opt-in)
 - **📁 Path-Based Labels**: Custom labels based on file paths using flexible glob patterns
   - Example: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
@@ -142,7 +142,7 @@ Assess the potential impact and safety of PR changes:
 - `risk/medium` - Medium-risk changes requiring attention
   - Configuration file changes (`.github/workflows/**`, `package.json`, `tsconfig.json`)
 
-**No risk label** is selected for refactoring when all four CI check types pass, or when none of the rules above match. Documentation-only or test-only changes can still receive `risk/high` if a monitored CI check fails.
+**No risk label** is selected for refactoring when `risk.use_ci_status` is enabled and all four CI check types report success, or when none of the rules above match. Documentation-only or test-only changes can still receive `risk/high` if a monitored CI check fails.
 
 See [Risk Label Details](docs/en/configuration.md#risk-labels) for complete evaluation logic and FAQ.
 
