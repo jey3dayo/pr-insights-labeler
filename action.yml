@@ -79,7 +79,7 @@ inputs:
     default: "true"
 
   large_files_label:
-    description: "Label for files exceeding size or line limits"
+    description: "Label for files exceeding the file size limit (line limits use too_many_lines_label)"
     required: false
     default: "auto/large-files"
 
@@ -166,9 +166,9 @@ inputs:
 
 outputs:
   large_files:
-    description: "JSON array of files exceeding size or line limits with violation details"
+    description: "JSON array of files exceeding the file size limit with violation details"
   pr_additions:
-    description: "Total lines added in PR (diff-based)"
+    description: "Total lines added across analyzed files (excluded, binary, and failed files are not counted)"
   pr_files:
     description: "Total number of files in PR (excluding removed files)"
   exceeds_file_size:

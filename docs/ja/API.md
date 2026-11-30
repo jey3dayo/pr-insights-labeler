@@ -272,7 +272,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 判定条件:
   - 適用されたサイズラベル（`size/large` など）、または
   - 実際の追加行数から算出されたサイズカテゴリ
-- **依存関係**: `size_enabled: "true"` が必要です（このオプションを指定した状態で `size_enabled: "false"` にすると `ConfigurationError` になります）
+- **依存関係**: `size_enabled` は必須ではありません。サイズカテゴリは適用済みのサイズラベルから取得し、無ければ追加行数から算出します。`pr_additions_limit_enabled` が `"true"` のときは、`pr_additions_limit` 超過でも失敗します
 - **バリデーション**: 無効な値を指定した場合は `ConfigurationError` を返します
 - 使用例:
 
@@ -487,7 +487,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 ### `large_files`
 
 - **型**: `string` (JSON array)
-- **説明**: サイズまたは行数の制限を超過したファイルの詳細一覧です
+- **説明**: ファイルサイズの制限を超過したファイルの詳細一覧です（行数の制限違反は `exceeds_file_lines` 出力で示されます）
 - 構造:
 
   ```json

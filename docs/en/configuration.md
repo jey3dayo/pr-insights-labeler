@@ -29,7 +29,7 @@ Complete reference for all input parameters, output variables, and configuration
 
 | Parameter | Required | Default | Description |
 | -------------------- | -------- | ------- | --------------------------------------------------------------------- |
-| `github_token` | ✅ | - | GitHub token for API access (`${{ secrets.GITHUB_TOKEN }}`) |
+| `github_token` | ✅ | - | GitHub token for API access (`${{ secrets.GITHUB_TOKEN }}`). If omitted, the `GITHUB_TOKEN` or `GH_TOKEN` environment variable is used |
 | `file_size_limit` | ❌ | `100KB` | Maximum file size (e.g., `100KB`, `1.5MB`, `500000`) |
 | `file_size_limit_enabled` | ❌ | `true` | Enable per-file size checks (set to `false` to skip size-limit violations and labels) |
 | `file_lines_limit` | ❌ | `500` | Maximum lines per file (current file total lines, not diff additions) |
@@ -59,7 +59,7 @@ Complete reference for all input parameters, output variables, and configuration
 
 | Parameter | Required | Default | Description |
 | ------------------------- | -------- | ------------------------ | ------------------------------------------------------ |
-| `large_files_label` | ❌ | `auto/large-files` | Label for files exceeding size or line limits |
+| `large_files_label` | ❌ | `auto/large-files` | Label for files exceeding the file size limit (line limits use `too_many_lines_label`) |
 | `too_many_files_label` | ❌ | `auto/too-many-files` | Label for PRs with too many files |
 | `too_many_lines_label` | ❌ | `auto/too-many-lines` | Label for files exceeding line count limits |
 | `excessive_changes_label` | ❌ | `auto/excessive-changes` | Label for PRs with excessive changes (total additions) |
@@ -147,7 +147,6 @@ These parameters control workflow failures based on applied labels or actual vio
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_pr_size: "large"
-    size_enabled: "true"  # fail_on_pr_size requires size_enabled
 
 # Pattern 4: Combined strict mode
 - uses: jey3dayo/pr-insights-labeler@v1
@@ -159,7 +158,7 @@ These parameters control workflow failures based on applied labels or actual vio
     size_enabled: "true"
 ```
 
-**Note:** `fail_on_pr_size` requires `size_enabled: "true"`.
+**Note:** `fail_on_pr_size` does not require `size_enabled`. The size category is taken from the applied size label when present, and otherwise calculated from the total additions. When `pr_additions_limit_enabled` is `"true"`, exceeding `pr_additions_limit` also fails the workflow under this setting.
 
 ### Exclusion Settings
 
@@ -390,8 +389,8 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 
 | Variable | Type | Description | Example |
 | -------------------- | ------ | ----------------------------------------- | ----------------------------------------------------- |
-| `large_files` | string | JSON array of files exceeding limits | `[{"file":"src/large.ts","actualValue":2000000,...}]` |
-| `pr_additions` | string | Total lines added in PR (diff-based) | `"150"` |
+| `large_files` | string | JSON array of files exceeding the file size limit | `[{"file":"src/large.ts","actualValue":2000000,...}]` |
+| `pr_additions` | string | Total lines added across analyzed files (excluded, binary, and failed files are not counted) | `"150"` |
 | `pr_files` | string | Total number of files (excluding removed) | `"10"` |
 | `exceeds_file_size` | string | Whether any file exceeds size limit | `"true"` / `"false"` |
 | `exceeds_file_lines` | string | Whether any file exceeds line limit | `"true"` / `"false"` |
@@ -439,6 +438,8 @@ The following files are automatically excluded from analysis:
 ## YAML Config File
 
 You can customize PR Insights Labeler behavior by creating `.github/pr-labeler.yml`.
+
+Action inputs take precedence over this file for settings that exist in both. The enable flags for size, complexity, category, and risk, and the size and complexity thresholds, are always taken from the Action inputs; this file mainly defines categories, directory labeling, and the language used when the `language` input is omitted.
 
 ### File Structure
 
