@@ -260086,7 +260086,7 @@ module.exports = Queue;
 
 /***/ }),
 
-/***/ 61689:
+/***/ 80982:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __nccwpck_require__) => {
 
 "use strict";
@@ -267192,7 +267192,7 @@ function isConfigurationError(value) {
         isString(value.message));
 }
 
-;// CONCATENATED MODULE: ./node_modules/.pnpm/i18next@27.2.4_typescript@5.9.3/node_modules/i18next/dist/esm/i18next.js
+;// CONCATENATED MODULE: ./node_modules/.pnpm/i18next@27.2.6_typescript@5.9.3/node_modules/i18next/dist/esm/i18next.js
 const i18next_isString = obj => typeof obj === 'string';
 const defer = () => {
   let res;
@@ -267803,7 +267803,9 @@ class Translator extends EventEmitter {
     }) : '';
     const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && opt.count === 0;
     const sep = this.options.pluralSeparator;
-    const defaultValue = needsZeroSuffixLookup && opt[`defaultValue${sep}zero`] || opt[`defaultValue${defaultValueSuffix}`] || opt[`defaultValue${defaultValueSuffixOrdinalFallback}`] || (opt.defaultValue ?? (needsPluralHandling ? opt[`defaultValue${opt.ordinal ? `${sep}ordinal${sep}` : sep}other`] : undefined));
+    const otherDefaultValue = opt.defaultValue ?? (needsPluralHandling ? opt[`defaultValue${opt.ordinal ? `${sep}ordinal${sep}` : sep}other`] : undefined);
+    const countDefaultValue = opt[`defaultValue${defaultValueSuffix}`] ?? opt[`defaultValue${defaultValueSuffixOrdinalFallback}`] ?? otherDefaultValue;
+    const defaultValue = (needsZeroSuffixLookup ? opt[`defaultValue${sep}zero`] : undefined) ?? countDefaultValue;
     let resForObjHndl = res;
     if (handleAsObjectInI18nFormat && !res && hasDefaultValue) {
       resForObjHndl = defaultValue;
@@ -267909,11 +267911,12 @@ class Translator extends EventEmitter {
           if (this.options.saveMissingPlurals && needsPluralHandling) {
             lngs.forEach(language => {
               const suffixes = this.pluralResolver.getSuffixes(language, opt);
-              if (needsZeroSuffixLookup && opt[`defaultValue${this.options.pluralSeparator}zero`] && !suffixes.includes(`${this.options.pluralSeparator}zero`)) {
-                suffixes.push(`${this.options.pluralSeparator}zero`);
+              const zeroDefaultValue = opt[`defaultValue${sep}zero`];
+              if (needsZeroSuffixLookup && zeroDefaultValue !== undefined && zeroDefaultValue !== null && !suffixes.includes(`${sep}zero`)) {
+                suffixes.push(`${sep}zero`);
               }
               suffixes.forEach(suffix => {
-                send([language], key + suffix, opt[`defaultValue${suffix}`] || defaultValue);
+                send([language], key + suffix, opt[`defaultValue${suffix}`] ?? (suffix === defaultValueSuffix ? countDefaultValue : otherDefaultValue) ?? defaultValue);
               });
             });
           } else {
@@ -270947,8 +270950,8 @@ var external_node_path_ = __nccwpck_require__(76760);
 // EXTERNAL MODULE: external "node:fs"
 var external_node_fs_ = __nccwpck_require__(73024);
 var external_node_fs_default = /*#__PURE__*/__nccwpck_require__.n(external_node_fs_);
-// EXTERNAL MODULE: ./node_modules/.pnpm/@typescript-eslint+parser@8.73.0_eslint@10.15.0_jiti@2.7.0_supports-color@7.2.0__supports-color@7.2.0_typescript@5.9.3/node_modules/@typescript-eslint/parser/dist/index.js
-var dist = __nccwpck_require__(48924);
+// EXTERNAL MODULE: ./node_modules/.pnpm/@typescript-eslint+parser@8.74.0_eslint@10.15.0_jiti@2.7.0_supports-color@7.2.0__supports-color@7.2.0_typescript@5.9.3/node_modules/@typescript-eslint/parser/dist/index.js
+var dist = __nccwpck_require__(54737);
 var dist_default = /*#__PURE__*/__nccwpck_require__.n(dist);
 // EXTERNAL MODULE: ./node_modules/.pnpm/eslint@10.15.0_jiti@2.7.0_supports-color@7.2.0/node_modules/eslint/lib/api.js
 var api = __nccwpck_require__(17639);
@@ -283975,7 +283978,7 @@ exports.parseClass = parseClass;
 
 /***/ }),
 
-/***/ 48924:
+/***/ 54737:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -284029,16 +284032,16 @@ if (versionMajor >= 7) {
     ].join('\n'));
     throw new Error('typescript-eslint does not support TS 7.0.');
 }
-var parser_1 = __nccwpck_require__(67545);
+var parser_1 = __nccwpck_require__(59566);
 Object.defineProperty(exports, "parse", ({ enumerable: true, get: function () { return parser_1.parse; } }));
 Object.defineProperty(exports, "parseForESLint", ({ enumerable: true, get: function () { return parser_1.parseForESLint; } }));
-var typescript_estree_1 = __nccwpck_require__(99804);
+var typescript_estree_1 = __nccwpck_require__(76447);
 Object.defineProperty(exports, "clearCaches", ({ enumerable: true, get: function () { return typescript_estree_1.clearCaches; } }));
 Object.defineProperty(exports, "createProgram", ({ enumerable: true, get: function () { return typescript_estree_1.createProgram; } }));
 Object.defineProperty(exports, "withoutProjectParserOptions", ({ enumerable: true, get: function () { return typescript_estree_1.withoutProjectParserOptions; } }));
 // note - cannot migrate this to an import statement because it will make TSC copy the package.json to the dist folder
 // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-exports.version = __nccwpck_require__(49).version;
+exports.version = __nccwpck_require__(53566).version;
 exports.meta = {
     name: 'typescript-eslint/parser',
     version: exports.version,
@@ -284047,7 +284050,7 @@ exports.meta = {
 
 /***/ }),
 
-/***/ 67545:
+/***/ 59566:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -284058,9 +284061,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.parse = parse;
 exports.parseForESLint = parseForESLint;
-const scope_manager_1 = __nccwpck_require__(48169);
-const typescript_estree_1 = __nccwpck_require__(99804);
-const visitor_keys_1 = __nccwpck_require__(78713);
+const scope_manager_1 = __nccwpck_require__(93638);
+const typescript_estree_1 = __nccwpck_require__(76447);
+const visitor_keys_1 = __nccwpck_require__(36);
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const typescript_1 = __nccwpck_require__(27639);
 const log = (0, debug_1.default)('typescript-eslint:parser:parser');
@@ -284179,6 +284182,15 @@ function parseForESLint(code, parserOptions) {
             analyzeOptions.jsxPragma = factory;
             log('Resolved jsxPragma from program: %s', analyzeOptions.jsxPragma);
         }
+        else if (
+        // eslint-disable-next-line @typescript-eslint/internal/eqeq-nullish
+        analyzeOptions.jsxPragma === undefined &&
+            (compilerOptions.jsx === typescript_1.JsxEmit.ReactJSX ||
+                compilerOptions.jsx === typescript_1.JsxEmit.ReactJSXDev)) {
+            // the automatic JSX runtime imports its own factory, so JSX doesn't reference a variable in scope
+            analyzeOptions.jsxPragma = null;
+            log('Resolved jsxPragma from program: null (automatic JSX runtime)');
+        }
         if (
         // eslint-disable-next-line @typescript-eslint/internal/eqeq-nullish
         analyzeOptions.jsxFragmentName === undefined &&
@@ -284204,7 +284216,7 @@ function parseForESLint(code, parserOptions) {
 
 /***/ }),
 
-/***/ 58968:
+/***/ 49085:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -284215,8 +284227,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.createProjectService = createProjectService;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
-const getParsedConfigFileFromTSServer_js_1 = __nccwpck_require__(90781);
-const throttleOpenedFileCleanup_js_1 = __nccwpck_require__(18147);
+const getParsedConfigFileFromTSServer_js_1 = __nccwpck_require__(12250);
+const throttleOpenedFileCleanup_js_1 = __nccwpck_require__(83004);
 const DEFAULT_PROJECT_MATCHED_FILES_THRESHOLD = 8;
 const log = (0, debug_1.default)('typescript-eslint:project-service:createProjectService');
 const logTsserverErr = (0, debug_1.default)('typescript-eslint:project-service:tsserver:err');
@@ -284350,14 +284362,14 @@ function createProjectService({ host, jsDocParsingMode, options: optionsRaw = {}
 
 /***/ }),
 
-/***/ 90781:
+/***/ 12250:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getParsedConfigFileFromTSServer = getParsedConfigFileFromTSServer;
-const tsconfig_utils_1 = __nccwpck_require__(90172);
+const tsconfig_utils_1 = __nccwpck_require__(1399);
 function getParsedConfigFileFromTSServer(tsserver, defaultProject, throwOnFailure, tsconfigRootDir) {
     try {
         return (0, tsconfig_utils_1.getParsedConfigFile)(tsserver, defaultProject, tsconfigRootDir);
@@ -284373,7 +284385,7 @@ function getParsedConfigFileFromTSServer(tsserver, defaultProject, throwOnFailur
 
 /***/ }),
 
-/***/ 5066:
+/***/ 11417:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -284393,12 +284405,12 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__nccwpck_require__(58968), exports);
+__exportStar(__nccwpck_require__(49085), exports);
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 18147:
+/***/ 83004:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -284442,7 +284454,7 @@ function throttleOpenedFileCleanup(service) {
 
 /***/ }),
 
-/***/ 58924:
+/***/ 76765:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -284469,17 +284481,17 @@ function resetIds() {
 
 /***/ }),
 
-/***/ 61710:
+/***/ 93035:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ScopeManager = void 0;
-const assert_1 = __nccwpck_require__(53631);
-const scope_1 = __nccwpck_require__(17306);
-const ClassFieldInitializerScope_1 = __nccwpck_require__(93400);
-const ClassStaticBlockScope_1 = __nccwpck_require__(69607);
+const assert_1 = __nccwpck_require__(8810);
+const scope_1 = __nccwpck_require__(8661);
+const ClassFieldInitializerScope_1 = __nccwpck_require__(17773);
+const ClassStaticBlockScope_1 = __nccwpck_require__(34768);
 /**
  * @see https://eslint.org/docs/latest/developer-guide/scope-manager-interface#scopemanager-interface
  */
@@ -284666,16 +284678,16 @@ exports.ScopeManager = ScopeManager;
 
 /***/ }),
 
-/***/ 27293:
+/***/ 82226:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.analyze = analyze;
-const visitor_keys_1 = __nccwpck_require__(78713);
-const referencer_1 = __nccwpck_require__(28731);
-const ScopeManager_1 = __nccwpck_require__(61710);
+const visitor_keys_1 = __nccwpck_require__(36);
+const referencer_1 = __nccwpck_require__(31590);
+const ScopeManager_1 = __nccwpck_require__(93035);
 const DEFAULT_OPTIONS = {
     childVisitorKeys: visitor_keys_1.visitorKeys,
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- `Required<AnalyzeOptions>` makes this mandatory until it is removed in v10
@@ -284717,7 +284729,7 @@ function analyze(tree, providedOptions) {
 
 /***/ }),
 
-/***/ 53631:
+/***/ 8810:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -284734,15 +284746,15 @@ function assert(value, message) {
 
 /***/ }),
 
-/***/ 7092:
+/***/ 35821:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CatchClauseDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class CatchClauseDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = false;
     isVariableDefinition = true;
@@ -284755,15 +284767,15 @@ exports.CatchClauseDefinition = CatchClauseDefinition;
 
 /***/ }),
 
-/***/ 19085:
+/***/ 79264:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ClassNameDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class ClassNameDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = true;
     isVariableDefinition = true;
@@ -284776,7 +284788,7 @@ exports.ClassNameDefinition = ClassNameDefinition;
 
 /***/ }),
 
-/***/ 53286:
+/***/ 17533:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -284786,14 +284798,14 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ }),
 
-/***/ 75487:
+/***/ 80684:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.DefinitionBase = void 0;
-const ID_1 = __nccwpck_require__(58924);
+const ID_1 = __nccwpck_require__(76765);
 const generator = (0, ID_1.createIdGenerator)();
 class DefinitionBase {
     /**
@@ -284828,7 +284840,7 @@ exports.DefinitionBase = DefinitionBase;
 
 /***/ }),
 
-/***/ 18286:
+/***/ 11885:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -284853,15 +284865,15 @@ var DefinitionType;
 
 /***/ }),
 
-/***/ 92701:
+/***/ 49846:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.FunctionNameDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class FunctionNameDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = false;
     isVariableDefinition = true;
@@ -284874,15 +284886,15 @@ exports.FunctionNameDefinition = FunctionNameDefinition;
 
 /***/ }),
 
-/***/ 44754:
+/***/ 4245:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ImplicitGlobalVariableDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class ImplicitGlobalVariableDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = false;
     isVariableDefinition = true;
@@ -284895,15 +284907,15 @@ exports.ImplicitGlobalVariableDefinition = ImplicitGlobalVariableDefinition;
 
 /***/ }),
 
-/***/ 81020:
+/***/ 32145:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ImportBindingDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class ImportBindingDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = true;
     isVariableDefinition = true;
@@ -284916,15 +284928,15 @@ exports.ImportBindingDefinition = ImportBindingDefinition;
 
 /***/ }),
 
-/***/ 17585:
+/***/ 71556:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ParameterDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class ParameterDefinition extends DefinitionBase_1.DefinitionBase {
     /**
      * Whether the parameter definition is a part of a rest parameter.
@@ -284942,15 +284954,15 @@ exports.ParameterDefinition = ParameterDefinition;
 
 /***/ }),
 
-/***/ 27644:
+/***/ 39199:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSEnumMemberDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class TSEnumMemberDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = true;
     isVariableDefinition = true;
@@ -284963,15 +284975,15 @@ exports.TSEnumMemberDefinition = TSEnumMemberDefinition;
 
 /***/ }),
 
-/***/ 95661:
+/***/ 88982:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSEnumNameDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class TSEnumNameDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = true;
     isVariableDefinition = true;
@@ -284984,15 +284996,15 @@ exports.TSEnumNameDefinition = TSEnumNameDefinition;
 
 /***/ }),
 
-/***/ 63240:
+/***/ 27867:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSModuleNameDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class TSModuleNameDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = true;
     isVariableDefinition = true;
@@ -285005,15 +285017,15 @@ exports.TSModuleNameDefinition = TSModuleNameDefinition;
 
 /***/ }),
 
-/***/ 51566:
+/***/ 72677:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TypeDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class TypeDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = true;
     isVariableDefinition = false;
@@ -285026,15 +285038,15 @@ exports.TypeDefinition = TypeDefinition;
 
 /***/ }),
 
-/***/ 94726:
+/***/ 79577:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.VariableDefinition = void 0;
-const DefinitionBase_1 = __nccwpck_require__(75487);
-const DefinitionType_1 = __nccwpck_require__(18286);
+const DefinitionBase_1 = __nccwpck_require__(80684);
+const DefinitionType_1 = __nccwpck_require__(11885);
 class VariableDefinition extends DefinitionBase_1.DefinitionBase {
     isTypeDefinition = false;
     isVariableDefinition = true;
@@ -285047,7 +285059,7 @@ exports.VariableDefinition = VariableDefinition;
 
 /***/ }),
 
-/***/ 56111:
+/***/ 58726:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -285067,24 +285079,24 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__nccwpck_require__(7092), exports);
-__exportStar(__nccwpck_require__(19085), exports);
-__exportStar(__nccwpck_require__(53286), exports);
-__exportStar(__nccwpck_require__(18286), exports);
-__exportStar(__nccwpck_require__(92701), exports);
-__exportStar(__nccwpck_require__(44754), exports);
-__exportStar(__nccwpck_require__(81020), exports);
-__exportStar(__nccwpck_require__(17585), exports);
-__exportStar(__nccwpck_require__(27644), exports);
-__exportStar(__nccwpck_require__(95661), exports);
-__exportStar(__nccwpck_require__(63240), exports);
-__exportStar(__nccwpck_require__(51566), exports);
-__exportStar(__nccwpck_require__(94726), exports);
+__exportStar(__nccwpck_require__(35821), exports);
+__exportStar(__nccwpck_require__(79264), exports);
+__exportStar(__nccwpck_require__(17533), exports);
+__exportStar(__nccwpck_require__(11885), exports);
+__exportStar(__nccwpck_require__(49846), exports);
+__exportStar(__nccwpck_require__(4245), exports);
+__exportStar(__nccwpck_require__(32145), exports);
+__exportStar(__nccwpck_require__(71556), exports);
+__exportStar(__nccwpck_require__(39199), exports);
+__exportStar(__nccwpck_require__(88982), exports);
+__exportStar(__nccwpck_require__(27867), exports);
+__exportStar(__nccwpck_require__(72677), exports);
+__exportStar(__nccwpck_require__(79577), exports);
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 48169:
+/***/ 93638:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -285105,24 +285117,24 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ScopeManager = exports.Visitor = exports.Reference = exports.PatternVisitor = exports.analyze = void 0;
-var analyze_1 = __nccwpck_require__(27293);
+var analyze_1 = __nccwpck_require__(82226);
 Object.defineProperty(exports, "analyze", ({ enumerable: true, get: function () { return analyze_1.analyze; } }));
-__exportStar(__nccwpck_require__(56111), exports);
-var PatternVisitor_1 = __nccwpck_require__(11639);
+__exportStar(__nccwpck_require__(58726), exports);
+var PatternVisitor_1 = __nccwpck_require__(50308);
 Object.defineProperty(exports, "PatternVisitor", ({ enumerable: true, get: function () { return PatternVisitor_1.PatternVisitor; } }));
-var Reference_1 = __nccwpck_require__(28638);
+var Reference_1 = __nccwpck_require__(20875);
 Object.defineProperty(exports, "Reference", ({ enumerable: true, get: function () { return Reference_1.Reference; } }));
-var Visitor_1 = __nccwpck_require__(19605);
+var Visitor_1 = __nccwpck_require__(98780);
 Object.defineProperty(exports, "Visitor", ({ enumerable: true, get: function () { return Visitor_1.Visitor; } }));
-__exportStar(__nccwpck_require__(17306), exports);
-var ScopeManager_1 = __nccwpck_require__(61710);
+__exportStar(__nccwpck_require__(8661), exports);
+var ScopeManager_1 = __nccwpck_require__(93035);
 Object.defineProperty(exports, "ScopeManager", ({ enumerable: true, get: function () { return ScopeManager_1.ScopeManager; } }));
-__exportStar(__nccwpck_require__(25130), exports);
+__exportStar(__nccwpck_require__(82519), exports);
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 45943:
+/***/ 29616:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -285152,7 +285164,7 @@ exports.TYPE_VALUE = Object.freeze({
 
 /***/ }),
 
-/***/ 47915:
+/***/ 34342:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -285163,7 +285175,7 @@ exports.TYPE_VALUE = Object.freeze({
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.decorators = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.decorators = {
     libs: [],
     variables: [
@@ -285185,7 +285197,7 @@ exports.decorators = {
 
 /***/ }),
 
-/***/ 40950:
+/***/ 49741:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -285196,7 +285208,7 @@ exports.decorators = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.decorators_legacy = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.decorators_legacy = {
     libs: [],
     variables: [
@@ -285210,7 +285222,7 @@ exports.decorators_legacy = {
 
 /***/ }),
 
-/***/ 58177:
+/***/ 27470:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -285229,7 +285241,7 @@ exports.dom_asynciterable = {
 
 /***/ }),
 
-/***/ 6933:
+/***/ 79296:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -285248,7 +285260,7 @@ exports.dom_iterable = {
 
 /***/ }),
 
-/***/ 38825:
+/***/ 52522:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -285259,9 +285271,9 @@ exports.dom_iterable = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.dom = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_1 = __nccwpck_require__(54581);
-const es2018_asynciterable_1 = __nccwpck_require__(19206);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_1 = __nccwpck_require__(21564);
+const es2018_asynciterable_1 = __nccwpck_require__(28199);
 exports.dom = {
     libs: [es2015_1.es2015, es2018_asynciterable_1.es2018_asynciterable],
     variables: [
@@ -287068,7 +287080,7 @@ exports.dom = {
 
 /***/ }),
 
-/***/ 25119:
+/***/ 40280:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287079,7 +287091,7 @@ exports.dom = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_collection = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2015_collection = {
     libs: [],
     variables: [
@@ -287099,7 +287111,7 @@ exports.es2015_collection = {
 
 /***/ }),
 
-/***/ 57032:
+/***/ 98759:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287110,7 +287122,7 @@ exports.es2015_collection = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_core = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2015_core = {
     libs: [],
     variables: [
@@ -287141,7 +287153,7 @@ exports.es2015_core = {
 
 /***/ }),
 
-/***/ 45242:
+/***/ 92399:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287152,8 +287164,8 @@ exports.es2015_core = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_generator = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
 exports.es2015_generator = {
     libs: [es2015_iterable_1.es2015_iterable],
     variables: [
@@ -287166,7 +287178,7 @@ exports.es2015_generator = {
 
 /***/ }),
 
-/***/ 42033:
+/***/ 5570:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287177,8 +287189,8 @@ exports.es2015_generator = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_iterable = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.es2015_iterable = {
     libs: [es2015_symbol_1.es2015_symbol],
     variables: [
@@ -287236,7 +287248,7 @@ exports.es2015_iterable = {
 
 /***/ }),
 
-/***/ 54581:
+/***/ 21564:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287247,16 +287259,16 @@ exports.es2015_iterable = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015 = void 0;
-const es5_1 = __nccwpck_require__(1022);
-const es2015_collection_1 = __nccwpck_require__(25119);
-const es2015_core_1 = __nccwpck_require__(57032);
-const es2015_generator_1 = __nccwpck_require__(45242);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_promise_1 = __nccwpck_require__(82654);
-const es2015_proxy_1 = __nccwpck_require__(94395);
-const es2015_reflect_1 = __nccwpck_require__(35122);
-const es2015_symbol_1 = __nccwpck_require__(49879);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
+const es5_1 = __nccwpck_require__(7429);
+const es2015_collection_1 = __nccwpck_require__(40280);
+const es2015_core_1 = __nccwpck_require__(98759);
+const es2015_generator_1 = __nccwpck_require__(92399);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_promise_1 = __nccwpck_require__(30591);
+const es2015_proxy_1 = __nccwpck_require__(64286);
+const es2015_reflect_1 = __nccwpck_require__(69727);
+const es2015_symbol_1 = __nccwpck_require__(97456);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
 exports.es2015 = {
     libs: [
         es5_1.es5,
@@ -287276,7 +287288,7 @@ exports.es2015 = {
 
 /***/ }),
 
-/***/ 82654:
+/***/ 30591:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287287,7 +287299,7 @@ exports.es2015 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2015_promise = {
     libs: [],
     variables: [['PromiseConstructor', base_config_1.TYPE]],
@@ -287296,7 +287308,7 @@ exports.es2015_promise = {
 
 /***/ }),
 
-/***/ 94395:
+/***/ 64286:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287307,7 +287319,7 @@ exports.es2015_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_proxy = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2015_proxy = {
     libs: [],
     variables: [
@@ -287319,7 +287331,7 @@ exports.es2015_proxy = {
 
 /***/ }),
 
-/***/ 35122:
+/***/ 69727:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287330,7 +287342,7 @@ exports.es2015_proxy = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_reflect = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2015_reflect = {
     libs: [],
     variables: [['Reflect', base_config_1.TYPE_VALUE]],
@@ -287339,7 +287351,7 @@ exports.es2015_reflect = {
 
 /***/ }),
 
-/***/ 49879:
+/***/ 97456:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287350,7 +287362,7 @@ exports.es2015_reflect = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_symbol = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2015_symbol = {
     libs: [],
     variables: [['SymbolConstructor', base_config_1.TYPE]],
@@ -287359,7 +287371,7 @@ exports.es2015_symbol = {
 
 /***/ }),
 
-/***/ 30046:
+/***/ 37913:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287370,8 +287382,8 @@ exports.es2015_symbol = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2015_symbol_wellknown = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.es2015_symbol_wellknown = {
     libs: [es2015_symbol_1.es2015_symbol],
     variables: [
@@ -287414,7 +287426,7 @@ exports.es2015_symbol_wellknown = {
 
 /***/ }),
 
-/***/ 19757:
+/***/ 67068:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287425,7 +287437,7 @@ exports.es2015_symbol_wellknown = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2016_array_include = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2016_array_include = {
     libs: [],
     variables: [
@@ -287446,7 +287458,7 @@ exports.es2016_array_include = {
 
 /***/ }),
 
-/***/ 92745:
+/***/ 17970:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287457,11 +287469,11 @@ exports.es2016_array_include = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2016_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2016_1 = __nccwpck_require__(67116);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2016_1 = __nccwpck_require__(2341);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2016_full = {
     libs: [es2016_1.es2016, dom_1.dom, webworker_importscripts_1.webworker_importscripts, scripthost_1.scripthost, dom_iterable_1.dom_iterable],
     variables: [],
@@ -287470,7 +287482,7 @@ exports.es2016_full = {
 
 /***/ }),
 
-/***/ 26439:
+/***/ 98480:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287481,7 +287493,7 @@ exports.es2016_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2016_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2016_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -287490,7 +287502,7 @@ exports.es2016_intl = {
 
 /***/ }),
 
-/***/ 67116:
+/***/ 2341:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287501,9 +287513,9 @@ exports.es2016_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2016 = void 0;
-const es2015_1 = __nccwpck_require__(54581);
-const es2016_array_include_1 = __nccwpck_require__(19757);
-const es2016_intl_1 = __nccwpck_require__(26439);
+const es2015_1 = __nccwpck_require__(21564);
+const es2016_array_include_1 = __nccwpck_require__(67068);
+const es2016_intl_1 = __nccwpck_require__(98480);
 exports.es2016 = {
     libs: [es2015_1.es2015, es2016_array_include_1.es2016_array_include, es2016_intl_1.es2016_intl],
     variables: [],
@@ -287512,7 +287524,7 @@ exports.es2016 = {
 
 /***/ }),
 
-/***/ 13886:
+/***/ 60035:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287523,7 +287535,7 @@ exports.es2016 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_arraybuffer = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2017_arraybuffer = {
     libs: [],
     variables: [['ArrayBufferConstructor', base_config_1.TYPE]],
@@ -287532,7 +287544,7 @@ exports.es2017_arraybuffer = {
 
 /***/ }),
 
-/***/ 4445:
+/***/ 6646:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287543,7 +287555,7 @@ exports.es2017_arraybuffer = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_date = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2017_date = {
     libs: [],
     variables: [['DateConstructor', base_config_1.TYPE]],
@@ -287552,7 +287564,7 @@ exports.es2017_date = {
 
 /***/ }),
 
-/***/ 93148:
+/***/ 48359:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287563,11 +287575,11 @@ exports.es2017_date = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2017_1 = __nccwpck_require__(55987);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2017_1 = __nccwpck_require__(71622);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2017_full = {
     libs: [es2017_1.es2017, dom_1.dom, webworker_importscripts_1.webworker_importscripts, scripthost_1.scripthost, dom_iterable_1.dom_iterable],
     variables: [],
@@ -287576,7 +287588,7 @@ exports.es2017_full = {
 
 /***/ }),
 
-/***/ 26754:
+/***/ 92149:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287587,7 +287599,7 @@ exports.es2017_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2017_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -287596,7 +287608,7 @@ exports.es2017_intl = {
 
 /***/ }),
 
-/***/ 55987:
+/***/ 71622:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287607,14 +287619,14 @@ exports.es2017_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017 = void 0;
-const es2016_1 = __nccwpck_require__(67116);
-const es2017_arraybuffer_1 = __nccwpck_require__(13886);
-const es2017_date_1 = __nccwpck_require__(4445);
-const es2017_intl_1 = __nccwpck_require__(26754);
-const es2017_object_1 = __nccwpck_require__(5342);
-const es2017_sharedmemory_1 = __nccwpck_require__(60219);
-const es2017_string_1 = __nccwpck_require__(49276);
-const es2017_typedarrays_1 = __nccwpck_require__(23115);
+const es2016_1 = __nccwpck_require__(2341);
+const es2017_arraybuffer_1 = __nccwpck_require__(60035);
+const es2017_date_1 = __nccwpck_require__(6646);
+const es2017_intl_1 = __nccwpck_require__(92149);
+const es2017_object_1 = __nccwpck_require__(85729);
+const es2017_sharedmemory_1 = __nccwpck_require__(37352);
+const es2017_string_1 = __nccwpck_require__(76107);
+const es2017_typedarrays_1 = __nccwpck_require__(2934);
 exports.es2017 = {
     libs: [
         es2016_1.es2016,
@@ -287632,7 +287644,7 @@ exports.es2017 = {
 
 /***/ }),
 
-/***/ 5342:
+/***/ 85729:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287643,7 +287655,7 @@ exports.es2017 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_object = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2017_object = {
     libs: [],
     variables: [['ObjectConstructor', base_config_1.TYPE]],
@@ -287652,7 +287664,7 @@ exports.es2017_object = {
 
 /***/ }),
 
-/***/ 60219:
+/***/ 37352:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287663,9 +287675,9 @@ exports.es2017_object = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_sharedmemory = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_symbol_1 = __nccwpck_require__(49879);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_symbol_1 = __nccwpck_require__(97456);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
 exports.es2017_sharedmemory = {
     libs: [es2015_symbol_1.es2015_symbol, es2015_symbol_wellknown_1.es2015_symbol_wellknown],
     variables: [
@@ -287679,7 +287691,7 @@ exports.es2017_sharedmemory = {
 
 /***/ }),
 
-/***/ 49276:
+/***/ 76107:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287690,7 +287702,7 @@ exports.es2017_sharedmemory = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2017_string = {
     libs: [],
     variables: [['String', base_config_1.TYPE]],
@@ -287699,7 +287711,7 @@ exports.es2017_string = {
 
 /***/ }),
 
-/***/ 23115:
+/***/ 2934:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287710,7 +287722,7 @@ exports.es2017_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2017_typedarrays = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2017_typedarrays = {
     libs: [],
     variables: [
@@ -287729,7 +287741,7 @@ exports.es2017_typedarrays = {
 
 /***/ }),
 
-/***/ 94139:
+/***/ 19136:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287740,8 +287752,8 @@ exports.es2017_typedarrays = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018_asyncgenerator = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2018_asynciterable_1 = __nccwpck_require__(19206);
+const base_config_1 = __nccwpck_require__(29616);
+const es2018_asynciterable_1 = __nccwpck_require__(28199);
 exports.es2018_asyncgenerator = {
     libs: [es2018_asynciterable_1.es2018_asynciterable],
     variables: [
@@ -287754,7 +287766,7 @@ exports.es2018_asyncgenerator = {
 
 /***/ }),
 
-/***/ 19206:
+/***/ 28199:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287765,9 +287777,9 @@ exports.es2018_asyncgenerator = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018_asynciterable = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.es2018_asynciterable = {
     libs: [es2015_symbol_1.es2015_symbol, es2015_iterable_1.es2015_iterable],
     variables: [
@@ -287782,7 +287794,7 @@ exports.es2018_asynciterable = {
 
 /***/ }),
 
-/***/ 61331:
+/***/ 15016:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287793,12 +287805,12 @@ exports.es2018_asynciterable = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2018_1 = __nccwpck_require__(61586);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2018_1 = __nccwpck_require__(90735);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2018_full = {
     libs: [
         es2018_1.es2018,
@@ -287814,7 +287826,7 @@ exports.es2018_full = {
 
 /***/ }),
 
-/***/ 47849:
+/***/ 97286:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287825,7 +287837,7 @@ exports.es2018_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2018_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -287834,7 +287846,7 @@ exports.es2018_intl = {
 
 /***/ }),
 
-/***/ 61586:
+/***/ 90735:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287845,12 +287857,12 @@ exports.es2018_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018 = void 0;
-const es2017_1 = __nccwpck_require__(55987);
-const es2018_asyncgenerator_1 = __nccwpck_require__(94139);
-const es2018_asynciterable_1 = __nccwpck_require__(19206);
-const es2018_intl_1 = __nccwpck_require__(47849);
-const es2018_promise_1 = __nccwpck_require__(88677);
-const es2018_regexp_1 = __nccwpck_require__(52191);
+const es2017_1 = __nccwpck_require__(71622);
+const es2018_asyncgenerator_1 = __nccwpck_require__(19136);
+const es2018_asynciterable_1 = __nccwpck_require__(28199);
+const es2018_intl_1 = __nccwpck_require__(97286);
+const es2018_promise_1 = __nccwpck_require__(84944);
+const es2018_regexp_1 = __nccwpck_require__(10164);
 exports.es2018 = {
     libs: [
         es2017_1.es2017,
@@ -287866,7 +287878,7 @@ exports.es2018 = {
 
 /***/ }),
 
-/***/ 88677:
+/***/ 84944:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287877,7 +287889,7 @@ exports.es2018 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2018_promise = {
     libs: [],
     variables: [['Promise', base_config_1.TYPE]],
@@ -287886,7 +287898,7 @@ exports.es2018_promise = {
 
 /***/ }),
 
-/***/ 52191:
+/***/ 10164:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287897,7 +287909,7 @@ exports.es2018_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2018_regexp = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2018_regexp = {
     libs: [],
     variables: [
@@ -287910,7 +287922,7 @@ exports.es2018_regexp = {
 
 /***/ }),
 
-/***/ 33806:
+/***/ 66307:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287921,7 +287933,7 @@ exports.es2018_regexp = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019_array = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2019_array = {
     libs: [],
     variables: [
@@ -287934,7 +287946,7 @@ exports.es2019_array = {
 
 /***/ }),
 
-/***/ 21662:
+/***/ 51029:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287945,12 +287957,12 @@ exports.es2019_array = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2019_1 = __nccwpck_require__(64961);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2019_1 = __nccwpck_require__(27576);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2019_full = {
     libs: [
         es2019_1.es2019,
@@ -287966,7 +287978,7 @@ exports.es2019_full = {
 
 /***/ }),
 
-/***/ 73332:
+/***/ 58763:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287977,7 +287989,7 @@ exports.es2019_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2019_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -287986,7 +287998,7 @@ exports.es2019_intl = {
 
 /***/ }),
 
-/***/ 64961:
+/***/ 27576:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -287997,12 +288009,12 @@ exports.es2019_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019 = void 0;
-const es2018_1 = __nccwpck_require__(61586);
-const es2019_array_1 = __nccwpck_require__(33806);
-const es2019_intl_1 = __nccwpck_require__(73332);
-const es2019_object_1 = __nccwpck_require__(96228);
-const es2019_string_1 = __nccwpck_require__(39746);
-const es2019_symbol_1 = __nccwpck_require__(99979);
+const es2018_1 = __nccwpck_require__(90735);
+const es2019_array_1 = __nccwpck_require__(66307);
+const es2019_intl_1 = __nccwpck_require__(58763);
+const es2019_object_1 = __nccwpck_require__(65059);
+const es2019_string_1 = __nccwpck_require__(11533);
+const es2019_symbol_1 = __nccwpck_require__(39588);
 exports.es2019 = {
     libs: [
         es2018_1.es2018,
@@ -288018,7 +288030,7 @@ exports.es2019 = {
 
 /***/ }),
 
-/***/ 96228:
+/***/ 65059:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288029,8 +288041,8 @@ exports.es2019 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019_object = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
 exports.es2019_object = {
     libs: [es2015_iterable_1.es2015_iterable],
     variables: [['ObjectConstructor', base_config_1.TYPE]],
@@ -288039,7 +288051,7 @@ exports.es2019_object = {
 
 /***/ }),
 
-/***/ 39746:
+/***/ 11533:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288050,7 +288062,7 @@ exports.es2019_object = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2019_string = {
     libs: [],
     variables: [['String', base_config_1.TYPE]],
@@ -288059,7 +288071,7 @@ exports.es2019_string = {
 
 /***/ }),
 
-/***/ 99979:
+/***/ 39588:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288070,7 +288082,7 @@ exports.es2019_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2019_symbol = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2019_symbol = {
     libs: [],
     variables: [['Symbol', base_config_1.TYPE]],
@@ -288079,7 +288091,7 @@ exports.es2019_symbol = {
 
 /***/ }),
 
-/***/ 66544:
+/***/ 90247:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288090,8 +288102,8 @@ exports.es2019_symbol = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_bigint = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2020_intl_1 = __nccwpck_require__(27896);
+const base_config_1 = __nccwpck_require__(29616);
+const es2020_intl_1 = __nccwpck_require__(95211);
 exports.es2020_bigint = {
     libs: [es2020_intl_1.es2020_intl],
     variables: [
@@ -288110,7 +288122,7 @@ exports.es2020_bigint = {
 
 /***/ }),
 
-/***/ 17855:
+/***/ 69872:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288121,8 +288133,8 @@ exports.es2020_bigint = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_date = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2020_intl_1 = __nccwpck_require__(27896);
+const base_config_1 = __nccwpck_require__(29616);
+const es2020_intl_1 = __nccwpck_require__(95211);
 exports.es2020_date = {
     libs: [es2020_intl_1.es2020_intl],
     variables: [['Date', base_config_1.TYPE]],
@@ -288131,7 +288143,7 @@ exports.es2020_date = {
 
 /***/ }),
 
-/***/ 49162:
+/***/ 2421:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288142,12 +288154,12 @@ exports.es2020_date = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2020_1 = __nccwpck_require__(7165);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2020_1 = __nccwpck_require__(4152);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2020_full = {
     libs: [
         es2020_1.es2020,
@@ -288163,7 +288175,7 @@ exports.es2020_full = {
 
 /***/ }),
 
-/***/ 27896:
+/***/ 95211:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288174,8 +288186,8 @@ exports.es2020_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2018_intl_1 = __nccwpck_require__(47849);
+const base_config_1 = __nccwpck_require__(29616);
+const es2018_intl_1 = __nccwpck_require__(97286);
 exports.es2020_intl = {
     libs: [es2018_intl_1.es2018_intl],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -288184,7 +288196,7 @@ exports.es2020_intl = {
 
 /***/ }),
 
-/***/ 7165:
+/***/ 4152:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288195,15 +288207,15 @@ exports.es2020_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020 = void 0;
-const es2019_1 = __nccwpck_require__(64961);
-const es2020_bigint_1 = __nccwpck_require__(66544);
-const es2020_date_1 = __nccwpck_require__(17855);
-const es2020_intl_1 = __nccwpck_require__(27896);
-const es2020_number_1 = __nccwpck_require__(72398);
-const es2020_promise_1 = __nccwpck_require__(15078);
-const es2020_sharedmemory_1 = __nccwpck_require__(72613);
-const es2020_string_1 = __nccwpck_require__(86246);
-const es2020_symbol_wellknown_1 = __nccwpck_require__(93750);
+const es2019_1 = __nccwpck_require__(27576);
+const es2020_bigint_1 = __nccwpck_require__(90247);
+const es2020_date_1 = __nccwpck_require__(69872);
+const es2020_intl_1 = __nccwpck_require__(95211);
+const es2020_number_1 = __nccwpck_require__(45281);
+const es2020_promise_1 = __nccwpck_require__(81467);
+const es2020_sharedmemory_1 = __nccwpck_require__(37922);
+const es2020_string_1 = __nccwpck_require__(13485);
+const es2020_symbol_wellknown_1 = __nccwpck_require__(28245);
 exports.es2020 = {
     libs: [
         es2019_1.es2019,
@@ -288222,7 +288234,7 @@ exports.es2020 = {
 
 /***/ }),
 
-/***/ 72398:
+/***/ 45281:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288233,8 +288245,8 @@ exports.es2020 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_number = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2020_intl_1 = __nccwpck_require__(27896);
+const base_config_1 = __nccwpck_require__(29616);
+const es2020_intl_1 = __nccwpck_require__(95211);
 exports.es2020_number = {
     libs: [es2020_intl_1.es2020_intl],
     variables: [['Number', base_config_1.TYPE]],
@@ -288243,7 +288255,7 @@ exports.es2020_number = {
 
 /***/ }),
 
-/***/ 15078:
+/***/ 81467:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288254,7 +288266,7 @@ exports.es2020_number = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2020_promise = {
     libs: [],
     variables: [
@@ -288268,7 +288280,7 @@ exports.es2020_promise = {
 
 /***/ }),
 
-/***/ 72613:
+/***/ 37922:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288279,8 +288291,8 @@ exports.es2020_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_sharedmemory = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2020_bigint_1 = __nccwpck_require__(66544);
+const base_config_1 = __nccwpck_require__(29616);
+const es2020_bigint_1 = __nccwpck_require__(90247);
 exports.es2020_sharedmemory = {
     libs: [es2020_bigint_1.es2020_bigint],
     variables: [['Atomics', base_config_1.TYPE]],
@@ -288289,7 +288301,7 @@ exports.es2020_sharedmemory = {
 
 /***/ }),
 
-/***/ 86246:
+/***/ 13485:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288300,10 +288312,10 @@ exports.es2020_sharedmemory = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2020_intl_1 = __nccwpck_require__(27896);
-const es2020_symbol_wellknown_1 = __nccwpck_require__(93750);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2020_intl_1 = __nccwpck_require__(95211);
+const es2020_symbol_wellknown_1 = __nccwpck_require__(28245);
 exports.es2020_string = {
     libs: [es2015_iterable_1.es2015_iterable, es2020_intl_1.es2020_intl, es2020_symbol_wellknown_1.es2020_symbol_wellknown],
     variables: [['String', base_config_1.TYPE]],
@@ -288312,7 +288324,7 @@ exports.es2020_string = {
 
 /***/ }),
 
-/***/ 93750:
+/***/ 28245:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288323,9 +288335,9 @@ exports.es2020_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2020_symbol_wellknown = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.es2020_symbol_wellknown = {
     libs: [es2015_iterable_1.es2015_iterable, es2015_symbol_1.es2015_symbol],
     variables: [
@@ -288338,7 +288350,7 @@ exports.es2020_symbol_wellknown = {
 
 /***/ }),
 
-/***/ 31039:
+/***/ 61320:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288349,12 +288361,12 @@ exports.es2020_symbol_wellknown = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2021_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2021_1 = __nccwpck_require__(23422);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2021_1 = __nccwpck_require__(48079);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2021_full = {
     libs: [
         es2021_1.es2021,
@@ -288370,7 +288382,7 @@ exports.es2021_full = {
 
 /***/ }),
 
-/***/ 16093:
+/***/ 27238:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288381,7 +288393,7 @@ exports.es2021_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2021_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2021_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -288390,7 +288402,7 @@ exports.es2021_intl = {
 
 /***/ }),
 
-/***/ 23422:
+/***/ 48079:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288401,11 +288413,11 @@ exports.es2021_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2021 = void 0;
-const es2020_1 = __nccwpck_require__(7165);
-const es2021_intl_1 = __nccwpck_require__(16093);
-const es2021_promise_1 = __nccwpck_require__(1569);
-const es2021_string_1 = __nccwpck_require__(43299);
-const es2021_weakref_1 = __nccwpck_require__(78757);
+const es2020_1 = __nccwpck_require__(4152);
+const es2021_intl_1 = __nccwpck_require__(27238);
+const es2021_promise_1 = __nccwpck_require__(65680);
+const es2021_string_1 = __nccwpck_require__(99024);
+const es2021_weakref_1 = __nccwpck_require__(23360);
 exports.es2021 = {
     libs: [es2020_1.es2020, es2021_promise_1.es2021_promise, es2021_string_1.es2021_string, es2021_weakref_1.es2021_weakref, es2021_intl_1.es2021_intl],
     variables: [],
@@ -288414,7 +288426,7 @@ exports.es2021 = {
 
 /***/ }),
 
-/***/ 1569:
+/***/ 65680:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288425,7 +288437,7 @@ exports.es2021 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2021_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2021_promise = {
     libs: [],
     variables: [
@@ -288438,7 +288450,7 @@ exports.es2021_promise = {
 
 /***/ }),
 
-/***/ 43299:
+/***/ 99024:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288449,7 +288461,7 @@ exports.es2021_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2021_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2021_string = {
     libs: [],
     variables: [['String', base_config_1.TYPE]],
@@ -288458,7 +288470,7 @@ exports.es2021_string = {
 
 /***/ }),
 
-/***/ 78757:
+/***/ 23360:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288469,8 +288481,8 @@ exports.es2021_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2021_weakref = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
 exports.es2021_weakref = {
     libs: [es2015_symbol_wellknown_1.es2015_symbol_wellknown],
     variables: [
@@ -288484,7 +288496,7 @@ exports.es2021_weakref = {
 
 /***/ }),
 
-/***/ 21292:
+/***/ 4153:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288495,7 +288507,7 @@ exports.es2021_weakref = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_array = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2022_array = {
     libs: [],
     variables: [
@@ -288518,7 +288530,7 @@ exports.es2022_array = {
 
 /***/ }),
 
-/***/ 30783:
+/***/ 16370:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288529,8 +288541,8 @@ exports.es2022_array = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_error = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2021_promise_1 = __nccwpck_require__(1569);
+const base_config_1 = __nccwpck_require__(29616);
+const es2021_promise_1 = __nccwpck_require__(65680);
 exports.es2022_error = {
     libs: [es2021_promise_1.es2021_promise],
     variables: [
@@ -288550,7 +288562,7 @@ exports.es2022_error = {
 
 /***/ }),
 
-/***/ 95652:
+/***/ 13251:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288561,12 +288573,12 @@ exports.es2022_error = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2022_1 = __nccwpck_require__(43259);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2022_1 = __nccwpck_require__(50594);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2022_full = {
     libs: [
         es2022_1.es2022,
@@ -288582,7 +288594,7 @@ exports.es2022_full = {
 
 /***/ }),
 
-/***/ 81082:
+/***/ 27993:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288593,7 +288605,7 @@ exports.es2022_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2022_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -288602,7 +288614,7 @@ exports.es2022_intl = {
 
 /***/ }),
 
-/***/ 43259:
+/***/ 50594:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288613,13 +288625,13 @@ exports.es2022_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022 = void 0;
-const es2021_1 = __nccwpck_require__(23422);
-const es2022_array_1 = __nccwpck_require__(21292);
-const es2022_error_1 = __nccwpck_require__(30783);
-const es2022_intl_1 = __nccwpck_require__(81082);
-const es2022_object_1 = __nccwpck_require__(76614);
-const es2022_regexp_1 = __nccwpck_require__(41768);
-const es2022_string_1 = __nccwpck_require__(23204);
+const es2021_1 = __nccwpck_require__(48079);
+const es2022_array_1 = __nccwpck_require__(4153);
+const es2022_error_1 = __nccwpck_require__(16370);
+const es2022_intl_1 = __nccwpck_require__(27993);
+const es2022_object_1 = __nccwpck_require__(96405);
+const es2022_regexp_1 = __nccwpck_require__(60079);
+const es2022_string_1 = __nccwpck_require__(42927);
 exports.es2022 = {
     libs: [
         es2021_1.es2021,
@@ -288636,7 +288648,7 @@ exports.es2022 = {
 
 /***/ }),
 
-/***/ 76614:
+/***/ 96405:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288647,7 +288659,7 @@ exports.es2022 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_object = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2022_object = {
     libs: [],
     variables: [['ObjectConstructor', base_config_1.TYPE]],
@@ -288656,7 +288668,7 @@ exports.es2022_object = {
 
 /***/ }),
 
-/***/ 41768:
+/***/ 60079:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288667,7 +288679,7 @@ exports.es2022_object = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_regexp = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2022_regexp = {
     libs: [],
     variables: [
@@ -288681,7 +288693,7 @@ exports.es2022_regexp = {
 
 /***/ }),
 
-/***/ 23204:
+/***/ 42927:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288692,7 +288704,7 @@ exports.es2022_regexp = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2022_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2022_string = {
     libs: [],
     variables: [['String', base_config_1.TYPE]],
@@ -288701,7 +288713,7 @@ exports.es2022_string = {
 
 /***/ }),
 
-/***/ 50007:
+/***/ 99166:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288712,7 +288724,7 @@ exports.es2022_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2023_array = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2023_array = {
     libs: [],
     variables: [
@@ -288735,7 +288747,7 @@ exports.es2023_array = {
 
 /***/ }),
 
-/***/ 48016:
+/***/ 84387:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288746,7 +288758,7 @@ exports.es2023_array = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2023_collection = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2023_collection = {
     libs: [],
     variables: [['WeakKeyTypes', base_config_1.TYPE]],
@@ -288755,7 +288767,7 @@ exports.es2023_collection = {
 
 /***/ }),
 
-/***/ 88337:
+/***/ 57902:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288766,12 +288778,12 @@ exports.es2023_collection = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2023_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2023_1 = __nccwpck_require__(78964);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2023_1 = __nccwpck_require__(18481);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2023_full = {
     libs: [
         es2023_1.es2023,
@@ -288787,7 +288799,7 @@ exports.es2023_full = {
 
 /***/ }),
 
-/***/ 84095:
+/***/ 35044:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288798,7 +288810,7 @@ exports.es2023_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2023_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2023_intl = {
     libs: [],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -288807,7 +288819,7 @@ exports.es2023_intl = {
 
 /***/ }),
 
-/***/ 78964:
+/***/ 18481:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288818,10 +288830,10 @@ exports.es2023_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2023 = void 0;
-const es2022_1 = __nccwpck_require__(43259);
-const es2023_array_1 = __nccwpck_require__(50007);
-const es2023_collection_1 = __nccwpck_require__(48016);
-const es2023_intl_1 = __nccwpck_require__(84095);
+const es2022_1 = __nccwpck_require__(50594);
+const es2023_array_1 = __nccwpck_require__(99166);
+const es2023_collection_1 = __nccwpck_require__(84387);
+const es2023_intl_1 = __nccwpck_require__(35044);
 exports.es2023 = {
     libs: [es2022_1.es2022, es2023_array_1.es2023_array, es2023_collection_1.es2023_collection, es2023_intl_1.es2023_intl],
     variables: [],
@@ -288830,7 +288842,7 @@ exports.es2023 = {
 
 /***/ }),
 
-/***/ 62120:
+/***/ 63845:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288841,7 +288853,7 @@ exports.es2023 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_arraybuffer = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2024_arraybuffer = {
     libs: [],
     variables: [
@@ -288853,7 +288865,7 @@ exports.es2024_arraybuffer = {
 
 /***/ }),
 
-/***/ 88659:
+/***/ 48288:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288864,7 +288876,7 @@ exports.es2024_arraybuffer = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_collection = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2024_collection = {
     libs: [],
     variables: [['MapConstructor', base_config_1.TYPE]],
@@ -288873,7 +288885,7 @@ exports.es2024_collection = {
 
 /***/ }),
 
-/***/ 94750:
+/***/ 14049:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288884,12 +288896,12 @@ exports.es2024_collection = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2024_1 = __nccwpck_require__(6561);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2024_1 = __nccwpck_require__(88356);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2024_full = {
     libs: [
         es2024_1.es2024,
@@ -288905,7 +288917,7 @@ exports.es2024_full = {
 
 /***/ }),
 
-/***/ 6561:
+/***/ 88356:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288916,14 +288928,14 @@ exports.es2024_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024 = void 0;
-const es2023_1 = __nccwpck_require__(78964);
-const es2024_arraybuffer_1 = __nccwpck_require__(62120);
-const es2024_collection_1 = __nccwpck_require__(88659);
-const es2024_object_1 = __nccwpck_require__(27108);
-const es2024_promise_1 = __nccwpck_require__(93514);
-const es2024_regexp_1 = __nccwpck_require__(36238);
-const es2024_sharedmemory_1 = __nccwpck_require__(39353);
-const es2024_string_1 = __nccwpck_require__(29858);
+const es2023_1 = __nccwpck_require__(18481);
+const es2024_arraybuffer_1 = __nccwpck_require__(63845);
+const es2024_collection_1 = __nccwpck_require__(48288);
+const es2024_object_1 = __nccwpck_require__(33351);
+const es2024_promise_1 = __nccwpck_require__(96007);
+const es2024_regexp_1 = __nccwpck_require__(56097);
+const es2024_sharedmemory_1 = __nccwpck_require__(78078);
+const es2024_string_1 = __nccwpck_require__(22545);
 exports.es2024 = {
     libs: [
         es2023_1.es2023,
@@ -288941,7 +288953,7 @@ exports.es2024 = {
 
 /***/ }),
 
-/***/ 27108:
+/***/ 33351:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288952,7 +288964,7 @@ exports.es2024 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_object = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2024_object = {
     libs: [],
     variables: [['ObjectConstructor', base_config_1.TYPE]],
@@ -288961,7 +288973,7 @@ exports.es2024_object = {
 
 /***/ }),
 
-/***/ 93514:
+/***/ 96007:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288972,7 +288984,7 @@ exports.es2024_object = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2024_promise = {
     libs: [],
     variables: [
@@ -288984,7 +288996,7 @@ exports.es2024_promise = {
 
 /***/ }),
 
-/***/ 36238:
+/***/ 56097:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -288995,7 +289007,7 @@ exports.es2024_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_regexp = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2024_regexp = {
     libs: [],
     variables: [['RegExp', base_config_1.TYPE]],
@@ -289004,7 +289016,7 @@ exports.es2024_regexp = {
 
 /***/ }),
 
-/***/ 39353:
+/***/ 78078:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289015,8 +289027,8 @@ exports.es2024_regexp = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_sharedmemory = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2020_bigint_1 = __nccwpck_require__(66544);
+const base_config_1 = __nccwpck_require__(29616);
+const es2020_bigint_1 = __nccwpck_require__(90247);
 exports.es2024_sharedmemory = {
     libs: [es2020_bigint_1.es2020_bigint],
     variables: [
@@ -289029,7 +289041,7 @@ exports.es2024_sharedmemory = {
 
 /***/ }),
 
-/***/ 29858:
+/***/ 22545:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289040,7 +289052,7 @@ exports.es2024_sharedmemory = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2024_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2024_string = {
     libs: [],
     variables: [['String', base_config_1.TYPE]],
@@ -289049,7 +289061,7 @@ exports.es2024_string = {
 
 /***/ }),
 
-/***/ 28626:
+/***/ 27161:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289060,8 +289072,8 @@ exports.es2024_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_collection = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2024_collection_1 = __nccwpck_require__(88659);
+const base_config_1 = __nccwpck_require__(29616);
+const es2024_collection_1 = __nccwpck_require__(48288);
 exports.es2025_collection = {
     libs: [es2024_collection_1.es2024_collection],
     variables: [
@@ -289074,7 +289086,7 @@ exports.es2025_collection = {
 
 /***/ }),
 
-/***/ 8105:
+/***/ 83040:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289085,9 +289097,9 @@ exports.es2025_collection = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_float16 = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.es2025_float16 = {
     libs: [es2015_symbol_1.es2015_symbol, es2015_iterable_1.es2015_iterable],
     variables: [
@@ -289101,7 +289113,7 @@ exports.es2025_float16 = {
 
 /***/ }),
 
-/***/ 30611:
+/***/ 8852:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289112,12 +289124,12 @@ exports.es2025_float16 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es2025_1 = __nccwpck_require__(15634);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es2025_1 = __nccwpck_require__(94027);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.es2025_full = {
     libs: [
         es2025_1.es2025,
@@ -289133,7 +289145,7 @@ exports.es2025_full = {
 
 /***/ }),
 
-/***/ 9289:
+/***/ 64426:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289144,8 +289156,8 @@ exports.es2025_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2018_intl_1 = __nccwpck_require__(47849);
+const base_config_1 = __nccwpck_require__(29616);
+const es2018_intl_1 = __nccwpck_require__(97286);
 exports.es2025_intl = {
     libs: [es2018_intl_1.es2018_intl],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -289154,7 +289166,7 @@ exports.es2025_intl = {
 
 /***/ }),
 
-/***/ 62700:
+/***/ 46011:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289165,8 +289177,8 @@ exports.es2025_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_iterator = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
 exports.es2025_iterator = {
     libs: [es2015_iterable_1.es2015_iterable],
     variables: [
@@ -289178,7 +289190,7 @@ exports.es2025_iterator = {
 
 /***/ }),
 
-/***/ 15634:
+/***/ 94027:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289189,13 +289201,13 @@ exports.es2025_iterator = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025 = void 0;
-const es2024_1 = __nccwpck_require__(6561);
-const es2025_collection_1 = __nccwpck_require__(28626);
-const es2025_float16_1 = __nccwpck_require__(8105);
-const es2025_intl_1 = __nccwpck_require__(9289);
-const es2025_iterator_1 = __nccwpck_require__(62700);
-const es2025_promise_1 = __nccwpck_require__(44229);
-const es2025_regexp_1 = __nccwpck_require__(88863);
+const es2024_1 = __nccwpck_require__(88356);
+const es2025_collection_1 = __nccwpck_require__(27161);
+const es2025_float16_1 = __nccwpck_require__(83040);
+const es2025_intl_1 = __nccwpck_require__(64426);
+const es2025_iterator_1 = __nccwpck_require__(46011);
+const es2025_promise_1 = __nccwpck_require__(10588);
+const es2025_regexp_1 = __nccwpck_require__(33080);
 exports.es2025 = {
     libs: [
         es2024_1.es2024,
@@ -289212,7 +289224,7 @@ exports.es2025 = {
 
 /***/ }),
 
-/***/ 44229:
+/***/ 10588:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289223,7 +289235,7 @@ exports.es2025 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2025_promise = {
     libs: [],
     variables: [['PromiseConstructor', base_config_1.TYPE]],
@@ -289232,7 +289244,7 @@ exports.es2025_promise = {
 
 /***/ }),
 
-/***/ 88863:
+/***/ 33080:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289243,7 +289255,7 @@ exports.es2025_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es2025_regexp = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.es2025_regexp = {
     libs: [],
     variables: [['RegExpConstructor', base_config_1.TYPE]],
@@ -289252,7 +289264,7 @@ exports.es2025_regexp = {
 
 /***/ }),
 
-/***/ 1022:
+/***/ 7429:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289263,9 +289275,9 @@ exports.es2025_regexp = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es5 = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const decorators_1 = __nccwpck_require__(47915);
-const decorators_legacy_1 = __nccwpck_require__(40950);
+const base_config_1 = __nccwpck_require__(29616);
+const decorators_1 = __nccwpck_require__(34342);
+const decorators_legacy_1 = __nccwpck_require__(49741);
 exports.es5 = {
     libs: [decorators_1.decorators, decorators_legacy_1.decorators_legacy],
     variables: [
@@ -289378,7 +289390,7 @@ exports.es5 = {
 
 /***/ }),
 
-/***/ 47035:
+/***/ 61340:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289389,16 +289401,16 @@ exports.es5 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es6 = void 0;
-const es5_1 = __nccwpck_require__(1022);
-const es2015_collection_1 = __nccwpck_require__(25119);
-const es2015_core_1 = __nccwpck_require__(57032);
-const es2015_generator_1 = __nccwpck_require__(45242);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_promise_1 = __nccwpck_require__(82654);
-const es2015_proxy_1 = __nccwpck_require__(94395);
-const es2015_reflect_1 = __nccwpck_require__(35122);
-const es2015_symbol_1 = __nccwpck_require__(49879);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
+const es5_1 = __nccwpck_require__(7429);
+const es2015_collection_1 = __nccwpck_require__(40280);
+const es2015_core_1 = __nccwpck_require__(98759);
+const es2015_generator_1 = __nccwpck_require__(92399);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_promise_1 = __nccwpck_require__(30591);
+const es2015_proxy_1 = __nccwpck_require__(64286);
+const es2015_reflect_1 = __nccwpck_require__(69727);
+const es2015_symbol_1 = __nccwpck_require__(97456);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
 exports.es6 = {
     libs: [
         es5_1.es5,
@@ -289418,7 +289430,7 @@ exports.es6 = {
 
 /***/ }),
 
-/***/ 99092:
+/***/ 16803:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289429,9 +289441,9 @@ exports.es6 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.es7 = void 0;
-const es2015_1 = __nccwpck_require__(54581);
-const es2016_array_include_1 = __nccwpck_require__(19757);
-const es2016_intl_1 = __nccwpck_require__(26439);
+const es2015_1 = __nccwpck_require__(21564);
+const es2016_array_include_1 = __nccwpck_require__(67068);
+const es2016_intl_1 = __nccwpck_require__(98480);
 exports.es7 = {
     libs: [es2015_1.es2015, es2016_array_include_1.es2016_array_include, es2016_intl_1.es2016_intl],
     variables: [],
@@ -289440,7 +289452,7 @@ exports.es7 = {
 
 /***/ }),
 
-/***/ 6159:
+/***/ 90250:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289451,7 +289463,7 @@ exports.es7 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_array = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_array = {
     libs: [],
     variables: [['ArrayConstructor', base_config_1.TYPE]],
@@ -289460,7 +289472,7 @@ exports.esnext_array = {
 
 /***/ }),
 
-/***/ 77896:
+/***/ 65341:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289471,9 +289483,9 @@ exports.esnext_array = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_asynciterable = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.esnext_asynciterable = {
     libs: [es2015_symbol_1.es2015_symbol, es2015_iterable_1.es2015_iterable],
     variables: [
@@ -289488,7 +289500,7 @@ exports.esnext_asynciterable = {
 
 /***/ }),
 
-/***/ 43379:
+/***/ 5832:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289499,8 +289511,8 @@ exports.esnext_asynciterable = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_bigint = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2020_intl_1 = __nccwpck_require__(27896);
+const base_config_1 = __nccwpck_require__(29616);
+const es2020_intl_1 = __nccwpck_require__(95211);
 exports.esnext_bigint = {
     libs: [es2020_intl_1.es2020_intl],
     variables: [
@@ -289519,7 +289531,7 @@ exports.esnext_bigint = {
 
 /***/ }),
 
-/***/ 80616:
+/***/ 39695:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289530,8 +289542,8 @@ exports.esnext_bigint = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_collection = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2025_collection_1 = __nccwpck_require__(28626);
+const base_config_1 = __nccwpck_require__(29616);
+const es2025_collection_1 = __nccwpck_require__(27161);
 exports.esnext_collection = {
     libs: [es2025_collection_1.es2025_collection],
     variables: [
@@ -289543,7 +289555,7 @@ exports.esnext_collection = {
 
 /***/ }),
 
-/***/ 79644:
+/***/ 64775:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289554,8 +289566,8 @@ exports.esnext_collection = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_date = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const esnext_temporal_1 = __nccwpck_require__(31962);
+const base_config_1 = __nccwpck_require__(29616);
+const esnext_temporal_1 = __nccwpck_require__(90029);
 exports.esnext_date = {
     libs: [esnext_temporal_1.esnext_temporal],
     variables: [['Date', base_config_1.TYPE]],
@@ -289564,7 +289576,7 @@ exports.esnext_date = {
 
 /***/ }),
 
-/***/ 44670:
+/***/ 78465:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289575,9 +289587,9 @@ exports.esnext_date = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_decorators = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const decorators_1 = __nccwpck_require__(47915);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const decorators_1 = __nccwpck_require__(34342);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.esnext_decorators = {
     libs: [es2015_symbol_1.es2015_symbol, decorators_1.decorators],
     variables: [
@@ -289589,7 +289601,7 @@ exports.esnext_decorators = {
 
 /***/ }),
 
-/***/ 20322:
+/***/ 5905:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289600,10 +289612,10 @@ exports.esnext_decorators = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_disposable = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_symbol_1 = __nccwpck_require__(49879);
-const es2018_asynciterable_1 = __nccwpck_require__(19206);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_symbol_1 = __nccwpck_require__(97456);
+const es2018_asynciterable_1 = __nccwpck_require__(28199);
 exports.esnext_disposable = {
     libs: [es2015_symbol_1.es2015_symbol, es2015_iterable_1.es2015_iterable, es2018_asynciterable_1.es2018_asynciterable],
     variables: [
@@ -289624,7 +289636,7 @@ exports.esnext_disposable = {
 
 /***/ }),
 
-/***/ 68664:
+/***/ 13501:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289635,7 +289647,7 @@ exports.esnext_disposable = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_error = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_error = {
     libs: [],
     variables: [['ErrorConstructor', base_config_1.TYPE]],
@@ -289644,7 +289656,7 @@ exports.esnext_error = {
 
 /***/ }),
 
-/***/ 66211:
+/***/ 62226:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289655,9 +289667,9 @@ exports.esnext_error = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_float16 = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_symbol_1 = __nccwpck_require__(49879);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_symbol_1 = __nccwpck_require__(97456);
 exports.esnext_float16 = {
     libs: [es2015_symbol_1.es2015_symbol, es2015_iterable_1.es2015_iterable],
     variables: [
@@ -289671,7 +289683,7 @@ exports.esnext_float16 = {
 
 /***/ }),
 
-/***/ 47881:
+/***/ 8754:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289682,12 +289694,12 @@ exports.esnext_float16 = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_full = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const esnext_1 = __nccwpck_require__(70732);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const esnext_1 = __nccwpck_require__(34021);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.esnext_full = {
     libs: [
         esnext_1.esnext,
@@ -289703,7 +289715,7 @@ exports.esnext_full = {
 
 /***/ }),
 
-/***/ 16135:
+/***/ 89264:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289714,8 +289726,8 @@ exports.esnext_full = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_intl = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const esnext_temporal_1 = __nccwpck_require__(31962);
+const base_config_1 = __nccwpck_require__(29616);
+const esnext_temporal_1 = __nccwpck_require__(90029);
 exports.esnext_intl = {
     libs: [esnext_temporal_1.esnext_temporal],
     variables: [['Intl', base_config_1.TYPE_VALUE]],
@@ -289724,7 +289736,7 @@ exports.esnext_intl = {
 
 /***/ }),
 
-/***/ 39058:
+/***/ 76953:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289735,8 +289747,8 @@ exports.esnext_intl = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_iterator = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_iterable_1 = __nccwpck_require__(42033);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_iterable_1 = __nccwpck_require__(5570);
 exports.esnext_iterator = {
     libs: [es2015_iterable_1.es2015_iterable],
     variables: [
@@ -289748,7 +289760,7 @@ exports.esnext_iterator = {
 
 /***/ }),
 
-/***/ 70732:
+/***/ 34021:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289759,17 +289771,17 @@ exports.esnext_iterator = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext = void 0;
-const es2025_1 = __nccwpck_require__(15634);
-const esnext_array_1 = __nccwpck_require__(6159);
-const esnext_collection_1 = __nccwpck_require__(80616);
-const esnext_date_1 = __nccwpck_require__(79644);
-const esnext_decorators_1 = __nccwpck_require__(44670);
-const esnext_disposable_1 = __nccwpck_require__(20322);
-const esnext_error_1 = __nccwpck_require__(68664);
-const esnext_intl_1 = __nccwpck_require__(16135);
-const esnext_sharedmemory_1 = __nccwpck_require__(56822);
-const esnext_temporal_1 = __nccwpck_require__(31962);
-const esnext_typedarrays_1 = __nccwpck_require__(28740);
+const es2025_1 = __nccwpck_require__(94027);
+const esnext_array_1 = __nccwpck_require__(90250);
+const esnext_collection_1 = __nccwpck_require__(39695);
+const esnext_date_1 = __nccwpck_require__(64775);
+const esnext_decorators_1 = __nccwpck_require__(78465);
+const esnext_disposable_1 = __nccwpck_require__(5905);
+const esnext_error_1 = __nccwpck_require__(13501);
+const esnext_intl_1 = __nccwpck_require__(89264);
+const esnext_sharedmemory_1 = __nccwpck_require__(15421);
+const esnext_temporal_1 = __nccwpck_require__(90029);
+const esnext_typedarrays_1 = __nccwpck_require__(74229);
 exports.esnext = {
     libs: [
         es2025_1.es2025,
@@ -289790,7 +289802,7 @@ exports.esnext = {
 
 /***/ }),
 
-/***/ 32207:
+/***/ 9536:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289801,7 +289813,7 @@ exports.esnext = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_object = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_object = {
     libs: [],
     variables: [['ObjectConstructor', base_config_1.TYPE]],
@@ -289810,7 +289822,7 @@ exports.esnext_object = {
 
 /***/ }),
 
-/***/ 24943:
+/***/ 49358:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289821,7 +289833,7 @@ exports.esnext_object = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_promise = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_promise = {
     libs: [],
     variables: [['PromiseConstructor', base_config_1.TYPE]],
@@ -289830,7 +289842,7 @@ exports.esnext_promise = {
 
 /***/ }),
 
-/***/ 42553:
+/***/ 61578:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289841,7 +289853,7 @@ exports.esnext_promise = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_regexp = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_regexp = {
     libs: [],
     variables: [['RegExp', base_config_1.TYPE]],
@@ -289850,7 +289862,7 @@ exports.esnext_regexp = {
 
 /***/ }),
 
-/***/ 56822:
+/***/ 15421:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289861,7 +289873,7 @@ exports.esnext_regexp = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_sharedmemory = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_sharedmemory = {
     libs: [],
     variables: [['Atomics', base_config_1.TYPE]],
@@ -289870,7 +289882,7 @@ exports.esnext_sharedmemory = {
 
 /***/ }),
 
-/***/ 65753:
+/***/ 34446:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289881,7 +289893,7 @@ exports.esnext_sharedmemory = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_string = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_string = {
     libs: [],
     variables: [['String', base_config_1.TYPE]],
@@ -289890,7 +289902,7 @@ exports.esnext_string = {
 
 /***/ }),
 
-/***/ 41504:
+/***/ 4391:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289901,7 +289913,7 @@ exports.esnext_string = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_symbol = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_symbol = {
     libs: [],
     variables: [['Symbol', base_config_1.TYPE]],
@@ -289910,7 +289922,7 @@ exports.esnext_symbol = {
 
 /***/ }),
 
-/***/ 31962:
+/***/ 90029:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289921,10 +289933,10 @@ exports.esnext_symbol = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_temporal = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
-const es2020_intl_1 = __nccwpck_require__(27896);
-const es2025_intl_1 = __nccwpck_require__(9289);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
+const es2020_intl_1 = __nccwpck_require__(95211);
+const es2025_intl_1 = __nccwpck_require__(64426);
 exports.esnext_temporal = {
     libs: [es2015_symbol_wellknown_1.es2015_symbol_wellknown, es2020_intl_1.es2020_intl, es2025_intl_1.es2025_intl],
     variables: [['Temporal', base_config_1.TYPE_VALUE]],
@@ -289933,7 +289945,7 @@ exports.esnext_temporal = {
 
 /***/ }),
 
-/***/ 28740:
+/***/ 74229:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289944,7 +289956,7 @@ exports.esnext_temporal = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_typedarrays = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.esnext_typedarrays = {
     libs: [],
     variables: [
@@ -289956,7 +289968,7 @@ exports.esnext_typedarrays = {
 
 /***/ }),
 
-/***/ 43607:
+/***/ 64818:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289967,8 +289979,8 @@ exports.esnext_typedarrays = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.esnext_weakref = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
 exports.esnext_weakref = {
     libs: [es2015_symbol_wellknown_1.es2015_symbol_wellknown],
     variables: [
@@ -289982,7 +289994,7 @@ exports.esnext_weakref = {
 
 /***/ }),
 
-/***/ 12945:
+/***/ 99514:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -289993,125 +290005,125 @@ exports.esnext_weakref = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.lib = void 0;
-const decorators_1 = __nccwpck_require__(47915);
-const decorators_legacy_1 = __nccwpck_require__(40950);
-const dom_1 = __nccwpck_require__(38825);
-const dom_asynciterable_1 = __nccwpck_require__(58177);
-const dom_iterable_1 = __nccwpck_require__(6933);
-const es5_1 = __nccwpck_require__(1022);
-const es6_1 = __nccwpck_require__(47035);
-const es7_1 = __nccwpck_require__(99092);
-const es2015_1 = __nccwpck_require__(54581);
-const es2015_collection_1 = __nccwpck_require__(25119);
-const es2015_core_1 = __nccwpck_require__(57032);
-const es2015_generator_1 = __nccwpck_require__(45242);
-const es2015_iterable_1 = __nccwpck_require__(42033);
-const es2015_promise_1 = __nccwpck_require__(82654);
-const es2015_proxy_1 = __nccwpck_require__(94395);
-const es2015_reflect_1 = __nccwpck_require__(35122);
-const es2015_symbol_1 = __nccwpck_require__(49879);
-const es2015_symbol_wellknown_1 = __nccwpck_require__(30046);
-const es2016_1 = __nccwpck_require__(67116);
-const es2016_array_include_1 = __nccwpck_require__(19757);
-const es2016_full_1 = __nccwpck_require__(92745);
-const es2016_intl_1 = __nccwpck_require__(26439);
-const es2017_1 = __nccwpck_require__(55987);
-const es2017_arraybuffer_1 = __nccwpck_require__(13886);
-const es2017_date_1 = __nccwpck_require__(4445);
-const es2017_full_1 = __nccwpck_require__(93148);
-const es2017_intl_1 = __nccwpck_require__(26754);
-const es2017_object_1 = __nccwpck_require__(5342);
-const es2017_sharedmemory_1 = __nccwpck_require__(60219);
-const es2017_string_1 = __nccwpck_require__(49276);
-const es2017_typedarrays_1 = __nccwpck_require__(23115);
-const es2018_1 = __nccwpck_require__(61586);
-const es2018_asyncgenerator_1 = __nccwpck_require__(94139);
-const es2018_asynciterable_1 = __nccwpck_require__(19206);
-const es2018_full_1 = __nccwpck_require__(61331);
-const es2018_intl_1 = __nccwpck_require__(47849);
-const es2018_promise_1 = __nccwpck_require__(88677);
-const es2018_regexp_1 = __nccwpck_require__(52191);
-const es2019_1 = __nccwpck_require__(64961);
-const es2019_array_1 = __nccwpck_require__(33806);
-const es2019_full_1 = __nccwpck_require__(21662);
-const es2019_intl_1 = __nccwpck_require__(73332);
-const es2019_object_1 = __nccwpck_require__(96228);
-const es2019_string_1 = __nccwpck_require__(39746);
-const es2019_symbol_1 = __nccwpck_require__(99979);
-const es2020_1 = __nccwpck_require__(7165);
-const es2020_bigint_1 = __nccwpck_require__(66544);
-const es2020_date_1 = __nccwpck_require__(17855);
-const es2020_full_1 = __nccwpck_require__(49162);
-const es2020_intl_1 = __nccwpck_require__(27896);
-const es2020_number_1 = __nccwpck_require__(72398);
-const es2020_promise_1 = __nccwpck_require__(15078);
-const es2020_sharedmemory_1 = __nccwpck_require__(72613);
-const es2020_string_1 = __nccwpck_require__(86246);
-const es2020_symbol_wellknown_1 = __nccwpck_require__(93750);
-const es2021_1 = __nccwpck_require__(23422);
-const es2021_full_1 = __nccwpck_require__(31039);
-const es2021_intl_1 = __nccwpck_require__(16093);
-const es2021_promise_1 = __nccwpck_require__(1569);
-const es2021_string_1 = __nccwpck_require__(43299);
-const es2021_weakref_1 = __nccwpck_require__(78757);
-const es2022_1 = __nccwpck_require__(43259);
-const es2022_array_1 = __nccwpck_require__(21292);
-const es2022_error_1 = __nccwpck_require__(30783);
-const es2022_full_1 = __nccwpck_require__(95652);
-const es2022_intl_1 = __nccwpck_require__(81082);
-const es2022_object_1 = __nccwpck_require__(76614);
-const es2022_regexp_1 = __nccwpck_require__(41768);
-const es2022_string_1 = __nccwpck_require__(23204);
-const es2023_1 = __nccwpck_require__(78964);
-const es2023_array_1 = __nccwpck_require__(50007);
-const es2023_collection_1 = __nccwpck_require__(48016);
-const es2023_full_1 = __nccwpck_require__(88337);
-const es2023_intl_1 = __nccwpck_require__(84095);
-const es2024_1 = __nccwpck_require__(6561);
-const es2024_arraybuffer_1 = __nccwpck_require__(62120);
-const es2024_collection_1 = __nccwpck_require__(88659);
-const es2024_full_1 = __nccwpck_require__(94750);
-const es2024_object_1 = __nccwpck_require__(27108);
-const es2024_promise_1 = __nccwpck_require__(93514);
-const es2024_regexp_1 = __nccwpck_require__(36238);
-const es2024_sharedmemory_1 = __nccwpck_require__(39353);
-const es2024_string_1 = __nccwpck_require__(29858);
-const es2025_1 = __nccwpck_require__(15634);
-const es2025_collection_1 = __nccwpck_require__(28626);
-const es2025_float16_1 = __nccwpck_require__(8105);
-const es2025_full_1 = __nccwpck_require__(30611);
-const es2025_intl_1 = __nccwpck_require__(9289);
-const es2025_iterator_1 = __nccwpck_require__(62700);
-const es2025_promise_1 = __nccwpck_require__(44229);
-const es2025_regexp_1 = __nccwpck_require__(88863);
-const esnext_1 = __nccwpck_require__(70732);
-const esnext_array_1 = __nccwpck_require__(6159);
-const esnext_asynciterable_1 = __nccwpck_require__(77896);
-const esnext_bigint_1 = __nccwpck_require__(43379);
-const esnext_collection_1 = __nccwpck_require__(80616);
-const esnext_date_1 = __nccwpck_require__(79644);
-const esnext_decorators_1 = __nccwpck_require__(44670);
-const esnext_disposable_1 = __nccwpck_require__(20322);
-const esnext_error_1 = __nccwpck_require__(68664);
-const esnext_float16_1 = __nccwpck_require__(66211);
-const esnext_full_1 = __nccwpck_require__(47881);
-const esnext_intl_1 = __nccwpck_require__(16135);
-const esnext_iterator_1 = __nccwpck_require__(39058);
-const esnext_object_1 = __nccwpck_require__(32207);
-const esnext_promise_1 = __nccwpck_require__(24943);
-const esnext_regexp_1 = __nccwpck_require__(42553);
-const esnext_sharedmemory_1 = __nccwpck_require__(56822);
-const esnext_string_1 = __nccwpck_require__(65753);
-const esnext_symbol_1 = __nccwpck_require__(41504);
-const esnext_temporal_1 = __nccwpck_require__(31962);
-const esnext_typedarrays_1 = __nccwpck_require__(28740);
-const esnext_weakref_1 = __nccwpck_require__(43607);
-const lib_1 = __nccwpck_require__(71082);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_1 = __nccwpck_require__(72685);
-const webworker_asynciterable_1 = __nccwpck_require__(75605);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
-const webworker_iterable_1 = __nccwpck_require__(92297);
+const decorators_1 = __nccwpck_require__(34342);
+const decorators_legacy_1 = __nccwpck_require__(49741);
+const dom_1 = __nccwpck_require__(52522);
+const dom_asynciterable_1 = __nccwpck_require__(27470);
+const dom_iterable_1 = __nccwpck_require__(79296);
+const es5_1 = __nccwpck_require__(7429);
+const es6_1 = __nccwpck_require__(61340);
+const es7_1 = __nccwpck_require__(16803);
+const es2015_1 = __nccwpck_require__(21564);
+const es2015_collection_1 = __nccwpck_require__(40280);
+const es2015_core_1 = __nccwpck_require__(98759);
+const es2015_generator_1 = __nccwpck_require__(92399);
+const es2015_iterable_1 = __nccwpck_require__(5570);
+const es2015_promise_1 = __nccwpck_require__(30591);
+const es2015_proxy_1 = __nccwpck_require__(64286);
+const es2015_reflect_1 = __nccwpck_require__(69727);
+const es2015_symbol_1 = __nccwpck_require__(97456);
+const es2015_symbol_wellknown_1 = __nccwpck_require__(37913);
+const es2016_1 = __nccwpck_require__(2341);
+const es2016_array_include_1 = __nccwpck_require__(67068);
+const es2016_full_1 = __nccwpck_require__(17970);
+const es2016_intl_1 = __nccwpck_require__(98480);
+const es2017_1 = __nccwpck_require__(71622);
+const es2017_arraybuffer_1 = __nccwpck_require__(60035);
+const es2017_date_1 = __nccwpck_require__(6646);
+const es2017_full_1 = __nccwpck_require__(48359);
+const es2017_intl_1 = __nccwpck_require__(92149);
+const es2017_object_1 = __nccwpck_require__(85729);
+const es2017_sharedmemory_1 = __nccwpck_require__(37352);
+const es2017_string_1 = __nccwpck_require__(76107);
+const es2017_typedarrays_1 = __nccwpck_require__(2934);
+const es2018_1 = __nccwpck_require__(90735);
+const es2018_asyncgenerator_1 = __nccwpck_require__(19136);
+const es2018_asynciterable_1 = __nccwpck_require__(28199);
+const es2018_full_1 = __nccwpck_require__(15016);
+const es2018_intl_1 = __nccwpck_require__(97286);
+const es2018_promise_1 = __nccwpck_require__(84944);
+const es2018_regexp_1 = __nccwpck_require__(10164);
+const es2019_1 = __nccwpck_require__(27576);
+const es2019_array_1 = __nccwpck_require__(66307);
+const es2019_full_1 = __nccwpck_require__(51029);
+const es2019_intl_1 = __nccwpck_require__(58763);
+const es2019_object_1 = __nccwpck_require__(65059);
+const es2019_string_1 = __nccwpck_require__(11533);
+const es2019_symbol_1 = __nccwpck_require__(39588);
+const es2020_1 = __nccwpck_require__(4152);
+const es2020_bigint_1 = __nccwpck_require__(90247);
+const es2020_date_1 = __nccwpck_require__(69872);
+const es2020_full_1 = __nccwpck_require__(2421);
+const es2020_intl_1 = __nccwpck_require__(95211);
+const es2020_number_1 = __nccwpck_require__(45281);
+const es2020_promise_1 = __nccwpck_require__(81467);
+const es2020_sharedmemory_1 = __nccwpck_require__(37922);
+const es2020_string_1 = __nccwpck_require__(13485);
+const es2020_symbol_wellknown_1 = __nccwpck_require__(28245);
+const es2021_1 = __nccwpck_require__(48079);
+const es2021_full_1 = __nccwpck_require__(61320);
+const es2021_intl_1 = __nccwpck_require__(27238);
+const es2021_promise_1 = __nccwpck_require__(65680);
+const es2021_string_1 = __nccwpck_require__(99024);
+const es2021_weakref_1 = __nccwpck_require__(23360);
+const es2022_1 = __nccwpck_require__(50594);
+const es2022_array_1 = __nccwpck_require__(4153);
+const es2022_error_1 = __nccwpck_require__(16370);
+const es2022_full_1 = __nccwpck_require__(13251);
+const es2022_intl_1 = __nccwpck_require__(27993);
+const es2022_object_1 = __nccwpck_require__(96405);
+const es2022_regexp_1 = __nccwpck_require__(60079);
+const es2022_string_1 = __nccwpck_require__(42927);
+const es2023_1 = __nccwpck_require__(18481);
+const es2023_array_1 = __nccwpck_require__(99166);
+const es2023_collection_1 = __nccwpck_require__(84387);
+const es2023_full_1 = __nccwpck_require__(57902);
+const es2023_intl_1 = __nccwpck_require__(35044);
+const es2024_1 = __nccwpck_require__(88356);
+const es2024_arraybuffer_1 = __nccwpck_require__(63845);
+const es2024_collection_1 = __nccwpck_require__(48288);
+const es2024_full_1 = __nccwpck_require__(14049);
+const es2024_object_1 = __nccwpck_require__(33351);
+const es2024_promise_1 = __nccwpck_require__(96007);
+const es2024_regexp_1 = __nccwpck_require__(56097);
+const es2024_sharedmemory_1 = __nccwpck_require__(78078);
+const es2024_string_1 = __nccwpck_require__(22545);
+const es2025_1 = __nccwpck_require__(94027);
+const es2025_collection_1 = __nccwpck_require__(27161);
+const es2025_float16_1 = __nccwpck_require__(83040);
+const es2025_full_1 = __nccwpck_require__(8852);
+const es2025_intl_1 = __nccwpck_require__(64426);
+const es2025_iterator_1 = __nccwpck_require__(46011);
+const es2025_promise_1 = __nccwpck_require__(10588);
+const es2025_regexp_1 = __nccwpck_require__(33080);
+const esnext_1 = __nccwpck_require__(34021);
+const esnext_array_1 = __nccwpck_require__(90250);
+const esnext_asynciterable_1 = __nccwpck_require__(65341);
+const esnext_bigint_1 = __nccwpck_require__(5832);
+const esnext_collection_1 = __nccwpck_require__(39695);
+const esnext_date_1 = __nccwpck_require__(64775);
+const esnext_decorators_1 = __nccwpck_require__(78465);
+const esnext_disposable_1 = __nccwpck_require__(5905);
+const esnext_error_1 = __nccwpck_require__(13501);
+const esnext_float16_1 = __nccwpck_require__(62226);
+const esnext_full_1 = __nccwpck_require__(8754);
+const esnext_intl_1 = __nccwpck_require__(89264);
+const esnext_iterator_1 = __nccwpck_require__(76953);
+const esnext_object_1 = __nccwpck_require__(9536);
+const esnext_promise_1 = __nccwpck_require__(49358);
+const esnext_regexp_1 = __nccwpck_require__(61578);
+const esnext_sharedmemory_1 = __nccwpck_require__(15421);
+const esnext_string_1 = __nccwpck_require__(34446);
+const esnext_symbol_1 = __nccwpck_require__(4391);
+const esnext_temporal_1 = __nccwpck_require__(90029);
+const esnext_typedarrays_1 = __nccwpck_require__(74229);
+const esnext_weakref_1 = __nccwpck_require__(64818);
+const lib_1 = __nccwpck_require__(79253);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_1 = __nccwpck_require__(30882);
+const webworker_asynciterable_1 = __nccwpck_require__(21366);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
+const webworker_iterable_1 = __nccwpck_require__(92984);
 exports.lib = new Map([
     ['es5', es5_1.es5],
     ['es6', es6_1.es6],
@@ -290237,7 +290249,7 @@ exports.lib = new Map([
 
 /***/ }),
 
-/***/ 71082:
+/***/ 79253:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -290248,10 +290260,10 @@ exports.lib = new Map([
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.lib = void 0;
-const dom_1 = __nccwpck_require__(38825);
-const es5_1 = __nccwpck_require__(1022);
-const scripthost_1 = __nccwpck_require__(15936);
-const webworker_importscripts_1 = __nccwpck_require__(90892);
+const dom_1 = __nccwpck_require__(52522);
+const es5_1 = __nccwpck_require__(7429);
+const scripthost_1 = __nccwpck_require__(1505);
+const webworker_importscripts_1 = __nccwpck_require__(13091);
 exports.lib = {
     libs: [es5_1.es5, dom_1.dom, webworker_importscripts_1.webworker_importscripts, scripthost_1.scripthost],
     variables: [],
@@ -290260,7 +290272,7 @@ exports.lib = {
 
 /***/ }),
 
-/***/ 15936:
+/***/ 1505:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -290271,7 +290283,7 @@ exports.lib = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.scripthost = void 0;
-const base_config_1 = __nccwpck_require__(45943);
+const base_config_1 = __nccwpck_require__(29616);
 exports.scripthost = {
     libs: [],
     variables: [
@@ -290294,7 +290306,7 @@ exports.scripthost = {
 
 /***/ }),
 
-/***/ 75605:
+/***/ 21366:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -290313,7 +290325,7 @@ exports.webworker_asynciterable = {
 
 /***/ }),
 
-/***/ 90892:
+/***/ 13091:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -290332,7 +290344,7 @@ exports.webworker_importscripts = {
 
 /***/ }),
 
-/***/ 92297:
+/***/ 92984:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -290351,7 +290363,7 @@ exports.webworker_iterable = {
 
 /***/ }),
 
-/***/ 72685:
+/***/ 30882:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -290362,9 +290374,9 @@ exports.webworker_iterable = {
 // npx nx generate-lib repo
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.webworker = void 0;
-const base_config_1 = __nccwpck_require__(45943);
-const es2015_1 = __nccwpck_require__(54581);
-const es2018_asynciterable_1 = __nccwpck_require__(19206);
+const base_config_1 = __nccwpck_require__(29616);
+const es2015_1 = __nccwpck_require__(21564);
+const es2018_asynciterable_1 = __nccwpck_require__(28199);
 exports.webworker = {
     libs: [es2015_1.es2015, es2018_asynciterable_1.es2018_asynciterable],
     variables: [
@@ -291201,17 +291213,17 @@ exports.webworker = {
 
 /***/ }),
 
-/***/ 71549:
+/***/ 59550:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ClassVisitor = void 0;
-const types_1 = __nccwpck_require__(31927);
-const definition_1 = __nccwpck_require__(56111);
-const TypeVisitor_1 = __nccwpck_require__(85725);
-const Visitor_1 = __nccwpck_require__(19605);
+const types_1 = __nccwpck_require__(6004);
+const definition_1 = __nccwpck_require__(58726);
+const TypeVisitor_1 = __nccwpck_require__(42084);
+const Visitor_1 = __nccwpck_require__(98780);
 class ClassVisitor extends Visitor_1.Visitor {
     #referencer;
     constructor(referencer) {
@@ -291387,15 +291399,15 @@ exports.ClassVisitor = ClassVisitor;
 
 /***/ }),
 
-/***/ 99851:
+/***/ 28666:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ExportVisitor = void 0;
-const types_1 = __nccwpck_require__(31927);
-const Visitor_1 = __nccwpck_require__(19605);
+const types_1 = __nccwpck_require__(6004);
+const Visitor_1 = __nccwpck_require__(98780);
 class ExportVisitor extends Visitor_1.Visitor {
     #exportNode;
     #referencer;
@@ -291466,15 +291478,15 @@ exports.ExportVisitor = ExportVisitor;
 
 /***/ }),
 
-/***/ 4226:
+/***/ 27979:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ImportVisitor = void 0;
-const definition_1 = __nccwpck_require__(56111);
-const Visitor_1 = __nccwpck_require__(19605);
+const definition_1 = __nccwpck_require__(58726);
+const Visitor_1 = __nccwpck_require__(98780);
 class ImportVisitor extends Visitor_1.Visitor {
     #declaration;
     #referencer;
@@ -291510,15 +291522,15 @@ exports.ImportVisitor = ImportVisitor;
 
 /***/ }),
 
-/***/ 11639:
+/***/ 50308:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.PatternVisitor = void 0;
-const types_1 = __nccwpck_require__(31927);
-const VisitorBase_1 = __nccwpck_require__(66212);
+const types_1 = __nccwpck_require__(6004);
+const VisitorBase_1 = __nccwpck_require__(28573);
 class PatternVisitor extends VisitorBase_1.VisitorBase {
     #assignments = [];
     #callback;
@@ -291612,14 +291624,14 @@ exports.PatternVisitor = PatternVisitor;
 
 /***/ }),
 
-/***/ 28638:
+/***/ 20875:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Reference = exports.ReferenceTypeFlag = exports.ReferenceFlag = void 0;
-const ID_1 = __nccwpck_require__(58924);
+const ID_1 = __nccwpck_require__(76765);
 var ReferenceFlag;
 (function (ReferenceFlag) {
     ReferenceFlag[ReferenceFlag["Read"] = 1] = "Read";
@@ -291739,24 +291751,24 @@ exports.Reference = Reference;
 
 /***/ }),
 
-/***/ 4406:
+/***/ 57309:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Referencer = void 0;
-const types_1 = __nccwpck_require__(31927);
-const assert_1 = __nccwpck_require__(53631);
-const definition_1 = __nccwpck_require__(56111);
-const lib_1 = __nccwpck_require__(12945);
-const ClassVisitor_1 = __nccwpck_require__(71549);
-const ExportVisitor_1 = __nccwpck_require__(99851);
-const ImportVisitor_1 = __nccwpck_require__(4226);
-const PatternVisitor_1 = __nccwpck_require__(11639);
-const Reference_1 = __nccwpck_require__(28638);
-const TypeVisitor_1 = __nccwpck_require__(85725);
-const Visitor_1 = __nccwpck_require__(19605);
+const types_1 = __nccwpck_require__(6004);
+const assert_1 = __nccwpck_require__(8810);
+const definition_1 = __nccwpck_require__(58726);
+const lib_1 = __nccwpck_require__(99514);
+const ClassVisitor_1 = __nccwpck_require__(59550);
+const ExportVisitor_1 = __nccwpck_require__(28666);
+const ImportVisitor_1 = __nccwpck_require__(27979);
+const PatternVisitor_1 = __nccwpck_require__(50308);
+const Reference_1 = __nccwpck_require__(20875);
+const TypeVisitor_1 = __nccwpck_require__(42084);
+const Visitor_1 = __nccwpck_require__(98780);
 // Referencing variables and creating bindings.
 class Referencer extends Visitor_1.Visitor {
     #hasReferencedJsxFactory = false;
@@ -292316,17 +292328,17 @@ exports.Referencer = Referencer;
 
 /***/ }),
 
-/***/ 85725:
+/***/ 42084:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TypeVisitor = void 0;
-const types_1 = __nccwpck_require__(31927);
-const definition_1 = __nccwpck_require__(56111);
-const scope_1 = __nccwpck_require__(17306);
-const Visitor_1 = __nccwpck_require__(19605);
+const types_1 = __nccwpck_require__(6004);
+const definition_1 = __nccwpck_require__(58726);
+const scope_1 = __nccwpck_require__(8661);
+const Visitor_1 = __nccwpck_require__(98780);
 class TypeVisitor extends Visitor_1.Visitor {
     #referencer;
     constructor(referencer) {
@@ -292545,15 +292557,15 @@ exports.TypeVisitor = TypeVisitor;
 
 /***/ }),
 
-/***/ 19605:
+/***/ 98780:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.VisitorBase = exports.Visitor = void 0;
-const PatternVisitor_1 = __nccwpck_require__(11639);
-const VisitorBase_1 = __nccwpck_require__(66212);
+const PatternVisitor_1 = __nccwpck_require__(50308);
+const VisitorBase_1 = __nccwpck_require__(28573);
 class Visitor extends VisitorBase_1.VisitorBase {
     #options;
     constructor(optionsOrVisitor) {
@@ -292576,20 +292588,20 @@ class Visitor extends VisitorBase_1.VisitorBase {
     }
 }
 exports.Visitor = Visitor;
-var VisitorBase_2 = __nccwpck_require__(66212);
+var VisitorBase_2 = __nccwpck_require__(28573);
 Object.defineProperty(exports, "VisitorBase", ({ enumerable: true, get: function () { return VisitorBase_2.VisitorBase; } }));
 //# sourceMappingURL=Visitor.js.map
 
 /***/ }),
 
-/***/ 66212:
+/***/ 28573:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.VisitorBase = void 0;
-const visitor_keys_1 = __nccwpck_require__(78713);
+const visitor_keys_1 = __nccwpck_require__(36);
 function isObject(obj) {
     return typeof obj === 'object' && obj != null;
 }
@@ -292657,28 +292669,28 @@ exports.VisitorBase = VisitorBase;
 
 /***/ }),
 
-/***/ 28731:
+/***/ 31590:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Referencer = void 0;
-var Referencer_1 = __nccwpck_require__(4406);
+var Referencer_1 = __nccwpck_require__(57309);
 Object.defineProperty(exports, "Referencer", ({ enumerable: true, get: function () { return Referencer_1.Referencer; } }));
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 59247:
+/***/ 16026:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.BlockScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class BlockScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.block, upperScope, block, false);
@@ -292689,15 +292701,15 @@ exports.BlockScope = BlockScope;
 
 /***/ }),
 
-/***/ 22557:
+/***/ 64644:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CatchScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class CatchScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.catch, upperScope, block, false);
@@ -292708,15 +292720,15 @@ exports.CatchScope = CatchScope;
 
 /***/ }),
 
-/***/ 93400:
+/***/ 17773:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ClassFieldInitializerScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class ClassFieldInitializerScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.classFieldInitializer, upperScope, block, false);
@@ -292727,15 +292739,15 @@ exports.ClassFieldInitializerScope = ClassFieldInitializerScope;
 
 /***/ }),
 
-/***/ 29504:
+/***/ 21157:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ClassScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class ClassScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.class, upperScope, block, false);
@@ -292746,15 +292758,15 @@ exports.ClassScope = ClassScope;
 
 /***/ }),
 
-/***/ 69607:
+/***/ 34768:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ClassStaticBlockScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class ClassStaticBlockScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.classStaticBlock, upperScope, block, false);
@@ -292765,15 +292777,15 @@ exports.ClassStaticBlockScope = ClassStaticBlockScope;
 
 /***/ }),
 
-/***/ 28140:
+/***/ 50973:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConditionalTypeScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class ConditionalTypeScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.conditionalType, upperScope, block, false);
@@ -292784,15 +292796,15 @@ exports.ConditionalTypeScope = ConditionalTypeScope;
 
 /***/ }),
 
-/***/ 40765:
+/***/ 82736:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ForScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class ForScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.for, upperScope, block, false);
@@ -292803,16 +292815,16 @@ exports.ForScope = ForScope;
 
 /***/ }),
 
-/***/ 84653:
+/***/ 25730:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.FunctionExpressionNameScope = void 0;
-const definition_1 = __nccwpck_require__(56111);
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const definition_1 = __nccwpck_require__(58726);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class FunctionExpressionNameScope extends ScopeBase_1.ScopeBase {
     functionExpressionScope;
     constructor(scopeManager, upperScope, block) {
@@ -292828,16 +292840,16 @@ exports.FunctionExpressionNameScope = FunctionExpressionNameScope;
 
 /***/ }),
 
-/***/ 76402:
+/***/ 70825:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.FunctionScope = void 0;
-const types_1 = __nccwpck_require__(31927);
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const types_1 = __nccwpck_require__(6004);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class FunctionScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block, isMethodDefinition) {
         super(scopeManager, ScopeType_1.ScopeType.function, upperScope, block, isMethodDefinition);
@@ -292871,15 +292883,15 @@ exports.FunctionScope = FunctionScope;
 
 /***/ }),
 
-/***/ 67786:
+/***/ 31081:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.FunctionTypeScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class FunctionTypeScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.functionType, upperScope, block, false);
@@ -292890,19 +292902,19 @@ exports.FunctionTypeScope = FunctionTypeScope;
 
 /***/ }),
 
-/***/ 38963:
+/***/ 10268:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GlobalScope = void 0;
-const types_1 = __nccwpck_require__(31927);
-const assert_1 = __nccwpck_require__(53631);
-const ImplicitGlobalVariableDefinition_1 = __nccwpck_require__(44754);
-const variable_1 = __nccwpck_require__(25130);
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const types_1 = __nccwpck_require__(6004);
+const assert_1 = __nccwpck_require__(8810);
+const ImplicitGlobalVariableDefinition_1 = __nccwpck_require__(4245);
+const variable_1 = __nccwpck_require__(82519);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class GlobalScope extends ScopeBase_1.ScopeBase {
     // note this is accessed in used in the legacy eslint-scope tests, so it can't be true private
     implicit;
@@ -292961,15 +292973,15 @@ exports.GlobalScope = GlobalScope;
 
 /***/ }),
 
-/***/ 86187:
+/***/ 76220:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MappedTypeScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class MappedTypeScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.mappedType, upperScope, block, false);
@@ -292980,15 +292992,15 @@ exports.MappedTypeScope = MappedTypeScope;
 
 /***/ }),
 
-/***/ 20862:
+/***/ 58785:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ModuleScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class ModuleScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.module, upperScope, block, false);
@@ -292999,7 +293011,7 @@ exports.ModuleScope = ModuleScope;
 
 /***/ }),
 
-/***/ 31250:
+/***/ 71509:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -293009,19 +293021,19 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ }),
 
-/***/ 88339:
+/***/ 6660:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ScopeBase = void 0;
-const types_1 = __nccwpck_require__(31927);
-const assert_1 = __nccwpck_require__(53631);
-const ID_1 = __nccwpck_require__(58924);
-const Reference_1 = __nccwpck_require__(28638);
-const variable_1 = __nccwpck_require__(25130);
-const ScopeType_1 = __nccwpck_require__(7098);
+const types_1 = __nccwpck_require__(6004);
+const assert_1 = __nccwpck_require__(8810);
+const ID_1 = __nccwpck_require__(76765);
+const Reference_1 = __nccwpck_require__(20875);
+const variable_1 = __nccwpck_require__(82519);
+const ScopeType_1 = __nccwpck_require__(42965);
 /**
  * Test if scope is strict
  */
@@ -293325,7 +293337,7 @@ exports.ScopeBase = ScopeBase;
 
 /***/ }),
 
-/***/ 7098:
+/***/ 42965:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -293357,15 +293369,15 @@ var ScopeType;
 
 /***/ }),
 
-/***/ 14930:
+/***/ 86461:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SwitchScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class SwitchScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.switch, upperScope, block, false);
@@ -293376,15 +293388,15 @@ exports.SwitchScope = SwitchScope;
 
 /***/ }),
 
-/***/ 50698:
+/***/ 33293:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSEnumScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class TSEnumScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.tsEnum, upperScope, block, false);
@@ -293395,15 +293407,15 @@ exports.TSEnumScope = TSEnumScope;
 
 /***/ }),
 
-/***/ 48565:
+/***/ 75122:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSModuleScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class TSModuleScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.tsModule, upperScope, block, false);
@@ -293414,15 +293426,15 @@ exports.TSModuleScope = TSModuleScope;
 
 /***/ }),
 
-/***/ 43242:
+/***/ 68181:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TypeScope = void 0;
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class TypeScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.type, upperScope, block, false);
@@ -293433,16 +293445,16 @@ exports.TypeScope = TypeScope;
 
 /***/ }),
 
-/***/ 76602:
+/***/ 21281:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.WithScope = void 0;
-const assert_1 = __nccwpck_require__(53631);
-const ScopeBase_1 = __nccwpck_require__(88339);
-const ScopeType_1 = __nccwpck_require__(7098);
+const assert_1 = __nccwpck_require__(8810);
+const ScopeBase_1 = __nccwpck_require__(6660);
+const ScopeType_1 = __nccwpck_require__(42965);
 class WithScope extends ScopeBase_1.ScopeBase {
     constructor(scopeManager, upperScope, block) {
         super(scopeManager, ScopeType_1.ScopeType.with, upperScope, block, false);
@@ -293462,7 +293474,7 @@ exports.WithScope = WithScope;
 
 /***/ }),
 
-/***/ 17306:
+/***/ 8661:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -293482,38 +293494,38 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__nccwpck_require__(59247), exports);
-__exportStar(__nccwpck_require__(22557), exports);
-__exportStar(__nccwpck_require__(93400), exports);
-__exportStar(__nccwpck_require__(29504), exports);
-__exportStar(__nccwpck_require__(69607), exports);
-__exportStar(__nccwpck_require__(28140), exports);
-__exportStar(__nccwpck_require__(40765), exports);
-__exportStar(__nccwpck_require__(84653), exports);
-__exportStar(__nccwpck_require__(76402), exports);
-__exportStar(__nccwpck_require__(67786), exports);
-__exportStar(__nccwpck_require__(38963), exports);
-__exportStar(__nccwpck_require__(86187), exports);
-__exportStar(__nccwpck_require__(20862), exports);
-__exportStar(__nccwpck_require__(31250), exports);
-__exportStar(__nccwpck_require__(7098), exports);
-__exportStar(__nccwpck_require__(14930), exports);
-__exportStar(__nccwpck_require__(50698), exports);
-__exportStar(__nccwpck_require__(48565), exports);
-__exportStar(__nccwpck_require__(43242), exports);
-__exportStar(__nccwpck_require__(76602), exports);
+__exportStar(__nccwpck_require__(16026), exports);
+__exportStar(__nccwpck_require__(64644), exports);
+__exportStar(__nccwpck_require__(17773), exports);
+__exportStar(__nccwpck_require__(21157), exports);
+__exportStar(__nccwpck_require__(34768), exports);
+__exportStar(__nccwpck_require__(50973), exports);
+__exportStar(__nccwpck_require__(82736), exports);
+__exportStar(__nccwpck_require__(25730), exports);
+__exportStar(__nccwpck_require__(70825), exports);
+__exportStar(__nccwpck_require__(31081), exports);
+__exportStar(__nccwpck_require__(10268), exports);
+__exportStar(__nccwpck_require__(76220), exports);
+__exportStar(__nccwpck_require__(58785), exports);
+__exportStar(__nccwpck_require__(71509), exports);
+__exportStar(__nccwpck_require__(42965), exports);
+__exportStar(__nccwpck_require__(86461), exports);
+__exportStar(__nccwpck_require__(33293), exports);
+__exportStar(__nccwpck_require__(75122), exports);
+__exportStar(__nccwpck_require__(68181), exports);
+__exportStar(__nccwpck_require__(21281), exports);
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 56425:
+/***/ 72116:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ESLintScopeVariable = void 0;
-const VariableBase_1 = __nccwpck_require__(63565);
+const VariableBase_1 = __nccwpck_require__(99034);
 /**
  * ESLint defines global variables using the eslint-scope Variable class
  * This is declared here for consumers to use
@@ -293549,14 +293561,14 @@ exports.ESLintScopeVariable = ESLintScopeVariable;
 
 /***/ }),
 
-/***/ 98304:
+/***/ 73065:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ImplicitLibVariable = void 0;
-const ESLintScopeVariable_1 = __nccwpck_require__(56425);
+const ESLintScopeVariable_1 = __nccwpck_require__(72116);
 /**
  * An variable implicitly defined by the TS Lib
  */
@@ -293583,14 +293595,14 @@ exports.ImplicitLibVariable = ImplicitLibVariable;
 
 /***/ }),
 
-/***/ 89932:
+/***/ 73059:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Variable = void 0;
-const VariableBase_1 = __nccwpck_require__(63565);
+const VariableBase_1 = __nccwpck_require__(99034);
 /**
  * A Variable represents a locally scoped identifier. These include arguments to functions.
  */
@@ -293623,14 +293635,14 @@ exports.Variable = Variable;
 
 /***/ }),
 
-/***/ 63565:
+/***/ 99034:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.VariableBase = void 0;
-const ID_1 = __nccwpck_require__(58924);
+const ID_1 = __nccwpck_require__(76765);
 const generator = (0, ID_1.createIdGenerator)();
 class VariableBase {
     /**
@@ -293678,24 +293690,24 @@ exports.VariableBase = VariableBase;
 
 /***/ }),
 
-/***/ 25130:
+/***/ 82519:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Variable = exports.ImplicitLibVariable = exports.ESLintScopeVariable = void 0;
-var ESLintScopeVariable_1 = __nccwpck_require__(56425);
+var ESLintScopeVariable_1 = __nccwpck_require__(72116);
 Object.defineProperty(exports, "ESLintScopeVariable", ({ enumerable: true, get: function () { return ESLintScopeVariable_1.ESLintScopeVariable; } }));
-var ImplicitLibVariable_1 = __nccwpck_require__(98304);
+var ImplicitLibVariable_1 = __nccwpck_require__(73065);
 Object.defineProperty(exports, "ImplicitLibVariable", ({ enumerable: true, get: function () { return ImplicitLibVariable_1.ImplicitLibVariable; } }));
-var Variable_1 = __nccwpck_require__(89932);
+var Variable_1 = __nccwpck_require__(73059);
 Object.defineProperty(exports, "Variable", ({ enumerable: true, get: function () { return Variable_1.Variable; } }));
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 20409:
+/***/ 51194:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -293716,7 +293728,7 @@ exports.CORE_COMPILER_OPTIONS = {
 
 /***/ }),
 
-/***/ 64849:
+/***/ 49998:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -293758,7 +293770,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getParsedConfigFile = getParsedConfigFile;
 const fs = __importStar(__nccwpck_require__(73024));
 const path = __importStar(__nccwpck_require__(76760));
-const compilerOptions_1 = __nccwpck_require__(20409);
+const compilerOptions_1 = __nccwpck_require__(51194);
 /**
  * Parses a TSConfig file using the same logic as tsserver.
  *
@@ -293803,7 +293815,7 @@ function getParsedConfigFile(tsserver, configFile, projectDirectory) {
 
 /***/ }),
 
-/***/ 90172:
+/***/ 1399:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -293823,13 +293835,13 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__nccwpck_require__(20409), exports);
-__exportStar(__nccwpck_require__(64849), exports);
+__exportStar(__nccwpck_require__(51194), exports);
+__exportStar(__nccwpck_require__(49998), exports);
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 57961:
+/***/ 83612:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -294037,7 +294049,7 @@ var AST_TOKEN_TYPES;
 
 /***/ }),
 
-/***/ 31927:
+/***/ 6004:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -294058,17 +294070,17 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AST_TOKEN_TYPES = exports.AST_NODE_TYPES = void 0;
-var ast_spec_1 = __nccwpck_require__(57961);
+var ast_spec_1 = __nccwpck_require__(83612);
 Object.defineProperty(exports, "AST_NODE_TYPES", ({ enumerable: true, get: function () { return ast_spec_1.AST_NODE_TYPES; } }));
 Object.defineProperty(exports, "AST_TOKEN_TYPES", ({ enumerable: true, get: function () { return ast_spec_1.AST_TOKEN_TYPES; } }));
-__exportStar(__nccwpck_require__(59568), exports);
-__exportStar(__nccwpck_require__(24131), exports);
-__exportStar(__nccwpck_require__(76415), exports);
+__exportStar(__nccwpck_require__(38551), exports);
+__exportStar(__nccwpck_require__(40474), exports);
+__exportStar(__nccwpck_require__(55836), exports);
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 59568:
+/***/ 38551:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -294082,7 +294094,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ }),
 
-/***/ 24131:
+/***/ 40474:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -294092,7 +294104,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ }),
 
-/***/ 76415:
+/***/ 55836:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -294132,22 +294144,22 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSESTree = void 0;
-exports.TSESTree = __importStar(__nccwpck_require__(57961));
+exports.TSESTree = __importStar(__nccwpck_require__(83612));
 //# sourceMappingURL=ts-estree.js.map
 
 /***/ }),
 
-/***/ 56553:
+/***/ 27134:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.astConverter = astConverter;
-const convert_1 = __nccwpck_require__(44419);
-const convert_comments_1 = __nccwpck_require__(63686);
-const node_utils_1 = __nccwpck_require__(35514);
-const simple_traverse_1 = __nccwpck_require__(77223);
+const convert_1 = __nccwpck_require__(52072);
+const convert_comments_1 = __nccwpck_require__(38771);
+const node_utils_1 = __nccwpck_require__(73391);
+const simple_traverse_1 = __nccwpck_require__(84812);
 function astConverter(ast, parseSettings, shouldPreserveNodeMaps) {
     /**
      * The TypeScript compiler produced fundamental parse errors when parsing the
@@ -294205,7 +294217,7 @@ function astConverter(ast, parseSettings, shouldPreserveNodeMaps) {
 
 /***/ }),
 
-/***/ 15931:
+/***/ 9368:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -294246,8 +294258,8 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.checkModifiers = checkModifiers;
 const ts = __importStar(__nccwpck_require__(27639));
-const getModifiers_1 = __nccwpck_require__(76528);
-const node_utils_1 = __nccwpck_require__(35514);
+const getModifiers_1 = __nccwpck_require__(43321);
+const node_utils_1 = __nccwpck_require__(73391);
 const SyntaxKind = ts.SyntaxKind;
 // `ts.nodeIsMissing`
 function nodeIsMissing(node) {
@@ -294508,7 +294520,7 @@ function checkObjectPropertyModifier(node, modifier) {
 
 /***/ }),
 
-/***/ 76444:
+/***/ 99211:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -294549,9 +294561,9 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.checkSyntaxError = checkSyntaxError;
 const ts = __importStar(__nccwpck_require__(27639));
-const check_modifiers_1 = __nccwpck_require__(15931);
-const getImportClausePhaseModifier_1 = __nccwpck_require__(12700);
-const node_utils_1 = __nccwpck_require__(35514);
+const check_modifiers_1 = __nccwpck_require__(9368);
+const getImportClausePhaseModifier_1 = __nccwpck_require__(88561);
+const node_utils_1 = __nccwpck_require__(73391);
 const SyntaxKind = ts.SyntaxKind;
 function checkSyntaxError(tsNode, parent, allowPattern) {
     (0, check_modifiers_1.checkModifiers)(tsNode);
@@ -294660,6 +294672,9 @@ function checkSyntaxError(tsNode, parent, allowPattern) {
             if (exclamationToken) {
                 throw (0, node_utils_1.createError)(exclamationToken, 'A property assignment cannot have an exclamation token.');
             }
+            if (allowPattern) {
+                checkDestructuringTarget(node.initializer);
+            }
             break;
         }
         case SyntaxKind.ShorthandPropertyAssignment: {
@@ -294674,8 +294689,34 @@ function checkSyntaxError(tsNode, parent, allowPattern) {
             if (exclamationToken) {
                 throw (0, node_utils_1.createError)(exclamationToken, 'A shorthand property assignment cannot have an exclamation token.');
             }
+            if (node.equalsToken && !allowPattern) {
+                throw (0, node_utils_1.createError)(node.equalsToken, "Did you mean to use a ':'? An '=' can only follow a property name when the containing object literal is part of a destructuring pattern.");
+            }
             break;
         }
+        case SyntaxKind.SpreadAssignment:
+            if (allowPattern) {
+                checkDestructuringTarget(node.expression, 'The target of an object rest assignment must be a variable or a property access.');
+            }
+            break;
+        case SyntaxKind.ArrayLiteralExpression:
+            if (!allowPattern) {
+                break;
+            }
+            for (const element of node.elements) {
+                if (ts.isOmittedExpression(element)) {
+                    continue;
+                }
+                if (!ts.isSpreadElement(element)) {
+                    checkDestructuringTarget(element);
+                    continue;
+                }
+                if (isDefaultValue(element.expression)) {
+                    throw (0, node_utils_1.createError)(element.expression.operatorToken, 'A rest element cannot have an initializer.');
+                }
+                checkDestructuringTarget(element.expression);
+            }
+            break;
         case SyntaxKind.PropertyDeclaration: {
             const isAbstract = (0, node_utils_1.hasModifier)(SyntaxKind.AbstractKeyword, node);
             if (isAbstract && node.initializer) {
@@ -294892,6 +294933,14 @@ function checkSyntaxError(tsNode, parent, allowPattern) {
                     ? 'An abstract accessor cannot have an implementation.'
                     : `Method '${(0, node_utils_1.declarationNameToString)(node.name)}' cannot have an implementation because it is marked abstract.`);
             }
+            if (node.parent.kind === SyntaxKind.ObjectLiteralExpression) {
+                if (allowPattern) {
+                    throw (0, node_utils_1.createError)(node.name, 'Property assignment expected.');
+                }
+                if (node.questionToken) {
+                    throw (0, node_utils_1.createError)(node.questionToken, 'An object member cannot be declared optional.');
+                }
+            }
             break;
         }
         case SyntaxKind.MetaProperty: {
@@ -294959,6 +295008,25 @@ function checkSyntaxError(tsNode, parent, allowPattern) {
         // No default
     }
 }
+/**
+ * Checks an element of an object or array destructuring assignment,
+ * e.g. `b` in `({ a: b } = x)` or `[b = 1] = x`
+ */
+function checkDestructuringTarget(node, message = 'The left-hand side of an assignment expression must be a variable or a property access.') {
+    const target = isDefaultValue(node) ? node.left : node;
+    if (!(0, node_utils_1.isValidAssignmentTarget)(target) &&
+        !ts.isObjectLiteralExpression(target) &&
+        !ts.isArrayLiteralExpression(target)) {
+        throw (0, node_utils_1.createError)(target, message);
+    }
+}
+/**
+ * `b = 1` in `({ a: b = 1 } = x)` or `[b = 1] = x`
+ */
+function isDefaultValue(node) {
+    return (ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === SyntaxKind.EqualsToken);
+}
 function checkForStatementDeclaration(node) {
     const { initializer, kind } = node;
     const loop = kind === SyntaxKind.ForInStatement ? 'for...in' : 'for...of';
@@ -294993,7 +295061,7 @@ function assertModuleSpecifier(node, allowNull) {
 
 /***/ }),
 
-/***/ 5193:
+/***/ 24252:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -295001,13 +295069,13 @@ function assertModuleSpecifier(node, allowNull) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.clearProgramCache = void 0;
 exports.clearCaches = clearCaches;
-const getWatchProgramsForProjects_1 = __nccwpck_require__(85703);
-const shared_1 = __nccwpck_require__(49331);
-const nativeParserRegistry_1 = __nccwpck_require__(24493);
-const parser_1 = __nccwpck_require__(59001);
-const candidateTSConfigRootDirs_1 = __nccwpck_require__(29715);
-const createParseSettings_1 = __nccwpck_require__(72127);
-const resolveProjectList_1 = __nccwpck_require__(58324);
+const getWatchProgramsForProjects_1 = __nccwpck_require__(69814);
+const shared_1 = __nccwpck_require__(78268);
+const nativeParserRegistry_1 = __nccwpck_require__(44516);
+const parser_1 = __nccwpck_require__(74944);
+const candidateTSConfigRootDirs_1 = __nccwpck_require__(96284);
+const createParseSettings_1 = __nccwpck_require__(36544);
+const resolveProjectList_1 = __nccwpck_require__(63469);
 /**
  * Clears all of the internal caches.
  * Generally you shouldn't need or want to use this.
@@ -295033,7 +295101,7 @@ exports.clearProgramCache = clearCaches;
 
 /***/ }),
 
-/***/ 63686:
+/***/ 38771:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -295075,8 +295143,8 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.convertComments = convertComments;
 const tsutils = __importStar(__nccwpck_require__(50740));
 const ts = __importStar(__nccwpck_require__(27639));
-const node_utils_1 = __nccwpck_require__(35514);
-const ts_estree_1 = __nccwpck_require__(44667);
+const node_utils_1 = __nccwpck_require__(73391);
+const ts_estree_1 = __nccwpck_require__(37344);
 /**
  * Convert all comments for the given AST.
  * @param ast the AST object
@@ -295102,7 +295170,7 @@ function convertComments(ast) {
 
 /***/ }),
 
-/***/ 44419:
+/***/ 52072:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -295146,11 +295214,11 @@ exports.convertError = convertError;
 // There's lots of funny stuff due to the typing of ts.Node
 /* eslint-disable @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access */
 const ts = __importStar(__nccwpck_require__(27639));
-const check_syntax_errors_1 = __nccwpck_require__(76444);
-const getImportClausePhaseModifier_1 = __nccwpck_require__(12700);
-const getModifiers_1 = __nccwpck_require__(76528);
-const node_utils_1 = __nccwpck_require__(35514);
-const ts_estree_1 = __nccwpck_require__(44667);
+const check_syntax_errors_1 = __nccwpck_require__(99211);
+const getImportClausePhaseModifier_1 = __nccwpck_require__(88561);
+const getModifiers_1 = __nccwpck_require__(43321);
+const node_utils_1 = __nccwpck_require__(73391);
+const ts_estree_1 = __nccwpck_require__(37344);
 const SyntaxKind = ts.SyntaxKind;
 /**
  * Extends and formats a given error object
@@ -295960,6 +296028,8 @@ class Converter {
                         key: this.convertChild(node.name),
                         kind: 'init',
                         method: node.kind === SyntaxKind.MethodDeclaration,
+                        // Guaranteed to be false / have a body in a valid AST but
+                        // technically could differ at runtime with allowInvalidAST: true.
                         optional: !!node.questionToken,
                         shorthand: false,
                         value: method,
@@ -297543,7 +297613,7 @@ exports.Converter = Converter;
 
 /***/ }),
 
-/***/ 50037:
+/***/ 62072:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -297588,8 +297658,8 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.createIsolatedProgram = createIsolatedProgram;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const ts = __importStar(__nccwpck_require__(27639));
-const getScriptKind_1 = __nccwpck_require__(63605);
-const shared_1 = __nccwpck_require__(49331);
+const getScriptKind_1 = __nccwpck_require__(14544);
+const shared_1 = __nccwpck_require__(78268);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:create-program:createIsolatedProgram');
 /**
  * @returns Returns a new source file and program corresponding to the linted code
@@ -297647,7 +297717,7 @@ function createIsolatedProgram(parseSettings) {
 
 /***/ }),
 
-/***/ 1985:
+/***/ 72626:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -297658,9 +297728,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.createProjectProgram = createProjectProgram;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
-const node_utils_1 = __nccwpck_require__(35514);
-const createProjectProgramError_1 = __nccwpck_require__(78855);
-const shared_1 = __nccwpck_require__(49331);
+const node_utils_1 = __nccwpck_require__(73391);
+const createProjectProgramError_1 = __nccwpck_require__(73302);
+const shared_1 = __nccwpck_require__(78268);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:create-program:createProjectProgram');
 /**
  * @param parseSettings Internal settings for parsing the file
@@ -297678,7 +297748,7 @@ function createProjectProgram(parseSettings, programsForProjects) {
 
 /***/ }),
 
-/***/ 78855:
+/***/ 73302:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -297689,8 +297759,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.createProjectProgramError = createProjectProgramError;
 const node_path_1 = __importDefault(__nccwpck_require__(76760));
-const describeFilePath_1 = __nccwpck_require__(58278);
-const shared_1 = __nccwpck_require__(49331);
+const describeFilePath_1 = __nccwpck_require__(80505);
+const shared_1 = __nccwpck_require__(78268);
 function createProjectProgramError(parseSettings, programsForProjects) {
     const describedFilePath = (0, describeFilePath_1.describeFilePath)(parseSettings.filePath, parseSettings.tsconfigRootDir);
     return [
@@ -297760,7 +297830,7 @@ function getErrorDetails(describedFilePath, parseSettings, programsForProjects) 
 
 /***/ }),
 
-/***/ 40545:
+/***/ 54822:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -297806,8 +297876,8 @@ exports.createSourceFile = createSourceFile;
 exports.createNoProgram = createNoProgram;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const ts = __importStar(__nccwpck_require__(27639));
-const source_files_1 = __nccwpck_require__(96797);
-const getScriptKind_1 = __nccwpck_require__(63605);
+const source_files_1 = __nccwpck_require__(99872);
+const getScriptKind_1 = __nccwpck_require__(14544);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:create-program:createSourceFile');
 function createSourceFile(parseSettings) {
     log('Getting AST without type information in %s mode for: %s', parseSettings.jsx ? 'TSX' : 'TS', parseSettings.filePath);
@@ -297830,7 +297900,7 @@ function createNoProgram(parseSettings) {
 
 /***/ }),
 
-/***/ 58278:
+/***/ 80505:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -297868,7 +297938,7 @@ function describeFilePath(filePath, tsconfigRootDir) {
 
 /***/ }),
 
-/***/ 63605:
+/***/ 14544:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -297957,7 +298027,7 @@ function getLanguageVariant(scriptKind) {
 
 /***/ }),
 
-/***/ 85703:
+/***/ 69814:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -298004,8 +298074,8 @@ exports.getWatchProgramsForProjects = getWatchProgramsForProjects;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const node_fs_1 = __importDefault(__nccwpck_require__(73024));
 const ts = __importStar(__nccwpck_require__(27639));
-const source_files_1 = __nccwpck_require__(96797);
-const shared_1 = __nccwpck_require__(49331);
+const source_files_1 = __nccwpck_require__(99872);
+const shared_1 = __nccwpck_require__(78268);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:create-program:getWatchProgramsForProjects');
 /**
  * Maps tsconfig paths to their corresponding file contents and resulting watches
@@ -298352,7 +298422,7 @@ function maybeInvalidateProgram(existingWatch, filePath, tsconfigPath) {
 
 /***/ }),
 
-/***/ 49331:
+/***/ 78268:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -298406,7 +298476,7 @@ exports.getPathToSameFile = getPathToSameFile;
 exports.getSourceFileFromProgram = getSourceFileFromProgram;
 exports.getAstFromProgram = getAstFromProgram;
 exports.createHash = createHash;
-const tsconfig_utils_1 = __nccwpck_require__(90172);
+const tsconfig_utils_1 = __nccwpck_require__(1399);
 const node_path_1 = __importDefault(__nccwpck_require__(76760));
 const ts = __importStar(__nccwpck_require__(27639));
 /**
@@ -298574,7 +298644,7 @@ function createHash(content) {
 
 /***/ }),
 
-/***/ 48473:
+/***/ 79436:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -298618,11 +298688,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.useProvidedPrograms = useProvidedPrograms;
 exports.createProgramFromConfigFile = createProgramFromConfigFile;
-const tsconfig_utils_1 = __nccwpck_require__(90172);
+const tsconfig_utils_1 = __nccwpck_require__(1399);
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const path = __importStar(__nccwpck_require__(76760));
 const ts = __importStar(__nccwpck_require__(27639));
-const shared_1 = __nccwpck_require__(49331);
+const shared_1 = __nccwpck_require__(78268);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:create-program:useProvidedPrograms');
 function useProvidedPrograms(programInstances, parseSettings) {
     log('Retrieving ast for %s from provided program instance(s)', parseSettings.filePath);
@@ -298665,7 +298735,7 @@ function createProgramFromConfigFile(configFile, projectDirectory, jsDocParsingM
 
 /***/ }),
 
-/***/ 80310:
+/***/ 32889:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -298696,7 +298766,7 @@ function validateDefaultProjectForFilesGlob(allowDefaultProject) {
 
 /***/ }),
 
-/***/ 38245:
+/***/ 79272:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -298737,7 +298807,7 @@ function createParserServices(astMaps, program) {
 
 /***/ }),
 
-/***/ 12700:
+/***/ 88561:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -298778,7 +298848,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getImportClausePhaseModifier = getImportClausePhaseModifier;
 const ts = __importStar(__nccwpck_require__(27639));
-const version_check_1 = __nccwpck_require__(60549);
+const version_check_1 = __nccwpck_require__(94482);
 const isAtLeast59 = version_check_1.typescriptVersionIsAtLeast['5.9'];
 // TODO: Remove when we support TS >= 5.9
 function getImportClausePhaseModifier(node) {
@@ -298801,7 +298871,7 @@ function getImportClausePhaseModifier(node) {
 
 /***/ }),
 
-/***/ 76528:
+/***/ 43321:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -298843,7 +298913,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getModifiers = getModifiers;
 exports.getDecorators = getDecorators;
 const ts = __importStar(__nccwpck_require__(27639));
-const version_check_1 = __nccwpck_require__(60549);
+const version_check_1 = __nccwpck_require__(94482);
 const isAtLeast48 = version_check_1.typescriptVersionIsAtLeast['4.8'];
 function getModifiers(node, includeIllegalModifiers = false) {
     if (node == null) {
@@ -298883,7 +298953,7 @@ function getDecorators(node, includeIllegalDecorators = false) {
 
 /***/ }),
 
-/***/ 99804:
+/***/ 76447:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -298904,35 +298974,35 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.withoutProjectParserOptions = exports.version = exports.typescriptVersionIsAtLeast = exports.simpleTraverse = exports.clearCandidateTSConfigRootDirs = exports.addCandidateTSConfigRootDir = exports.parseAndGenerateServices = exports.parse = exports.TSError = exports.createProgram = exports.getCanonicalFileName = void 0;
-__exportStar(__nccwpck_require__(5193), exports);
-__exportStar(__nccwpck_require__(63605), exports);
-var shared_1 = __nccwpck_require__(49331);
+__exportStar(__nccwpck_require__(24252), exports);
+__exportStar(__nccwpck_require__(14544), exports);
+var shared_1 = __nccwpck_require__(78268);
 Object.defineProperty(exports, "getCanonicalFileName", ({ enumerable: true, get: function () { return shared_1.getCanonicalFileName; } }));
-var useProvidedPrograms_1 = __nccwpck_require__(48473);
+var useProvidedPrograms_1 = __nccwpck_require__(79436);
 Object.defineProperty(exports, "createProgram", ({ enumerable: true, get: function () { return useProvidedPrograms_1.createProgramFromConfigFile; } }));
-__exportStar(__nccwpck_require__(76528), exports);
-var node_utils_1 = __nccwpck_require__(35514);
+__exportStar(__nccwpck_require__(43321), exports);
+var node_utils_1 = __nccwpck_require__(73391);
 Object.defineProperty(exports, "TSError", ({ enumerable: true, get: function () { return node_utils_1.TSError; } }));
-var parser_1 = __nccwpck_require__(59001);
+var parser_1 = __nccwpck_require__(74944);
 Object.defineProperty(exports, "parse", ({ enumerable: true, get: function () { return parser_1.parse; } }));
 Object.defineProperty(exports, "parseAndGenerateServices", ({ enumerable: true, get: function () { return parser_1.parseAndGenerateServices; } }));
-var candidateTSConfigRootDirs_1 = __nccwpck_require__(29715);
+var candidateTSConfigRootDirs_1 = __nccwpck_require__(96284);
 Object.defineProperty(exports, "addCandidateTSConfigRootDir", ({ enumerable: true, get: function () { return candidateTSConfigRootDirs_1.addCandidateTSConfigRootDir; } }));
 Object.defineProperty(exports, "clearCandidateTSConfigRootDirs", ({ enumerable: true, get: function () { return candidateTSConfigRootDirs_1.clearCandidateTSConfigRootDirs; } }));
-var simple_traverse_1 = __nccwpck_require__(77223);
+var simple_traverse_1 = __nccwpck_require__(84812);
 Object.defineProperty(exports, "simpleTraverse", ({ enumerable: true, get: function () { return simple_traverse_1.simpleTraverse; } }));
-__exportStar(__nccwpck_require__(44667), exports);
-var version_check_1 = __nccwpck_require__(60549);
+__exportStar(__nccwpck_require__(37344), exports);
+var version_check_1 = __nccwpck_require__(94482);
 Object.defineProperty(exports, "typescriptVersionIsAtLeast", ({ enumerable: true, get: function () { return version_check_1.typescriptVersionIsAtLeast; } }));
-var version_1 = __nccwpck_require__(94000);
+var version_1 = __nccwpck_require__(66991);
 Object.defineProperty(exports, "version", ({ enumerable: true, get: function () { return version_1.version; } }));
-var withoutProjectParserOptions_1 = __nccwpck_require__(58948);
+var withoutProjectParserOptions_1 = __nccwpck_require__(99131);
 Object.defineProperty(exports, "withoutProjectParserOptions", ({ enumerable: true, get: function () { return withoutProjectParserOptions_1.withoutProjectParserOptions; } }));
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 39139:
+/***/ 31926:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -299198,7 +299268,7 @@ exports.xhtmlEntities = {
 
 /***/ }),
 
-/***/ 91161:
+/***/ 6246:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -299217,7 +299287,7 @@ if (!semver_1.default.satisfies(package_json_1.version, SUPPORTED_VERSIONS, { in
 
 /***/ }),
 
-/***/ 40723:
+/***/ 64164:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -299234,7 +299304,7 @@ const fs_1 = __nccwpck_require__(50939);
 const sync_1 = __nccwpck_require__(7791);
 const node_fs_1 = __importDefault(__nccwpck_require__(73024));
 const node_path_1 = __importDefault(__nccwpck_require__(76760));
-const shared_1 = __nccwpck_require__(49331);
+const shared_1 = __nccwpck_require__(78268);
 const CLOSED_ERROR = 'The tsgo project service is closed.';
 function startupError(error) {
     return new Error(`Failed to start the tsgo project service: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
@@ -299456,16 +299526,16 @@ function getNativeProjectService(cwd) {
 
 /***/ }),
 
-/***/ 32610:
+/***/ 93443:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-__nccwpck_require__(91161);
-const nativeParserRegistry_1 = __nccwpck_require__(24493);
-const createNativeProjectService_1 = __nccwpck_require__(40723);
-const parseAndGenerateNativeServices_1 = __nccwpck_require__(59884);
+__nccwpck_require__(6246);
+const nativeParserRegistry_1 = __nccwpck_require__(44516);
+const createNativeProjectService_1 = __nccwpck_require__(64164);
+const parseAndGenerateNativeServices_1 = __nccwpck_require__(76867);
 (0, nativeParserRegistry_1.registerNativeBackend)({
     clearProjectService: createNativeProjectService_1.clearNativeProjectService,
     parse: parseAndGenerateNativeServices_1.parseAndGenerateNativeServices,
@@ -299474,7 +299544,7 @@ const parseAndGenerateNativeServices_1 = __nccwpck_require__(59884);
 
 /***/ }),
 
-/***/ 75913:
+/***/ 49670:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -299522,8 +299592,8 @@ const sync_1 = __nccwpck_require__(7791);
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const tsutils = __importStar(__nccwpck_require__(50740));
 const ts = __importStar(__nccwpck_require__(27639));
-const nativeNodeAdapter_1 = __nccwpck_require__(66424);
-const throwOnUnsupportedMembers_1 = __nccwpck_require__(89413);
+const nativeNodeAdapter_1 = __nccwpck_require__(55605);
+const throwOnUnsupportedMembers_1 = __nccwpck_require__(50444);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:native:nativeCheckerAdapter');
 const MINIMUM_PREFETCH_MISSES = 2;
 const PREFETCH_TYPES_AFTER_MISSES = 0.1;
@@ -299946,7 +300016,7 @@ function seed(root, args, result) {
 
 /***/ }),
 
-/***/ 66424:
+/***/ 55605:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -299991,7 +300061,7 @@ exports.hasClassicKind = hasClassicKind;
 exports.createNativeNodeAdapter = createNativeNodeAdapter;
 const ast_1 = __nccwpck_require__(72182);
 const ts = __importStar(__nccwpck_require__(27639));
-const translateFlags_1 = __nccwpck_require__(26989);
+const translateFlags_1 = __nccwpck_require__(88250);
 function toClassicDiagnostic(diagnostic, getFile) {
     return {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- values match classic; see native-enum-parity.test.ts
@@ -300466,15 +300536,15 @@ function createNativeNodeAdapter({ getSyntacticDiagnostics, }) {
 
 /***/ }),
 
-/***/ 85816:
+/***/ 24563:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.createNativeProgram = createNativeProgram;
-const nativeNodeAdapter_1 = __nccwpck_require__(66424);
-const throwOnUnsupportedMembers_1 = __nccwpck_require__(89413);
+const nativeNodeAdapter_1 = __nccwpck_require__(55605);
+const throwOnUnsupportedMembers_1 = __nccwpck_require__(50444);
 const UNSUPPORTED_PROGRAM_MEMBERS = new Set([
     'emit',
     'getIdentifierCount',
@@ -300545,7 +300615,7 @@ function packageIdNameFromPath(filePath) {
 
 /***/ }),
 
-/***/ 75084:
+/***/ 43101:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -300588,9 +300658,9 @@ exports.createNativeTypeAdapter = createNativeTypeAdapter;
 const ast_1 = __nccwpck_require__(72182);
 const sync_1 = __nccwpck_require__(7791);
 const ts = __importStar(__nccwpck_require__(27639));
-const getModifiers_1 = __nccwpck_require__(76528);
-const nativeNodeAdapter_1 = __nccwpck_require__(66424);
-const translateFlags_1 = __nccwpck_require__(26989);
+const getModifiers_1 = __nccwpck_require__(43321);
+const nativeNodeAdapter_1 = __nccwpck_require__(55605);
+const translateFlags_1 = __nccwpck_require__(88250);
 const LIST_PROPERTIES_AFTER_NAMES = 2;
 /**
  * Above `CouldContainTypeVariables` the numbering diverges: classic's
@@ -301075,7 +301145,7 @@ function createNativeTypeAdapter({ checker, nodeAdapter, project, }) {
 
 /***/ }),
 
-/***/ 59884:
+/***/ 76867:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -301083,15 +301153,15 @@ function createNativeTypeAdapter({ checker, nodeAdapter, project, }) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.parseAndGenerateNativeServices = parseAndGenerateNativeServices;
 const ast_1 = __nccwpck_require__(72182);
-const ast_converter_1 = __nccwpck_require__(56553);
-const convert_1 = __nccwpck_require__(44419);
-const createParserServices_1 = __nccwpck_require__(38245);
-const semantic_or_syntactic_errors_1 = __nccwpck_require__(44897);
-const createNativeProjectService_1 = __nccwpck_require__(40723);
-const nativeCheckerAdapter_1 = __nccwpck_require__(75913);
-const nativeNodeAdapter_1 = __nccwpck_require__(66424);
-const nativeProgramAdapter_1 = __nccwpck_require__(85816);
-const nativeTypeAdapter_1 = __nccwpck_require__(75084);
+const ast_converter_1 = __nccwpck_require__(27134);
+const convert_1 = __nccwpck_require__(52072);
+const createParserServices_1 = __nccwpck_require__(79272);
+const semantic_or_syntactic_errors_1 = __nccwpck_require__(77164);
+const createNativeProjectService_1 = __nccwpck_require__(64164);
+const nativeCheckerAdapter_1 = __nccwpck_require__(49670);
+const nativeNodeAdapter_1 = __nccwpck_require__(55605);
+const nativeProgramAdapter_1 = __nccwpck_require__(24563);
+const nativeTypeAdapter_1 = __nccwpck_require__(43101);
 const PREFETCH_KINDS = new Set(Object.entries(ast_1.SyntaxKind)
     .filter(([name, value]) => typeof value === 'number' &&
     /Expression$|Literal$|^Identifier$|^FunctionDeclaration$|^(?:False|Null|Super|This|True)Keyword$/.test(name))
@@ -301243,7 +301313,7 @@ function parseAndGenerateNativeServices(parseSettings) {
 
 /***/ }),
 
-/***/ 89413:
+/***/ 50444:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -301264,7 +301334,7 @@ function throwOnUnsupportedMembers(label, unsupported, implementation) {
 
 /***/ }),
 
-/***/ 26989:
+/***/ 88250:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -301296,7 +301366,7 @@ function translateFlags(translations, flags) {
 
 /***/ }),
 
-/***/ 24493:
+/***/ 44516:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -301321,7 +301391,7 @@ function getNativeParser() {
         loaded = true;
         try {
             // eslint-disable-next-line @typescript-eslint/no-require-imports
-            __nccwpck_require__(32610);
+            __nccwpck_require__(93443);
         }
         catch (error) {
             backend = undefined;
@@ -301340,7 +301410,7 @@ function clearNativeBackendCaches() {
 
 /***/ }),
 
-/***/ 35514:
+/***/ 73391:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -301418,10 +301488,10 @@ exports.getNamespaceModifiers = getNamespaceModifiers;
 exports.declarationNameToString = declarationNameToString;
 exports.isEntityNameExpression = isEntityNameExpression;
 const ts = __importStar(__nccwpck_require__(27639));
-const getModifiers_1 = __nccwpck_require__(76528);
-const xhtml_entities_1 = __nccwpck_require__(39139);
-const ts_estree_1 = __nccwpck_require__(44667);
-const version_check_1 = __nccwpck_require__(60549);
+const getModifiers_1 = __nccwpck_require__(43321);
+const xhtml_entities_1 = __nccwpck_require__(31926);
+const ts_estree_1 = __nccwpck_require__(37344);
+const version_check_1 = __nccwpck_require__(94482);
 const isAtLeast50 = version_check_1.typescriptVersionIsAtLeast['5.0'];
 const SyntaxKind = ts.SyntaxKind;
 const LOGICAL_OPERATORS = new Set([
@@ -302066,7 +302136,7 @@ function isEntityNameExpression(node) {
 
 /***/ }),
 
-/***/ 60519:
+/***/ 2520:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -302120,7 +302190,7 @@ exports.ExpiringCache = ExpiringCache;
 
 /***/ }),
 
-/***/ 29715:
+/***/ 96284:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -302156,7 +302226,7 @@ function getInferredTSConfigRootDir() {
 
 /***/ }),
 
-/***/ 72127:
+/***/ 36544:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -302202,20 +302272,20 @@ exports.createParseSettings = createParseSettings;
 exports.clearTSConfigMatchCache = clearTSConfigMatchCache;
 exports.clearTSServerProjectService = clearTSServerProjectService;
 exports.clearBackendFallbackWarning = clearBackendFallbackWarning;
-const project_service_1 = __nccwpck_require__(5066);
+const project_service_1 = __nccwpck_require__(11417);
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const node_path_1 = __importDefault(__nccwpck_require__(76760));
 const ts = __importStar(__nccwpck_require__(27639));
-const shared_1 = __nccwpck_require__(49331);
-const validateDefaultProjectForFilesGlob_1 = __nccwpck_require__(80310);
-const source_files_1 = __nccwpck_require__(96797);
-const version_check_1 = __nccwpck_require__(60549);
-const candidateTSConfigRootDirs_1 = __nccwpck_require__(29715);
-const ExpiringCache_1 = __nccwpck_require__(60519);
-const getProjectConfigFiles_1 = __nccwpck_require__(2555);
-const inferSingleRun_1 = __nccwpck_require__(76924);
-const resolveProjectList_1 = __nccwpck_require__(58324);
-const warnAboutTSVersion_1 = __nccwpck_require__(97877);
+const shared_1 = __nccwpck_require__(78268);
+const validateDefaultProjectForFilesGlob_1 = __nccwpck_require__(32889);
+const source_files_1 = __nccwpck_require__(99872);
+const version_check_1 = __nccwpck_require__(94482);
+const candidateTSConfigRootDirs_1 = __nccwpck_require__(96284);
+const ExpiringCache_1 = __nccwpck_require__(2520);
+const getProjectConfigFiles_1 = __nccwpck_require__(45892);
+const inferSingleRun_1 = __nccwpck_require__(59057);
+const resolveProjectList_1 = __nccwpck_require__(63469);
+const warnAboutTSVersion_1 = __nccwpck_require__(90660);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:parseSettings:createParseSettings');
 let TSCONFIG_MATCH_CACHE;
 let TSSERVER_PROJECT_SERVICE = null;
@@ -302492,7 +302562,7 @@ function populateProjectService(optionsRaw, settings) {
 
 /***/ }),
 
-/***/ 2555:
+/***/ 45892:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -302583,7 +302653,7 @@ function getProjectConfigFiles(parseSettings, project, configFileNames = ['tscon
 
 /***/ }),
 
-/***/ 76924:
+/***/ 59057:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -302653,7 +302723,7 @@ function inferSingleRun(options) {
 
 /***/ }),
 
-/***/ 58324:
+/***/ 63469:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -302667,8 +302737,8 @@ exports.resolveProjectList = resolveProjectList;
 exports.clearGlobResolutionCache = clearGlobResolutionCache;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const tinyglobby_1 = __nccwpck_require__(87461);
-const shared_1 = __nccwpck_require__(49331);
-const ExpiringCache_1 = __nccwpck_require__(60519);
+const shared_1 = __nccwpck_require__(78268);
+const ExpiringCache_1 = __nccwpck_require__(2520);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:parseSettings:resolveProjectList');
 let RESOLUTION_CACHE = null;
 function clearGlobCache() {
@@ -302756,7 +302826,7 @@ function clearGlobResolutionCache() {
 
 /***/ }),
 
-/***/ 97877:
+/***/ 90660:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -302802,7 +302872,7 @@ exports.SUPPORTED_TYPESCRIPT_VERSIONS = void 0;
 exports.handleUnsupportedTSVersion = handleUnsupportedTSVersion;
 const semver_1 = __importDefault(__nccwpck_require__(82320));
 const ts = __importStar(__nccwpck_require__(27639));
-const version_1 = __nccwpck_require__(94000);
+const version_1 = __nccwpck_require__(66991);
 /**
  * This needs to be kept in sync with package.json in the typescript-eslint monorepo
  */
@@ -302854,7 +302924,7 @@ function handleUnsupportedTSVersion(parseSettings, behavior, passedLoggerFn) {
 
 /***/ }),
 
-/***/ 59001:
+/***/ 74944:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -302903,20 +302973,20 @@ exports.clearParseAndGenerateServicesCalls = clearParseAndGenerateServicesCalls;
 exports.parseAndGenerateServices = parseAndGenerateServices;
 const debug_1 = __importDefault(__nccwpck_require__(79233));
 const ts = __importStar(__nccwpck_require__(27639));
-const ast_converter_1 = __nccwpck_require__(56553);
-const convert_1 = __nccwpck_require__(44419);
-const createIsolatedProgram_1 = __nccwpck_require__(50037);
-const createProjectProgram_1 = __nccwpck_require__(1985);
-const createSourceFile_1 = __nccwpck_require__(40545);
-const getWatchProgramsForProjects_1 = __nccwpck_require__(85703);
-const shared_1 = __nccwpck_require__(49331);
-const useProvidedPrograms_1 = __nccwpck_require__(48473);
-const createParserServices_1 = __nccwpck_require__(38245);
-const nativeParserRegistry_1 = __nccwpck_require__(24493);
-const createParseSettings_1 = __nccwpck_require__(72127);
-const getProjectConfigFiles_1 = __nccwpck_require__(2555);
-const semantic_or_syntactic_errors_1 = __nccwpck_require__(44897);
-const useProgramFromProjectService_1 = __nccwpck_require__(82871);
+const ast_converter_1 = __nccwpck_require__(27134);
+const convert_1 = __nccwpck_require__(52072);
+const createIsolatedProgram_1 = __nccwpck_require__(62072);
+const createProjectProgram_1 = __nccwpck_require__(72626);
+const createSourceFile_1 = __nccwpck_require__(54822);
+const getWatchProgramsForProjects_1 = __nccwpck_require__(69814);
+const shared_1 = __nccwpck_require__(78268);
+const useProvidedPrograms_1 = __nccwpck_require__(79436);
+const createParserServices_1 = __nccwpck_require__(79272);
+const nativeParserRegistry_1 = __nccwpck_require__(44516);
+const createParseSettings_1 = __nccwpck_require__(36544);
+const getProjectConfigFiles_1 = __nccwpck_require__(45892);
+const semantic_or_syntactic_errors_1 = __nccwpck_require__(77164);
+const useProgramFromProjectService_1 = __nccwpck_require__(31602);
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:parser');
 /**
  * Cache existing programs for the single run use-case.
@@ -303160,7 +303230,7 @@ function parseAndGenerateServices(code, tsestreeOptions) {
 
 /***/ }),
 
-/***/ 44897:
+/***/ 77164:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -303262,14 +303332,14 @@ function convertDiagnosticToSemanticOrSyntacticError(diagnostic) {
 
 /***/ }),
 
-/***/ 77223:
+/***/ 84812:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.simpleTraverse = simpleTraverse;
-const visitor_keys_1 = __nccwpck_require__(78713);
+const visitor_keys_1 = __nccwpck_require__(36);
 function isValidNode(x) {
     return (typeof x === 'object' &&
         x != null &&
@@ -303328,7 +303398,7 @@ function simpleTraverse(startingNode, options, setParentPointers = false) {
 
 /***/ }),
 
-/***/ 96797:
+/***/ 99872:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -303385,7 +303455,7 @@ function getCodeText(code) {
 
 /***/ }),
 
-/***/ 99952:
+/***/ 73975:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -303395,7 +303465,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ }),
 
-/***/ 44667:
+/***/ 37344:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -303417,9 +303487,9 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TSESTree = exports.AST_TOKEN_TYPES = exports.AST_NODE_TYPES = void 0;
 // for simplicity and backwards-compatibility
-__exportStar(__nccwpck_require__(99952), exports);
-__exportStar(__nccwpck_require__(57174), exports);
-var types_1 = __nccwpck_require__(31927);
+__exportStar(__nccwpck_require__(73975), exports);
+__exportStar(__nccwpck_require__(65347), exports);
+var types_1 = __nccwpck_require__(6004);
 Object.defineProperty(exports, "AST_NODE_TYPES", ({ enumerable: true, get: function () { return types_1.AST_NODE_TYPES; } }));
 Object.defineProperty(exports, "AST_TOKEN_TYPES", ({ enumerable: true, get: function () { return types_1.AST_TOKEN_TYPES; } }));
 Object.defineProperty(exports, "TSESTree", ({ enumerable: true, get: function () { return types_1.TSESTree; } }));
@@ -303427,7 +303497,7 @@ Object.defineProperty(exports, "TSESTree", ({ enumerable: true, get: function ()
 
 /***/ }),
 
-/***/ 57174:
+/***/ 65347:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -303437,7 +303507,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ }),
 
-/***/ 82871:
+/***/ 31602:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -303485,10 +303555,10 @@ const minimatch_1 = __nccwpck_require__(15821);
 const node_path_1 = __importDefault(__nccwpck_require__(76760));
 const node_util_1 = __importDefault(__nccwpck_require__(57975));
 const ts = __importStar(__nccwpck_require__(27639));
-const createProjectProgram_1 = __nccwpck_require__(1985);
-const createSourceFile_1 = __nccwpck_require__(40545);
-const shared_1 = __nccwpck_require__(49331);
-const validateDefaultProjectForFilesGlob_1 = __nccwpck_require__(80310);
+const createProjectProgram_1 = __nccwpck_require__(72626);
+const createSourceFile_1 = __nccwpck_require__(54822);
+const shared_1 = __nccwpck_require__(78268);
+const validateDefaultProjectForFilesGlob_1 = __nccwpck_require__(32889);
 const RELOAD_THROTTLE_MS = 250;
 const log = (0, debug_1.default)('typescript-eslint:typescript-estree:useProgramFromProjectService');
 const serviceFileExtensions = new WeakMap();
@@ -303690,7 +303760,7 @@ function filePathMatchedBy(filePath, allowDefaultProject) {
 
 /***/ }),
 
-/***/ 60549:
+/***/ 94482:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -303762,7 +303832,7 @@ for (const version of versions) {
 
 /***/ }),
 
-/***/ 94000:
+/***/ 66991:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -303771,12 +303841,12 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.version = void 0;
 // note - cannot migrate this to an import statement because it will make TSC copy the package.json to the dist folder
 // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-exports.version = __nccwpck_require__(3145).version;
+exports.version = __nccwpck_require__(90328).version;
 //# sourceMappingURL=version.js.map
 
 /***/ }),
 
-/***/ 58948:
+/***/ 99131:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -303800,7 +303870,7 @@ function withoutProjectParserOptions(opts) {
 
 /***/ }),
 
-/***/ 46162:
+/***/ 15081:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -303813,22 +303883,22 @@ exports.getKeys = eslint_visitor_keys_1.getKeys;
 
 /***/ }),
 
-/***/ 78713:
+/***/ 36:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.visitorKeys = exports.getKeys = void 0;
-var get_keys_1 = __nccwpck_require__(46162);
+var get_keys_1 = __nccwpck_require__(15081);
 Object.defineProperty(exports, "getKeys", ({ enumerable: true, get: function () { return get_keys_1.getKeys; } }));
-var visitor_keys_1 = __nccwpck_require__(17892);
+var visitor_keys_1 = __nccwpck_require__(22691);
 Object.defineProperty(exports, "visitorKeys", ({ enumerable: true, get: function () { return visitor_keys_1.visitorKeys; } }));
 //# sourceMappingURL=index.js.map
 
 /***/ }),
 
-/***/ 17892:
+/***/ 22691:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -431024,19 +431094,19 @@ exports.unionTypeParts = unionTypeParts;
 
 /***/ }),
 
-/***/ 49:
+/***/ 53566:
 /***/ ((module) => {
 
 "use strict";
-module.exports = {"version":"8.73.0"};
+module.exports = {"version":"8.74.0"};
 
 /***/ }),
 
-/***/ 3145:
+/***/ 90328:
 /***/ ((module) => {
 
 "use strict";
-module.exports = {"version":"8.73.0"};
+module.exports = {"version":"8.74.0"};
 
 /***/ }),
 
@@ -431239,7 +431309,7 @@ module.exports = {"rE":"2.7.0"};
 /******/ 	// module cache are used so entry inlining is disabled
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
-/******/ 	var __webpack_exports__ = __nccwpck_require__(61689);
+/******/ 	var __webpack_exports__ = __nccwpck_require__(80982);
 /******/ 	module.exports = __webpack_exports__;
 /******/ 	
 /******/ })()
