@@ -3,7 +3,7 @@
 **Audience**: Users, Developers
 **Tags**: `category/operations`, `audience/user`, `audience/developer`
 
-**Languages**: English | 日本語（準備中）
+**Languages**: English | 日本語（未翻訳）
 
 Common issues and solutions for PR Insights Labeler.
 

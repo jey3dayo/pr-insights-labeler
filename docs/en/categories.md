@@ -3,7 +3,7 @@
 **Audience**: Developers, Maintainers
 **Tags**: `category/documentation`, `audience/developer`, `audience/maintainer`
 
-**Languages**: English | 日本語（準備中）
+**Languages**: English | 日本語（未翻訳）
 
 Category labels automatically classify Pull Requests based on the types of files changed. This helps reviewers quickly understand the nature of changes and apply appropriate review strategies.
 
