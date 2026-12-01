@@ -260086,7 +260086,7 @@ module.exports = Queue;
 
 /***/ }),
 
-/***/ 80982:
+/***/ 51987:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __nccwpck_require__) => {
 
 "use strict";
@@ -269943,7 +269943,7 @@ function withOptionalField(base, key, value) {
     }
     return base;
 }
-const createFileAnalysisError = (file, customMessage) => ({
+const factories_createFileAnalysisError = (file, customMessage) => ({
     type: 'FileAnalysisError',
     file,
     message: customMessage || i18n_t('errors', 'analysis.fileAnalysisError', { file }),
@@ -275079,104 +275079,6 @@ function isExcluded(filePath, patterns) {
     return excluded;
 }
 
-;// CONCATENATED MODULE: ./src/file-metrics/binary-detector.ts
-
-
-
-
-const BINARY_EXTENSIONS = new Set([
-    '.jpg',
-    '.jpeg',
-    '.png',
-    '.gif',
-    '.bmp',
-    '.ico',
-    '.webp',
-    '.tiff',
-    '.mp4',
-    '.avi',
-    '.mov',
-    '.wmv',
-    '.flv',
-    '.webm',
-    '.mkv',
-    '.m4v',
-    '.mp3',
-    '.wav',
-    '.flac',
-    '.aac',
-    '.ogg',
-    '.wma',
-    '.m4a',
-    '.zip',
-    '.tar',
-    '.gz',
-    '.bz2',
-    '.xz',
-    '.rar',
-    '.7z',
-    '.jar',
-    '.exe',
-    '.dll',
-    '.so',
-    '.dylib',
-    '.bin',
-    '.app',
-    '.deb',
-    '.rpm',
-    '.ttf',
-    '.otf',
-    '.woff',
-    '.woff2',
-    '.eot',
-    '.pdf',
-    '.doc',
-    '.docx',
-    '.xls',
-    '.xlsx',
-    '.ppt',
-    '.pptx',
-    '.pyc',
-    '.pyo',
-    '.class',
-    '.o',
-    '.a',
-    '.lib',
-    '.wasm',
-    '.db',
-    '.sqlite',
-    '.sqlite3',
-    '.DS_Store',
-]);
-async function isBinaryFile(filePath, workspaceRoot) {
-    const ext = external_node_path_.extname(filePath).toLowerCase();
-    if (BINARY_EXTENSIONS.has(ext)) {
-        return true;
-    }
-    const localPath = workspaceRoot ? external_node_path_.resolve(workspaceRoot, filePath) : filePath;
-    try {
-        const buffer = await external_node_fs_.promises.readFile(localPath, { encoding: null });
-        const sample = buffer.slice(0, 8192);
-        for (let i = 0; i < sample.length; i++) {
-            if (sample[i] === 0) {
-                return true;
-            }
-        }
-        let nonPrintable = 0;
-        for (let i = 0; i < Math.min(sample.length, 512); i++) {
-            const byte = sample[i];
-            if (byte !== undefined && (byte < 32 || byte > 126) && byte !== 9 && byte !== 10 && byte !== 13) {
-                nonPrintable++;
-            }
-        }
-        return nonPrintable / Math.min(sample.length, 512) > 0.3;
-    }
-    catch (error) {
-        actions_io_logDebug(`Could not read file for binary detection: ${helpers_ensureError(error).message}`);
-        return false;
-    }
-}
-
 ;// CONCATENATED MODULE: ./src/file-metrics/file-size-service.ts
 
 
@@ -275267,66 +275169,177 @@ async function getFileSize(filePath, token, context) {
     if (typeof size === 'number') {
         return (0,index_cjs.ok)(size);
     }
-    return (0,index_cjs/* err */._q)(createFileAnalysisError(filePath, 'Failed to get file size using all strategies'));
+    return (0,index_cjs/* err */._q)(factories_createFileAnalysisError(filePath, 'Failed to get file size using all strategies'));
 }
 
-;// CONCATENATED MODULE: external "node:readline"
-const external_node_readline_namespaceObject = require("node:readline");
-;// CONCATENATED MODULE: ./src/file-metrics/line-counter.ts
+;// CONCATENATED MODULE: ./src/file-metrics/file-scanner.ts
 
-
-
-
-
-
-
-
-const line_counter_execFileAsync = (0,external_node_util_.promisify)(external_node_child_process_namespaceObject.execFile);
-async function getFileLineCount(filePath, maxLines, workspaceRoot) {
-    actions_io_logDebug(`Counting lines in file: ${filePath}`);
-    const localPath = workspaceRoot ? external_node_path_.resolve(workspaceRoot, filePath) : filePath;
-    try {
-        const { stdout } = await line_counter_execFileAsync('wc', ['-l', localPath]);
-        const match = stdout.match(/^\s*(\d+)/);
-        if (match && match[1]) {
-            const lines = Number.parseInt(match[1], 10);
-            actions_io_logDebug(`Got line count from wc -l: ${lines}`);
-            if (maxLines && lines > maxLines) {
-                return (0,index_cjs.ok)({ lines: maxLines, isCapped: true });
-            }
-            return (0,index_cjs.ok)({ lines, isCapped: false });
+const BINARY_SAMPLE_BYTES = 8192;
+const NEWLINE_BYTE = 0x0a;
+async function file_scanner_scanLocalFile(localPath, options) {
+    const stream = (0,external_node_fs_.createReadStream)(localPath);
+    const sampleChunks = [];
+    let sampleBytes = 0;
+    let newlineCount = 0;
+    let isCapped = false;
+    for await (const chunk of stream) {
+        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        if (sampleBytes < BINARY_SAMPLE_BYTES) {
+            const take = Math.min(buffer.length, BINARY_SAMPLE_BYTES - sampleBytes);
+            sampleChunks.push(buffer.subarray(0, take));
+            sampleBytes += take;
         }
+        if (options.countLines && !isCapped) {
+            for (let i = 0; i < buffer.length; i++) {
+                if (buffer[i] === NEWLINE_BYTE) {
+                    newlineCount++;
+                    if (options.maxLines !== undefined && newlineCount > options.maxLines) {
+                        isCapped = true;
+                        break;
+                    }
+                }
+            }
+        }
+        const linesSettled = !options.countLines || isCapped;
+        if (sampleBytes >= BINARY_SAMPLE_BYTES && linesSettled) {
+            break;
+        }
+    }
+    return {
+        sample: Buffer.concat(sampleChunks, sampleBytes),
+        newlineCount: isCapped && options.maxLines !== undefined ? options.maxLines : newlineCount,
+        isCapped,
+    };
+}
+
+;// CONCATENATED MODULE: ./src/file-metrics/binary-detector.ts
+
+
+
+
+const BINARY_EXTENSIONS = new Set([
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.gif',
+    '.bmp',
+    '.ico',
+    '.webp',
+    '.tiff',
+    '.mp4',
+    '.avi',
+    '.mov',
+    '.wmv',
+    '.flv',
+    '.webm',
+    '.mkv',
+    '.m4v',
+    '.mp3',
+    '.wav',
+    '.flac',
+    '.aac',
+    '.ogg',
+    '.wma',
+    '.m4a',
+    '.zip',
+    '.tar',
+    '.gz',
+    '.bz2',
+    '.xz',
+    '.rar',
+    '.7z',
+    '.jar',
+    '.exe',
+    '.dll',
+    '.so',
+    '.dylib',
+    '.bin',
+    '.app',
+    '.deb',
+    '.rpm',
+    '.ttf',
+    '.otf',
+    '.woff',
+    '.woff2',
+    '.eot',
+    '.pdf',
+    '.doc',
+    '.docx',
+    '.xls',
+    '.xlsx',
+    '.ppt',
+    '.pptx',
+    '.pyc',
+    '.pyo',
+    '.class',
+    '.o',
+    '.a',
+    '.lib',
+    '.wasm',
+    '.db',
+    '.sqlite',
+    '.sqlite3',
+    '.DS_Store',
+]);
+function hasBinaryExtension(filePath) {
+    return BINARY_EXTENSIONS.has(external_node_path_.extname(filePath).toLowerCase());
+}
+function detectBinaryFromSample(sample) {
+    for (let i = 0; i < sample.length; i++) {
+        if (sample[i] === 0) {
+            return true;
+        }
+    }
+    const checked = Math.min(sample.length, 512);
+    let nonPrintable = 0;
+    for (let i = 0; i < checked; i++) {
+        const byte = sample[i];
+        if (byte !== undefined && (byte < 32 || byte > 126) && byte !== 9 && byte !== 10 && byte !== 13) {
+            nonPrintable++;
+        }
+    }
+    return checked > 0 && nonPrintable / checked > 0.3;
+}
+async function isBinaryFile(filePath, workspaceRoot) {
+    if (hasBinaryExtension(filePath)) {
+        return true;
+    }
+    const localPath = workspaceRoot ? path.resolve(workspaceRoot, filePath) : filePath;
+    try {
+        const scan = await scanLocalFile(localPath, { countLines: false });
+        return detectBinaryFromSample(scan.sample);
     }
     catch (error) {
-        actions_io_logDebug(`wc -l failed: ${helpers_ensureError(error).message}`);
+        logDebug(`Could not read file for binary detection: ${ensureError(error).message}`);
+        return false;
     }
+}
+
+;// CONCATENATED MODULE: ./src/file-metrics/measure-file.ts
+
+
+
+
+
+async function measureLocalFile(filePath, maxLines, workspaceRoot) {
+    if (hasBinaryExtension(filePath)) {
+        return (0,index_cjs.ok)({ isBinary: true });
+    }
+    const localPath = workspaceRoot ? external_node_path_.resolve(workspaceRoot, filePath) : filePath;
     try {
-        const fileStream = (0,external_node_fs_.createReadStream)(localPath, { encoding: 'utf-8' });
-        const rl = (0,external_node_readline_namespaceObject.createInterface)({
-            input: fileStream,
-            crlfDelay: Infinity,
-        });
-        let lineCount = 0;
-        for await (const _line of rl) {
-            lineCount++;
-            if (maxLines && lineCount >= maxLines) {
-                rl.close();
-                fileStream.destroy();
-                actions_io_logDebug(`Line count reached max (${maxLines}), early termination`);
-                return (0,index_cjs.ok)({ lines: maxLines, isCapped: true });
-            }
+        const scan = await file_scanner_scanLocalFile(localPath, { countLines: true, maxLines });
+        if (detectBinaryFromSample(scan.sample)) {
+            return (0,index_cjs.ok)({ isBinary: true });
         }
-        actions_io_logDebug(`Got line count from Node.js streaming: ${lineCount}`);
-        return (0,index_cjs.ok)({ lines: lineCount, isCapped: false });
+        return (0,index_cjs.ok)({ isBinary: false, lines: scan.newlineCount, isCapped: scan.isCapped });
     }
     catch (error) {
         const message = helpers_ensureError(error).message;
-        return (0,index_cjs/* err */._q)(createFileAnalysisError(filePath, `Failed to count lines: ${message}`));
+        return (0,index_cjs/* err */._q)(factories_createFileAnalysisError(filePath, `Failed to count lines: ${message}`));
     }
 }
 
 ;// CONCATENATED MODULE: ./src/file-metrics/analyze-files.ts
-
 
 
 
@@ -275364,13 +275377,11 @@ function recordViolation(list, violation, message) {
     list.push(violation);
     actions_io_logWarning(message);
 }
-async function collectFileMetrics(file, config, token, context) {
+async function collectFileMetrics(file, lineCountResult, token, context) {
     const sizeResult = await getFileSize(file.filename, token, context);
-    const lineResult = await getFileLineCount(file.filename, config.fileLineLimitEnabled ? config.fileLineLimit + 1 : undefined, context.workspaceRoot);
-    if (sizeResult.isErr() || lineResult.isErr()) {
+    if (sizeResult.isErr()) {
         return undefined;
     }
-    const lineCountResult = lineResult.value;
     const metrics = {
         path: file.filename,
         size: sizeResult.value,
@@ -275390,12 +275401,19 @@ async function processFile(state, file, config, token, context) {
         result.metrics.excludedAdditions += file.additions;
         return;
     }
-    if (await isBinaryFile(file.filename, context.workspaceRoot)) {
+    const measured = await measureLocalFile(file.filename, config.fileLineLimitEnabled ? config.fileLineLimit + 1 : undefined, context.workspaceRoot);
+    if (measured.isErr()) {
+        result.metrics.filesWithErrors.push(file.filename);
+        result.metrics.excludedAdditions += file.additions;
+        actions_io_logWarning(`Failed to analyze file ${file.filename}`);
+        return;
+    }
+    if (measured.value.isBinary) {
         result.metrics.filesSkippedBinary.push(file.filename);
         actions_io_logDebug(`Skipping binary file: ${file.filename}`);
         return;
     }
-    const metrics = await collectFileMetrics(file, config, token, context);
+    const metrics = await collectFileMetrics(file, measured.value, token, context);
     if (!metrics) {
         result.metrics.filesWithErrors.push(file.filename);
         result.metrics.excludedAdditions += file.additions;
@@ -275468,6 +275486,26 @@ async function analyze_files_analyzeFiles(files, config, token, context) {
     }
     actions_io_logInfo(`Analysis complete: ${state.result.metrics.filesAnalyzed.length} files analyzed, ${state.result.metrics.filesExcluded.length} excluded, ${state.result.metrics.filesSkippedBinary.length} binary files skipped`);
     return (0,index_cjs.ok)(state.result);
+}
+
+;// CONCATENATED MODULE: ./src/file-metrics/line-counter.ts
+
+
+
+
+
+async function getFileLineCount(filePath, maxLines, workspaceRoot) {
+    logDebug(`Counting lines in file: ${filePath}`);
+    const localPath = workspaceRoot ? path.resolve(workspaceRoot, filePath) : filePath;
+    try {
+        const scan = await scanLocalFile(localPath, { countLines: true, maxLines });
+        logDebug(`Got line count from file scan: ${scan.newlineCount}`);
+        return ok({ lines: scan.newlineCount, isCapped: scan.isCapped });
+    }
+    catch (error) {
+        const message = ensureError(error).message;
+        return err(createFileAnalysisError(filePath, `Failed to count lines: ${message}`));
+    }
 }
 
 ;// CONCATENATED MODULE: ./src/file-metrics/index.ts
@@ -431309,7 +431347,7 @@ module.exports = {"rE":"2.7.0"};
 /******/ 	// module cache are used so entry inlining is disabled
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
-/******/ 	var __webpack_exports__ = __nccwpck_require__(80982);
+/******/ 	var __webpack_exports__ = __nccwpck_require__(51987);
 /******/ 	module.exports = __webpack_exports__;
 /******/ 	
 /******/ })()
