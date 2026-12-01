@@ -167,6 +167,22 @@ describe('workflow/stages/finalization', () => {
     expect(result.isOk()).toBe(true);
   });
 
+  it('skips the label read when reasoning supplies the summary and failure policies are disabled', async () => {
+    vi.mocked(manageComment).mockResolvedValue(ok({ action: 'none' }));
+    vi.mocked(writeSummaryWithAnalysis).mockReturnValue(okAsync({ action: 'written', bytesWritten: 1 }));
+    vi.mocked(evaluatePRFailures).mockReturnValue([]);
+    const result = await finalizeAction(context, {
+      ...artifacts,
+      labelDecisions: {
+        labelsToAdd: [],
+        labelsToRemove: [],
+        reasoning: [{ label: 'size/L', category: 'size', reason: 'large', matchedFiles: [] }],
+      },
+    });
+    expect(result.isOk()).toBe(true);
+    expect(getCurrentPRLabels).not.toHaveBeenCalled();
+  });
+
   it('handles summary write errors via warnings and failure evaluation', async () => {
     vi.mocked(manageComment).mockResolvedValue(ok({ action: 'updated' }));
     vi.mocked(writeSummaryWithAnalysis).mockReturnValue(errAsync(new Error('summary failed')));
