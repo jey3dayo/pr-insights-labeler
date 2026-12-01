@@ -276182,11 +276182,17 @@ function finalizeAction(context, artifacts) {
                 logInfoI18n('comment.action', { action });
             }
         }
-        const appliedLabels = await getCurrentPRLabels(token, {
-            owner: prContext.owner,
-            repo: prContext.repo,
-            pullNumber: prContext.pullNumber,
-        });
+        const needsLabels = (config.failOnLargeFiles && (config.fileSizeLimitEnabled || config.fileLinesLimitEnabled)) ||
+            (config.failOnTooManyFiles && config.prFilesLimitEnabled) ||
+            config.failOnPrSize !== '' ||
+            (config.enableSummary && !labelDecisions?.reasoning?.length);
+        const appliedLabels = needsLabels
+            ? await getCurrentPRLabels(token, {
+                owner: prContext.owner,
+                repo: prContext.repo,
+                pullNumber: prContext.pullNumber,
+            })
+            : undefined;
         if (config.enableSummary) {
             logInfoI18n('summary.writing');
             const disabledFeatures = [];
@@ -282232,7 +282238,7 @@ function loadDirectoryConfigFromTrustedRef(context, resolution) {
 }
 async function enrichContextWithCIStatus(octokit, prContext, labelerConfig, extendedPRContext) {
     const useCiStatus = labelerConfig.risk.use_ci_status ?? true;
-    if (!useCiStatus) {
+    if (!labelerConfig.risk.enabled || !useCiStatus) {
         return;
     }
     logInfoI18n('ciStatus.fetching');
@@ -282255,6 +282261,9 @@ async function enrichContextWithCIStatus(octokit, prContext, labelerConfig, exte
     else {
         logInfoI18n('ciStatus.notAvailable');
         actions_io_logWarning(`CI status unavailable: ${ciStatusResult.error.message}`);
+    }
+    if (!extendedPRContext.ciStatus || anyCIFailed(extendedPRContext.ciStatus)) {
+        return;
     }
     const commitMessagesResult = await fetchCommitMessages(octokit, prContext.owner, prContext.repo, prContext.pullNumber);
     if (commitMessagesResult.isOk()) {

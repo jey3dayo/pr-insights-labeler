@@ -41,11 +41,18 @@ export function finalizeAction(
         }
       }
 
-      const appliedLabels = await getCurrentPRLabels(token, {
-        owner: prContext.owner,
-        repo: prContext.repo,
-        pullNumber: prContext.pullNumber,
-      });
+      const needsLabels =
+        (config.failOnLargeFiles && (config.fileSizeLimitEnabled || config.fileLinesLimitEnabled)) ||
+        (config.failOnTooManyFiles && config.prFilesLimitEnabled) ||
+        config.failOnPrSize !== '' ||
+        (config.enableSummary && !labelDecisions?.reasoning?.length);
+      const appliedLabels = needsLabels
+        ? await getCurrentPRLabels(token, {
+            owner: prContext.owner,
+            repo: prContext.repo,
+            pullNumber: prContext.pullNumber,
+          })
+        : undefined;
 
       if (config.enableSummary) {
         logInfoI18n('summary.writing');
