@@ -1,7 +1,19 @@
-import { promises as fs } from 'node:fs';
+import { createReadStream, promises as fs } from 'node:fs';
 
 import * as github from '@actions/github';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const streamOfLines = (lines: number) =>
+  ({
+    [Symbol.asyncIterator]: async function* () {
+      yield Buffer.from('x\n'.repeat(lines));
+    },
+  }) as any;
+
+const mockScanLines = (linesByPath: Record<string, number>, defaultLines = 100) => {
+  vi.mocked(createReadStream).mockImplementation(((path: string) =>
+    streamOfLines(linesByPath[path] ?? defaultLines)) as any);
+};
 
 const { mockExecAsync } = vi.hoisted(() => {
   return {
@@ -116,20 +128,10 @@ describe('FileMetrics (analyzeFiles)', () => {
         return Promise.resolve(createMockStats(sizes[path as string] || 1000));
       });
 
-      mockExecAsync.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'wc' && args?.[0] === '-l') {
-          const lines: Record<string, string> = {
-            'src/index.ts': '     200 src/index.ts',
-            'src/utils.ts': '     150 src/utils.ts',
-            'src/new.ts': '     300 src/new.ts',
-          };
-          const file = args[1] || '';
-          return Promise.resolve({
-            stdout: lines[file] || '     100 unknown',
-            stderr: '',
-          });
-        }
-        return Promise.reject(new Error('Unknown command'));
+      mockScanLines({
+        'src/index.ts': 200,
+        'src/utils.ts': 150,
+        'src/new.ts': 300,
       });
 
       const result = await analyzeFiles(files, config, 'token', context);
@@ -153,10 +155,7 @@ describe('FileMetrics (analyzeFiles)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines({});
 
       const result = await analyzeFiles(files, config, 'token', context);
 
@@ -178,10 +177,7 @@ describe('FileMetrics (analyzeFiles)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines({});
 
       const result = await analyzeFiles(
         files,
@@ -205,10 +201,7 @@ describe('FileMetrics (analyzeFiles)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines({});
 
       const excludedResult = await analyzeFiles(files, { ...config, excludePatterns: [] }, 'token', context);
 
@@ -240,10 +233,7 @@ describe('FileMetrics (analyzeFiles)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines({});
 
       const result = await analyzeFiles(files, { ...config, excludePatterns: [] }, 'token', context);
 
@@ -263,10 +253,7 @@ describe('FileMetrics (analyzeFiles)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines({});
 
       const result = await analyzeFiles(files, config, 'token', context);
 
@@ -293,21 +280,7 @@ describe('FileMetrics (analyzeFiles)', () => {
         return Promise.resolve(createMockStats(sizes[path as string] || 1000));
       });
 
-      mockExecAsync.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'wc' && args?.[0] === '-l') {
-          if (args[1] === 'src/large.ts') {
-            return Promise.resolve({
-              stdout: '     2000 src/large.ts',
-              stderr: '',
-            });
-          }
-          return Promise.resolve({
-            stdout: '     100 file',
-            stderr: '',
-          });
-        }
-        return Promise.reject(new Error('Unknown command'));
-      });
+      mockScanLines({ 'src/large.ts': 2000 });
 
       const smallConfig = {
         ...config,

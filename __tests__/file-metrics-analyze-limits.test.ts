@@ -1,4 +1,15 @@
-import { promises as fs } from 'node:fs';
+import { createReadStream, promises as fs } from 'node:fs';
+
+const streamOfLines = (lines: number) =>
+  ({
+    [Symbol.asyncIterator]: async function* () {
+      yield Buffer.from('x\n'.repeat(lines));
+    },
+  }) as any;
+
+const mockScanLines = (lines: number) => {
+  vi.mocked(createReadStream).mockImplementation((() => streamOfLines(lines)) as any);
+};
 
 import * as github from '@actions/github';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,10 +116,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(5_000_000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 src/huge.ts',
-        stderr: '',
-      });
+      mockScanLines(100);
 
       const disabledConfig = {
         ...config,
@@ -131,15 +139,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
       ];
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(10_000));
-      mockExecAsync.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'wc' && args?.[0] === '-l') {
-          return Promise.resolve({
-            stdout: `     50 ${args[1]}`,
-            stderr: '',
-          });
-        }
-        return Promise.reject(new Error('Unknown command'));
-      });
+      mockScanLines(50);
 
       const disabledConfig = {
         ...config,
@@ -160,15 +160,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'wc' && args?.[0] === '-l') {
-          return Promise.resolve({
-            stdout: '     2000 src/long.ts',
-            stderr: '',
-          });
-        }
-        return Promise.reject(new Error('Unknown command'));
-      });
+      mockScanLines(2000);
 
       const disabledConfig = {
         ...config,
@@ -197,18 +189,12 @@ describe('FileMetrics (analyzeFiles limits)', () => {
         return Promise.resolve(createMockStats(1000));
       });
 
-      mockExecAsync.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'wc' && args?.[0] === '-l') {
-          if (args[1] === 'src/error.ts') {
-            return Promise.reject(new Error('File not found'));
-          }
-          return Promise.resolve({
-            stdout: '     100 file',
-            stderr: '',
-          });
+      vi.mocked(createReadStream).mockImplementation(((path: string) => {
+        if (path === 'src/error.ts') {
+          throw new Error('File not found');
         }
-        return Promise.reject(new Error('Unknown command'));
-      });
+        return streamOfLines(100);
+      }) as any);
 
       const result = await analyzeFiles(files, config, 'token', context);
 
@@ -244,10 +230,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines(100);
 
       const result = await analyzeFiles(manyFiles, config, 'token', context);
 
@@ -271,10 +254,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     100 file',
-        stderr: '',
-      });
+      mockScanLines(100);
 
       const result = await analyzeFiles(manyFiles, config, 'token', context);
 
@@ -296,10 +276,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     10 file',
-        stderr: '',
-      });
+      mockScanLines(10);
 
       const result = await analyzeFiles(files, config, 'token', context);
 
@@ -320,10 +297,7 @@ describe('FileMetrics (analyzeFiles limits)', () => {
 
       vi.mocked(fs.stat).mockResolvedValue(createMockStats(1000));
 
-      mockExecAsync.mockResolvedValue({
-        stdout: '     10 file',
-        stderr: '',
-      });
+      mockScanLines(10);
 
       const result = await analyzeFiles(manyFiles, { ...config, fileCountLimitEnabled: false }, 'token', context);
 

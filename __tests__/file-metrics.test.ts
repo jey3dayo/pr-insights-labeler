@@ -1,5 +1,4 @@
 import { createReadStream, promises as fs } from 'node:fs';
-import { createInterface } from 'node:readline';
 
 import * as github from '@actions/github';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,10 +18,6 @@ vi.mock('node:fs', () => ({
   createReadStream: vi.fn(),
 }));
 
-vi.mock('node:readline', () => ({
-  createInterface: vi.fn(),
-}));
-
 vi.mock('node:child_process');
 
 vi.mock('node:util', () => ({
@@ -33,6 +28,19 @@ vi.mock('@actions/github');
 vi.mock('@actions/core');
 
 import { getFileLineCount, getFileSize, isBinaryFile } from '../src/file-metrics';
+
+const streamOfChunks = (chunks: (string | Buffer)[]) =>
+  ({
+    [Symbol.asyncIterator]: async function* () {
+      for (const chunk of chunks) {
+        yield Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      }
+    },
+  }) as any;
+
+const mockScanContent = (content: string | Buffer) => {
+  vi.mocked(createReadStream).mockImplementation((() => streamOfChunks([content])) as any);
+};
 
 describe('FileMetrics', () => {
   let mockOctokit: any;
@@ -172,11 +180,8 @@ describe('FileMetrics', () => {
   });
 
   describe('getFileLineCount', () => {
-    it('should count lines using wc -l (preferred)', async () => {
-      mockExecAsync.mockResolvedValue({
-        stdout: '     150 src/test.ts',
-        stderr: '',
-      });
+    it('should count newline characters in a single scan (wc semantics)', async () => {
+      mockScanContent('x\n'.repeat(150));
 
       const result = await getFileLineCount('src/test.ts');
 
@@ -185,14 +190,11 @@ describe('FileMetrics', () => {
         expect(result.value.lines).toBe(150);
         expect(result.value.isCapped).toBe(false);
       }
-      expect(mockExecAsync).toHaveBeenCalledWith('wc', ['-l', 'src/test.ts']);
+      expect(createReadStream).toHaveBeenCalledWith('src/test.ts');
     });
 
-    it('should resolve the wc target against workspaceRoot when provided', async () => {
-      mockExecAsync.mockResolvedValue({
-        stdout: '     42 /workspace/src/test.ts',
-        stderr: '',
-      });
+    it('should resolve the scan target against workspaceRoot when provided', async () => {
+      mockScanContent('x\n'.repeat(42));
 
       const result = await getFileLineCount('src/test.ts', undefined, '/workspace');
 
@@ -200,62 +202,43 @@ describe('FileMetrics', () => {
       if (result.isOk()) {
         expect(result.value.lines).toBe(42);
       }
-      expect(mockExecAsync).toHaveBeenCalledWith('wc', ['-l', '/workspace/src/test.ts']);
+      expect(createReadStream).toHaveBeenCalledWith('/workspace/src/test.ts');
     });
 
-    it('should fallback to Node.js streaming implementation when wc fails', async () => {
-      mockExecAsync.mockRejectedValue(new Error('Command not found'));
-
-      const mockReadStream = {
-        destroy: vi.fn(),
-        on: vi.fn(),
-        [Symbol.asyncIterator]: async function* () {
-          yield 'line1';
-          yield 'line2';
-          yield 'line3';
-        },
-      };
-
-      const mockReadlineInterface = {
-        close: vi.fn(),
-        [Symbol.asyncIterator]: async function* () {
-          yield 'line1';
-          yield 'line2';
-          yield 'line3';
-        },
-      };
-
-      vi.mocked(createReadStream).mockReturnValue(mockReadStream as any);
-      vi.mocked(createInterface).mockReturnValue(mockReadlineInterface as any);
+    it('should not count a final line without a trailing newline', async () => {
+      vi.mocked(createReadStream).mockImplementation((() => streamOfChunks(['line1\nli', 'ne2'])) as any);
 
       const result = await getFileLineCount('src/test.ts');
 
       expect(result.isOk()).toBe(true);
       if (result.isOk()) {
-        expect(result.value.lines).toBe(3);
+        expect(result.value.lines).toBe(1);
         expect(result.value.isCapped).toBe(false);
       }
     });
 
+    it('should cap only when the count exceeds maxLines', async () => {
+      mockScanContent('x\n'.repeat(100));
+
+      const atLimit = await getFileLineCount('src/test.ts', 100);
+      expect(atLimit.isOk()).toBe(true);
+      if (atLimit.isOk()) {
+        expect(atLimit.value.lines).toBe(100);
+        expect(atLimit.value.isCapped).toBe(false);
+      }
+
+      mockScanContent('x\n'.repeat(101));
+
+      const overLimit = await getFileLineCount('src/test.ts', 100);
+      expect(overLimit.isOk()).toBe(true);
+      if (overLimit.isOk()) {
+        expect(overLimit.value.lines).toBe(100);
+        expect(overLimit.value.isCapped).toBe(true);
+      }
+    });
+
     it('should handle large files with streaming (early termination)', async () => {
-      mockExecAsync.mockRejectedValue(new Error('Command not found'));
-
-      const mockReadStream = {
-        destroy: vi.fn(),
-        on: vi.fn(),
-      };
-
-      const mockReadlineInterface = {
-        close: vi.fn(),
-        [Symbol.asyncIterator]: async function* () {
-          for (let i = 0; i < 100000; i++) {
-            yield `line ${i}`;
-          }
-        },
-      };
-
-      vi.mocked(createReadStream).mockReturnValue(mockReadStream as any);
-      vi.mocked(createInterface).mockReturnValue(mockReadlineInterface as any);
+      mockScanContent('x\n'.repeat(100000));
 
       const result = await getFileLineCount('src/large.ts', 50000);
 
@@ -264,14 +247,9 @@ describe('FileMetrics', () => {
         expect(result.value.lines).toBe(50000);
         expect(result.value.isCapped).toBe(true);
       }
-
-      expect(mockReadlineInterface.close).toHaveBeenCalled();
-      expect(mockReadStream.destroy).toHaveBeenCalled();
     });
 
     it('should handle streaming errors gracefully', async () => {
-      mockExecAsync.mockRejectedValue(new Error('Command not found'));
-
       vi.mocked(createReadStream).mockImplementation(() => {
         throw new Error('Permission denied');
       });
@@ -298,6 +276,8 @@ describe('FileMetrics', () => {
     });
 
     it('should identify text files by extension', async () => {
+      mockScanContent('plain text content\n');
+
       expect(await isBinaryFile('index.ts')).toBe(false);
       expect(await isBinaryFile('README.md')).toBe(false);
       expect(await isBinaryFile('config.json')).toBe(false);
@@ -306,25 +286,25 @@ describe('FileMetrics', () => {
     });
 
     it('should use content detection for unknown extensions', async () => {
-      vi.mocked(fs.readFile).mockResolvedValue(Buffer.from([0x00, 0x01, 0x02, 0xff]));
+      mockScanContent(Buffer.from([0x00, 0x01, 0x02, 0xff]));
       expect(await isBinaryFile('unknown.xyz')).toBe(true);
 
-      vi.mocked(fs.readFile).mockResolvedValue('This is text content');
+      mockScanContent('This is text content');
       expect(await isBinaryFile('unknown.xyz')).toBe(false);
     });
 
     it('should handle files without extensions', async () => {
-      vi.mocked(fs.readFile).mockResolvedValue('#!/bin/bash\necho "hello"');
+      mockScanContent('#!/bin/bash\necho "hello"');
       expect(await isBinaryFile('Makefile')).toBe(false);
 
-      vi.mocked(fs.readFile).mockResolvedValue(
-        Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00]),
-      );
+      mockScanContent(Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00]));
       expect(await isBinaryFile('binary')).toBe(true);
     });
 
     it('should handle read errors gracefully', async () => {
-      vi.mocked(fs.readFile).mockRejectedValue(new Error('File not found'));
+      vi.mocked(createReadStream).mockImplementation(() => {
+        throw new Error('File not found');
+      });
       expect(await isBinaryFile('unknown.xyz')).toBe(false);
     });
   });

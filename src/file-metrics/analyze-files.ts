@@ -6,9 +6,9 @@ import type { FileAnalysisError, ViolationDetail } from '../errors/index.js';
 import { ensureError } from '../errors/index.js';
 import { getDefaultExcludePatterns, isExcluded } from '../pattern-matcher';
 import type { AnalysisResult, FileMetrics } from '../types/analysis.js';
-import { isBinaryFile } from './binary-detector.js';
 import { getFileSize } from './file-size-service.js';
-import { getFileLineCount } from './line-counter.js';
+import type { LineCountResult } from './line-counter.js';
+import { measureLocalFile } from './measure-file.js';
 import type { AnalysisConfig, RepoContext } from './types.js';
 
 interface InternalState {
@@ -51,22 +51,15 @@ function recordViolation(list: ViolationDetail[], violation: ViolationDetail, me
 
 async function collectFileMetrics(
   file: DiffFile,
-  config: AnalysisConfig,
+  lineCountResult: LineCountResult,
   token: string,
   context: RepoContext,
 ): Promise<FileMetrics | undefined> {
   const sizeResult = await getFileSize(file.filename, token, context);
-  const lineResult = await getFileLineCount(
-    file.filename,
-    config.fileLineLimitEnabled ? config.fileLineLimit + 1 : undefined,
-    context.workspaceRoot,
-  );
 
-  if (sizeResult.isErr() || lineResult.isErr()) {
+  if (sizeResult.isErr()) {
     return undefined;
   }
-
-  const lineCountResult = lineResult.value;
 
   const metrics: FileMetrics = {
     path: file.filename,
@@ -98,13 +91,26 @@ async function processFile(
     return;
   }
 
-  if (await isBinaryFile(file.filename, context.workspaceRoot)) {
+  const measured = await measureLocalFile(
+    file.filename,
+    config.fileLineLimitEnabled ? config.fileLineLimit + 1 : undefined,
+    context.workspaceRoot,
+  );
+
+  if (measured.isErr()) {
+    result.metrics.filesWithErrors.push(file.filename);
+    result.metrics.excludedAdditions += file.additions;
+    logWarning(`Failed to analyze file ${file.filename}`);
+    return;
+  }
+
+  if (measured.value.isBinary) {
     result.metrics.filesSkippedBinary.push(file.filename);
     logDebug(`Skipping binary file: ${file.filename}`);
     return;
   }
 
-  const metrics = await collectFileMetrics(file, config, token, context);
+  const metrics = await collectFileMetrics(file, measured.value, token, context);
 
   if (!metrics) {
     result.metrics.filesWithErrors.push(file.filename);
