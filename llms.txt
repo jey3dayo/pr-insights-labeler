@@ -20,8 +20,13 @@ GitHub Action that auto-labels pull requests by size, complexity, category, and 
 - [docs/en/categories.md](docs/en/categories.md): Category label definitions.
 - [docs/en/troubleshooting.md](docs/en/troubleshooting.md): Common issues and fixes.
 - [docs/en/labeling-rules.md](docs/en/labeling-rules.md): Labeling rules quick reference.
+- [docs/ja/advanced-usage.md](docs/ja/advanced-usage.md): Advanced workflows and customization (Japanese).
+- [docs/ja/labeling-rules.md](docs/ja/labeling-rules.md): Labeling rules quick reference (Japanese).
 - [docs/ja/API.md](docs/ja/API.md): Internal API specification (Japanese).
 - [docs/ja/release-process.md](docs/ja/release-process.md): Release process (Japanese).
+- [docs/ja/marketplace-release.md](docs/ja/marketplace-release.md): Marketplace publishing steps (Japanese).
+- [docs/ja/i18n-error-migration-guide.md](docs/ja/i18n-error-migration-guide.md): Migration guide for the i18n error factory (Japanese).
+- [docs/ja/documentation-guidelines.md](docs/ja/documentation-guidelines.md): Documentation metadata, tags, and update rules (Japanese).
 
 ## Development Commands
 

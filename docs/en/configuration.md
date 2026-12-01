@@ -3,7 +3,7 @@
 **Audience**: Users, Developers
 **Tags**: `category/action`, `audience/user`, `audience/developer`
 
-**Languages**: English | 日本語（準備中）
+**Languages**: English | 日本語（未翻訳）
 
 Complete reference for all input parameters, output variables, and configuration options for PR Insights Labeler.
 
