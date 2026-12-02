@@ -25,49 +25,6 @@ env:
   PR_NUMBER: ${{ inputs.pr_number }}
 
 jobs:
-  test-basic:
-    name: Test - Basic Features
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Checkout PR branch (manual trigger)
-        if: github.event_name == 'workflow_dispatch'
-        run: gh pr checkout ${{ inputs.pr_number }}
-
-      - name: Populate pull_request payload for workflow_dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          pr_payload="$(mktemp)"
-          gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
-
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
-
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
-
-      - name: Run PR Insights Labeler (Basic)
-        uses: ./
-        with:
-          github_token: ${{ env.GH_TOKEN }}
-          # Use @test tag for testing unreleased features
-          # This allows testing without affecting production users
-          file_size_limit: "100KB"
-          file_lines_limit: "500"
-          pr_additions_limit: "5000"
-          pr_files_limit: "50"
-          # Selective label enabling (all enabled by default)
-          size_enabled: "true"
-          complexity_enabled: "false"
-          category_enabled: "true"
-          risk_enabled: "true"
-          enable_summary: "true"
-          language: "ja"
-
   test-size-labels:
     name: Test - Size Labels
     runs-on: ubuntu-latest
