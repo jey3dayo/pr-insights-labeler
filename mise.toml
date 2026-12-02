@@ -144,7 +144,3 @@ depends = ["format", "quick"]
 [tasks.release]
 description = "対話的リリースプロセス実行（バージョン選択、品質チェック、タグ作成、GitHub Release）"
 run = "bash scripts/release.sh"
-
-[tasks."release:help"]
-description = "リリーススクリプトのヘルプを表示"
-run = "bash scripts/release.sh --help"
