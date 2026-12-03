@@ -41,14 +41,17 @@ jobs:
       - name: Populate pull_request payload for workflow_dispatch
         if: github.event_name == 'workflow_dispatch'
         run: |
+          # runner は action 起動時に GITHUB_EVENT_PATH を既定値へ戻すため、変数は変えずファイルの中身へ pull_request を補う
           pr_payload="$(mktemp)"
           gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
 
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
+          merged_event="$(mktemp)"
+          jq --slurpfile pr "$pr_payload" '. + {pull_request: $pr[0]}' "$GITHUB_EVENT_PATH" > "$merged_event"
+          cat "$merged_event" > "$GITHUB_EVENT_PATH"
 
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
+          payload_head_sha="$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")"
+          echo "PR #$PR_NUMBER payload head=$payload_head_sha checkout=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$payload_head_sha"
 
       - name: Run PR Insights Labeler (Size Labels)
         uses: ./
@@ -78,14 +81,17 @@ jobs:
       - name: Populate pull_request payload for workflow_dispatch
         if: github.event_name == 'workflow_dispatch'
         run: |
+          # runner は action 起動時に GITHUB_EVENT_PATH を既定値へ戻すため、変数は変えずファイルの中身へ pull_request を補う
           pr_payload="$(mktemp)"
           gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
 
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
+          merged_event="$(mktemp)"
+          jq --slurpfile pr "$pr_payload" '. + {pull_request: $pr[0]}' "$GITHUB_EVENT_PATH" > "$merged_event"
+          cat "$merged_event" > "$GITHUB_EVENT_PATH"
 
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
+          payload_head_sha="$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")"
+          echo "PR #$PR_NUMBER payload head=$payload_head_sha checkout=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$payload_head_sha"
 
       - name: Run PR Insights Labeler (Failure Control)
         uses: ./
@@ -127,14 +133,17 @@ jobs:
       - name: Populate pull_request payload for workflow_dispatch
         if: github.event_name == 'workflow_dispatch'
         run: |
+          # runner は action 起動時に GITHUB_EVENT_PATH を既定値へ戻すため、変数は変えずファイルの中身へ pull_request を補う
           pr_payload="$(mktemp)"
           gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
 
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
+          merged_event="$(mktemp)"
+          jq --slurpfile pr "$pr_payload" '. + {pull_request: $pr[0]}' "$GITHUB_EVENT_PATH" > "$merged_event"
+          cat "$merged_event" > "$GITHUB_EVENT_PATH"
 
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
+          payload_head_sha="$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")"
+          echo "PR #$PR_NUMBER payload head=$payload_head_sha checkout=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$payload_head_sha"
 
       - name: Run PR Insights Labeler (All Features)
         uses: ./
@@ -181,14 +190,17 @@ jobs:
       - name: Populate pull_request payload for workflow_dispatch
         if: github.event_name == 'workflow_dispatch'
         run: |
+          # runner は action 起動時に GITHUB_EVENT_PATH を既定値へ戻すため、変数は変えずファイルの中身へ pull_request を補う
           pr_payload="$(mktemp)"
           gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
 
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
+          merged_event="$(mktemp)"
+          jq --slurpfile pr "$pr_payload" '. + {pull_request: $pr[0]}' "$GITHUB_EVENT_PATH" > "$merged_event"
+          cat "$merged_event" > "$GITHUB_EVENT_PATH"
 
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
+          payload_head_sha="$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")"
+          echo "PR #$PR_NUMBER payload head=$payload_head_sha checkout=$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$payload_head_sha"
 
       - name: Run PR Insights Labeler (Minimal)
         uses: ./
