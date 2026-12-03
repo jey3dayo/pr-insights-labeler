@@ -204,6 +204,13 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 
 ### 動作設定パラメータ
 
+#### `pr_number`
+
+- **型**: `string` (number)
+- **必須**: ❌
+- **デフォルト**: `""`
+- **説明**: `workflow_dispatch` の手動実行で解析する PR 番号です。それ以外のイベントでは無視され、PR はイベントペイロードから決まります。ワークフロー側で先にその PR の head を checkout してください。`pull_request_target` と同じく、アクションは checkout が PR head と一致するかを検証し、ポリシー設定ファイルを base の参照から読み込みます
+
 #### `skip_draft_pr`
 
 - **型**: `string` (boolean)

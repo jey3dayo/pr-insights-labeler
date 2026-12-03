@@ -14,6 +14,16 @@
  */
 
 export const PULL_REQUEST_TARGET_EVENT = 'pull_request_target';
+export const WORKFLOW_DISPATCH_EVENT = 'workflow_dispatch';
+
+/**
+ * Events that run with base repository permissions and do not check out the PR head by default.
+ * A manual `workflow_dispatch` run names its PR through the `pr_number` input, so it can target a
+ * fork PR with a write token exactly like `pull_request_target`, and shares its trust rules.
+ */
+export function isBasePrivilegedEvent(eventName: string | undefined): boolean {
+  return eventName === PULL_REQUEST_TARGET_EVENT || eventName === WORKFLOW_DISPATCH_EVENT;
+}
 
 /**
  * Where the policy file must be read from.
@@ -33,7 +43,7 @@ export function resolvePolicyConfigRef(
   eventName: string | undefined,
   prContext: { baseSha: string; headSha: string },
 ): PolicyConfigRefResolution {
-  if (eventName !== PULL_REQUEST_TARGET_EVENT) {
+  if (!isBasePrivilegedEvent(eventName)) {
     return { source: 'head', ref: prContext.headSha };
   }
 

@@ -106,6 +106,18 @@ describe('workflow/policy/head-checkout-guard', () => {
       expect(result._unsafeUnwrapErr().type).toBe('ConfigurationError');
     });
 
+    it('fails on workflow_dispatch when the checkout is not the PR head named by pr_number', async () => {
+      const reader: LocalHeadRevisionReader = vi.fn(async () => OTHER_SHA);
+
+      const result = await verifyHeadCheckout(
+        { eventName: 'workflow_dispatch', expectedHeadSha: HEAD_SHA, workspace: '/workspace' },
+        reader,
+      );
+
+      expect(result.isErr()).toBe(true);
+      expect(result._unsafeUnwrapErr().type).toBe('ConfigurationError');
+    });
+
     it('does not read the local revision for events other than pull_request_target', async () => {
       const reader: LocalHeadRevisionReader = vi.fn(async () => OTHER_SHA);
 
