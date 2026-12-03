@@ -10,12 +10,12 @@
     "configLoaded": "設定を読み込みました: {{path}}",
     "configLoadFailed": "設定ファイルの読み込みに失敗しました: {{message}}。デフォルト設定を使用します。",
     "usingDefaultConfig": "デフォルトのラベラー設定を使用します",
-    "policyConfigFromBase": "pull_request_target のため、ラベラー設定を base の参照 {{ref}} から読み込みます",
-    "policyConfigBaseShaMissing": "pull_request_target ですが base SHA が取得できないため、ラベラー設定をデフォルトブランチから読み込みます"
+    "policyConfigFromBase": "pull_request_target / workflow_dispatch のため、ラベラー設定を base の参照 {{ref}} から読み込みます",
+    "policyConfigBaseShaMissing": "pull_request_target / workflow_dispatch ですが base SHA が取得できないため、ラベラー設定をデフォルトブランチから読み込みます"
   },
   "analysis": {
     "gettingDiff": "PR差分ファイルを取得中...",
-    "headCheckoutVerified": "pull_request_target: ローカルの checkout は workflow イベントが記録した PR head と一致しています（{{revision}}）",
+    "headCheckoutVerified": "pull_request_target / workflow_dispatch: ローカルの checkout は workflow イベントが記録した PR head と一致しています（{{revision}}）",
     "retrievedFiles": "{{strategy}}戦略で{{count}}個のファイルを取得しました",
     "analyzingFiles": "ファイルを分析中...",
     "analysisComplete": "分析完了:",
@@ -45,7 +45,7 @@
   },
   "directoryLabeling": {
     "starting": "ディレクトリベースラベリングを開始...",
-    "configFromTrustedRef": "pull_request_target のため、ディレクトリラベリング設定を信頼済みの参照 {{ref}} から読み込みます",
+    "configFromTrustedRef": "pull_request_target / workflow_dispatch のため、ディレクトリラベリング設定を信頼済みの参照 {{ref}} から読み込みます",
     "configNotFound": "設定ファイルが見つかりません: {{path}}",
     "usingDefaultCategories": "デフォルトカテゴリをフォールバックとして使用します",
     "skipped": "ディレクトリベースラベリングをスキップします",

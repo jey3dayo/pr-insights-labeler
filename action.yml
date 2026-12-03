@@ -99,6 +99,11 @@ inputs:
     default: "auto/excessive-changes"
 
   # 動作設定
+  pr_number:
+    description: "PR number to analyze on workflow_dispatch runs. Ignored on every other event, where the PR comes from the event payload"
+    required: false
+    default: ""
+
   skip_draft_pr:
     description: "Skip check for draft PRs"
     required: false

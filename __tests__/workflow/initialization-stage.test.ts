@@ -50,7 +50,7 @@ describe('workflow/stages/initialization', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(parseActionInputs).mockReturnValue(ok({ githubToken: 'token' }) as never);
-    vi.mocked(getPullRequestContext).mockReturnValue(prContext);
+    vi.mocked(getPullRequestContext).mockResolvedValue(prContext);
     vi.mocked(loadEnvironmentConfig).mockReturnValue({ language: 'en', githubToken: 'token' });
     vi.mocked(loadConfig).mockReturnValue(okAsync({}) as never);
     vi.mocked(getDefaultLabelerConfig).mockReturnValue({} as never);
@@ -80,7 +80,7 @@ describe('workflow/stages/initialization', () => {
 
     it('falls back to the default branch (no ref), never head, when the base SHA is unavailable on pull_request_target', async () => {
       vi.mocked(getEnvVar).mockReturnValue('pull_request_target');
-      vi.mocked(getPullRequestContext).mockReturnValue({ ...prContext, baseSha: '' });
+      vi.mocked(getPullRequestContext).mockResolvedValue({ ...prContext, baseSha: '' });
 
       const result = await initializeAction();
 

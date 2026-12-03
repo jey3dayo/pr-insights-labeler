@@ -16,6 +16,10 @@ describe('workflow/policy/policy-config-ref', () => {
     });
   });
 
+  it('resolves to the trusted base SHA on workflow_dispatch, where pr_number can name a fork PR', () => {
+    expect(resolvePolicyConfigRef('workflow_dispatch', prContext)).toEqual({ source: 'base', ref: 'base-sha' });
+  });
+
   it('resolves to the head SHA on pull_request', () => {
     expect(resolvePolicyConfigRef('pull_request', prContext)).toEqual({ source: 'head', ref: 'head-sha' });
   });

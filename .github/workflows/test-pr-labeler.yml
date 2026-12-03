@@ -38,22 +38,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: gh pr checkout ${{ inputs.pr_number }}
 
-      - name: Populate pull_request payload for workflow_dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          pr_payload="$(mktemp)"
-          gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
-
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
-
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
-
       - name: Run PR Insights Labeler (Size Labels)
         uses: ./
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          pr_number: ${{ inputs.pr_number }}
           size_enabled: "true"
           size_thresholds: '{"small": 100, "medium": 500, "large": 1000, "xlarge": 3000}'
           complexity_enabled: "false"
@@ -75,24 +64,13 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: gh pr checkout ${{ inputs.pr_number }}
 
-      - name: Populate pull_request payload for workflow_dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          pr_payload="$(mktemp)"
-          gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
-
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
-
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
-
       - name: Run PR Insights Labeler (Failure Control)
         uses: ./
         continue-on-error: true
         id: pr-labeler
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          pr_number: ${{ inputs.pr_number }}
           # Test new workflow failure control inputs
           fail_on_large_files: "true"
           fail_on_too_many_files: "true"
@@ -124,22 +102,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: gh pr checkout ${{ inputs.pr_number }}
 
-      - name: Populate pull_request payload for workflow_dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          pr_payload="$(mktemp)"
-          gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
-
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
-
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
-
       - name: Run PR Insights Labeler (All Features)
         uses: ./
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          pr_number: ${{ inputs.pr_number }}
           # Basic limits
           file_size_limit: "100KB"
           file_lines_limit: "500"
@@ -178,21 +145,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: gh pr checkout ${{ inputs.pr_number }}
 
-      - name: Populate pull_request payload for workflow_dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          pr_payload="$(mktemp)"
-          gh api repos/"$REPO"/pulls/"$PR_NUMBER" > "$pr_payload"
-
-          event_payload="$(mktemp)"
-          jq '{pull_request: .}' "$pr_payload" > "$event_payload"
-
-          echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
-          echo "GITHUB_EVENT_PATH=$event_payload" >> "$GITHUB_ENV"
-
       - name: Run PR Insights Labeler (Minimal)
         uses: ./
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          pr_number: ${{ inputs.pr_number }}
           # Only required parameter - all others use defaults
           enable_summary: "true"

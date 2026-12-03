@@ -6,6 +6,7 @@ import { VIOLATION_LABELS } from './configs/label-defaults.js';
 import type { ConfigurationError } from './errors/index.js';
 import { createConfigurationError } from './errors/index.js';
 import { isInitialized, t } from './i18n.js';
+import { WORKFLOW_DISPATCH_EVENT } from './workflow/policy/policy-config-ref.js';
 
 export interface ActionInputs {
   github_token: string;
@@ -160,31 +161,69 @@ export function setFailed(message: string): void {
   core.setFailed(message);
 }
 
-export function getPullRequestContext(): {
+type DispatchedPullRequest = Awaited<ReturnType<ReturnType<typeof github.getOctokit>['rest']['pulls']['get']>>['data'];
+
+// The runner rewrites the event file and GITHUB_EVENT_* before every action step, so a manual
+// run cannot inject a pull_request payload from the workflow; the PR must be named by input.
+async function fetchDispatchedPullRequest(token: string): Promise<DispatchedPullRequest | undefined> {
+  if (github.context.eventName !== WORKFLOW_DISPATCH_EVENT) {
+    return undefined;
+  }
+
+  const prNumber = core.getInput('pr_number').trim();
+  if (!prNumber) {
+    return undefined;
+  }
+  if (!/^[1-9]\d*$/.test(prNumber)) {
+    throw new Error(`pr_number must be a positive integer, got "${prNumber}".`);
+  }
+
+  const { data } = await github.getOctokit(token).rest.pulls.get({
+    owner: github.context.repo.owner,
+    repo: github.context.repo.repo,
+    pull_number: Number(prNumber),
+  });
+  return data;
+}
+
+export async function getPullRequestContext(token: string): Promise<{
   owner: string;
   repo: string;
   pullNumber: number;
   baseSha: string;
   headSha: string;
   isDraft: boolean;
-} {
+}> {
   const context = github.context;
   const pullRequest = context.payload.pull_request;
 
-  if (!pullRequest) {
+  if (pullRequest) {
+    return {
+      owner: context.repo.owner,
+      repo: context.repo.repo,
+      pullNumber: pullRequest.number,
+      baseSha: pullRequest['base'].sha,
+      headSha: pullRequest['head'].sha,
+      isDraft: pullRequest['draft'] === true,
+    };
+  }
+
+  const dispatched = await fetchDispatchedPullRequest(token);
+  if (!dispatched) {
     throw new Error(
       'This action must be run in the context of a pull request. ' +
-        'Ensure the workflow is triggered by pull_request or pull_request_target events.',
+        'Ensure the workflow is triggered by pull_request or pull_request_target events, ' +
+        'or by workflow_dispatch with the pr_number input.',
     );
   }
 
   return {
     owner: context.repo.owner,
     repo: context.repo.repo,
-    pullNumber: pullRequest.number,
-    baseSha: pullRequest['base'].sha,
-    headSha: pullRequest['head'].sha,
-    isDraft: pullRequest['draft'] === true,
+    pullNumber: dispatched.number,
+    baseSha: dispatched.base.sha,
+    headSha: dispatched.head.sha,
+    isDraft: dispatched.draft === true,
   };
 }
 

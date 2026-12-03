@@ -118,6 +118,7 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 
 | Parameter | Required | Default | Description |
 | ------------------------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pr_number` | ❌ | `""` | PR number to analyze on a manual `workflow_dispatch` run. Ignored on every other event, where the PR comes from the event payload. The workflow must check out that PR's head first; like `pull_request_target`, the action then verifies the checkout against the PR head and reads policy files from the base ref |
 | `skip_draft_pr` | ❌ | `true` | Skip check for draft PRs |
 | `comment_on_pr` | ❌ | `auto` | Comment on PR (`auto`/`always`/`never`) |
 | `enable_summary` | ❌ | `true` | Write PR metrics to GitHub Actions Summary |

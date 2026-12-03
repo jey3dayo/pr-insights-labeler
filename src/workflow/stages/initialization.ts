@@ -34,7 +34,7 @@ export function initializeAction(): ResultAsync<InitializationArtifacts, AppErro
       const parsedInputs = parsedInputsResult.value;
 
       const token = parsedInputs.githubToken;
-      const prContext: PullRequestRuntimeContext = getPullRequestContext();
+      const prContext: PullRequestRuntimeContext = await getPullRequestContext(token);
 
       logInfoI18n('initialization.analyzingPr', {
         prNumber: prContext.pullNumber,
