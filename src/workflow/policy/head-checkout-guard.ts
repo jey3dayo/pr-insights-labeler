@@ -9,7 +9,7 @@
  * defect this trust-boundary change fixed. A warning cannot protect correctness here, so a
  * mismatch fails the action before any diff or file analysis runs.
  *
- * The guard is limited to `pull_request_target` on purpose: for `pull_request`, `actions/checkout`
+ * The guard skips `pull_request` on purpose: for `pull_request`, `actions/checkout`
  * legitimately checks out the merge commit, so HEAD differing from the event's head SHA is normal.
  * A manual `workflow_dispatch` run checks out the dispatched ref, not the PR named by `pr_number`,
  * so it has the same failure mode and is guarded the same way.
