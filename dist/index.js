@@ -846,7 +846,7 @@ class DecodedURL extends URL {
 
 /***/ }),
 
-/***/ 54669:
+/***/ 68174:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -14899,7 +14899,7 @@ function vars(arr, statement) {
 "use strict";
 
 
-var URI = __nccwpck_require__(50754)
+var URI = __nccwpck_require__(28373)
   , equal = __nccwpck_require__(57638)
   , util = __nccwpck_require__(27803)
   , SchemaObject = __nccwpck_require__(62074)
@@ -258562,7 +258562,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 50754:
+/***/ 28373:
 /***/ (function(__unused_webpack_module, exports) {
 
 /** @license URI.js v4.4.1 (c) 2011 Gary Court. License: http://github.com/garycourt/uri-js */
@@ -260086,7 +260086,7 @@ module.exports = Queue;
 
 /***/ }),
 
-/***/ 51987:
+/***/ 38667:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __nccwpck_require__) => {
 
 "use strict";
@@ -267192,7 +267192,7 @@ function isConfigurationError(value) {
         isString(value.message));
 }
 
-;// CONCATENATED MODULE: ./node_modules/.pnpm/i18next@27.2.6_typescript@5.9.3/node_modules/i18next/dist/esm/i18next.js
+;// CONCATENATED MODULE: ./node_modules/.pnpm/i18next@27.2.10_typescript@5.9.3/node_modules/i18next/dist/esm/i18next.js
 const i18next_isString = obj => typeof obj === 'string';
 const defer = () => {
   let res;
@@ -267218,7 +267218,7 @@ const copy = (a, s, t) => {
 };
 const lastOfPathSeparatorRegExp = /###/g;
 const cleanKey = key => key && key.includes('###') ? key.replace(lastOfPathSeparatorRegExp, '.') : key;
-const canNotTraverseDeeper = object => !object || i18next_isString(object);
+const canNotTraverseDeeper = object => !object || typeof object !== 'object' && typeof object !== 'function';
 const getLastOfPath = (object, path, Empty) => {
   const stack = !i18next_isString(path) ? path : path.split('.');
   let stackIndex = 0;
@@ -267244,7 +267244,7 @@ const setPath = (object, path, newValue) => {
     obj,
     k
   } = getLastOfPath(object, path, Object);
-  if (obj !== undefined || path.length === 1) {
+  if (obj !== undefined && !(Array.isArray(obj) && k === 'length') || path.length === 1) {
     obj[k] = newValue;
     return;
   }
@@ -267676,6 +267676,7 @@ function keysFromSelector(selector, opts) {
   return path.join(keySeparator);
 }
 
+const isZeroCount = count => count === 0 || typeof count === 'bigint' && !count;
 const shouldHandleAsObject = res => !i18next_isString(res) && typeof res !== 'boolean' && typeof res !== 'number';
 class Translator extends EventEmitter {
   constructor(services, options = {}) {
@@ -267712,7 +267713,7 @@ class Translator extends EventEmitter {
     const keySeparator = opt.keySeparator !== undefined ? opt.keySeparator : this.options.keySeparator;
     let namespaces = opt.ns || this.options.defaultNS || [];
     const wouldCheckForNsInKey = nsSeparator && key.includes(nsSeparator);
-    const seemsNaturalLanguage = !this.options.userDefinedKeySeparator && !opt.keySeparator && !this.options.userDefinedNsSeparator && !opt.nsSeparator && !looksLikeObjectPath(key, nsSeparator, keySeparator);
+    const seemsNaturalLanguage = wouldCheckForNsInKey && !this.options.userDefinedKeySeparator && !opt.keySeparator && !this.options.userDefinedNsSeparator && !opt.nsSeparator && !looksLikeObjectPath(key, nsSeparator, keySeparator);
     if (wouldCheckForNsInKey && !seemsNaturalLanguage) {
       const m = key.match(this.interpolator.nestingRegexp);
       if (m && m.length > 0) {
@@ -267801,7 +267802,7 @@ class Translator extends EventEmitter {
     const defaultValueSuffixOrdinalFallback = opt.ordinal && needsPluralHandling ? this.pluralResolver.getSuffix(lng, opt.count, {
       ordinal: false
     }) : '';
-    const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && opt.count === 0;
+    const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && isZeroCount(opt.count);
     const sep = this.options.pluralSeparator;
     const otherDefaultValue = opt.defaultValue ?? (needsPluralHandling ? opt[`defaultValue${opt.ordinal ? `${sep}ordinal${sep}` : sep}other`] : undefined);
     const countDefaultValue = opt[`defaultValue${defaultValueSuffix}`] ?? opt[`defaultValue${defaultValueSuffixOrdinalFallback}`] ?? otherDefaultValue;
@@ -267880,7 +267881,7 @@ class Translator extends EventEmitter {
       const updateMissing = hasDefaultValue && defaultValue !== res && this.options.updateMissing;
       if (!objectNotReturned && (usedKey || usedDefault || updateMissing)) {
         this.logger.log(updateMissing ? 'updateKey' : 'missingKey', lng, namespace, needsPluralHandling && !updateMissing ? `${key}${this.pluralResolver.getSuffix(lng, opt.count, opt)}` : key, updateMissing ? defaultValue : res);
-        if (keySeparator) {
+        if (keySeparator && this.logger.debug) {
           const fk = this.resolve(key, {
             ...opt,
             keySeparator: false
@@ -268024,7 +268025,7 @@ class Translator extends EventEmitter {
       let namespaces = extracted.namespaces;
       if (this.options.fallbackNS) namespaces = namespaces.concat(this.options.fallbackNS);
       const needsPluralHandling = opt.count !== undefined && !i18next_isString(opt.count);
-      const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && opt.count === 0;
+      const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && isZeroCount(opt.count);
       const needsContextHandling = opt.context !== undefined && (i18next_isString(opt.context) || typeof opt.context === 'number') && opt.context !== '';
       const codes = opt.lngs ? opt.lngs : this.languageUtils.toResolveHierarchy(opt.lng || this.language, opt.fallbackLng);
       namespaces.forEach(ns => {
@@ -268162,7 +268163,8 @@ class LanguageUtil {
   }
   getLanguagePartFromCode(code) {
     code = getCleanedCode(code);
-    if (!code || !code.includes('-')) return code;
+    if (!code) return code;
+    if (!code.includes('-')) return this.formatLanguageCode(code);
     const p = code.split('-');
     return this.formatLanguageCode(p[0]);
   }
@@ -268357,7 +268359,8 @@ class PluralResolver {
   getSuffix(code, count, options = {}) {
     const rule = this.getRule(code, options);
     if (rule) {
-      return `${this.options.prepend}${options.ordinal ? `ordinal${this.options.prepend}` : ''}${rule.select(count)}`;
+      const n = typeof count === 'bigint' ? Number(count) : count;
+      return `${this.options.prepend}${options.ordinal ? `ordinal${this.options.prepend}` : ''}${rule.select(n)}`;
     }
     this.logger.warn(`no plural rule found for: ${code}`);
     return this.getSuffix('dev', count, options);
@@ -268642,7 +268645,7 @@ const parseFormatStr = formatStr => {
           if (!formatOptions[trimmedKey]) formatOptions[trimmedKey] = val;
           if (val === 'false') formatOptions[trimmedKey] = false;
           if (val === 'true') formatOptions[trimmedKey] = true;
-          if (!isNaN(val)) formatOptions[trimmedKey] = parseInt(val, 10);
+          if (!isNaN(val) && val.trim() !== '') formatOptions[trimmedKey] = parseInt(val, 10);
         }
       });
     }
@@ -269595,7 +269598,7 @@ class I18n extends EventEmitter {
     const rtlLngs = ['ar', 'shu', 'sqr', 'ssh', 'xaa', 'yhd', 'yud', 'aao', 'abh', 'abv', 'acm', 'acq', 'acw', 'acx', 'acy', 'adf', 'ads', 'aeb', 'aec', 'afb', 'ajp', 'apc', 'apd', 'arb', 'arq', 'ars', 'ary', 'arz', 'auz', 'avl', 'ayh', 'ayl', 'ayn', 'ayp', 'bbz', 'pga', 'he', 'iw', 'ps', 'pbt', 'pbu', 'pst', 'prp', 'prd', 'ug', 'ur', 'ydd', 'yds', 'yih', 'ji', 'yi', 'hbo', 'men', 'xmn', 'fa', 'jpr', 'peo', 'pes', 'prs', 'dv', 'sam', 'ckb'];
     const languageUtils = this.services?.languageUtils || new LanguageUtil(get());
     if (lng.toLowerCase().indexOf('-latn') > 1) return 'ltr';
-    return rtlLngs.includes(languageUtils.getLanguagePartFromCode(lng)) || lng.toLowerCase().indexOf('-arab') > 1 ? 'rtl' : 'ltr';
+    return rtlLngs.includes(languageUtils.getLanguagePartFromCode(lng)?.toLowerCase()) || lng.toLowerCase().indexOf('-arab') > 1 ? 'rtl' : 'ltr';
   }
   static createInstance(options = {}, callback) {
     const instance = new I18n(options, callback);
@@ -270997,11 +271000,11 @@ var external_node_path_ = __nccwpck_require__(76760);
 // EXTERNAL MODULE: external "node:fs"
 var external_node_fs_ = __nccwpck_require__(73024);
 var external_node_fs_default = /*#__PURE__*/__nccwpck_require__.n(external_node_fs_);
-// EXTERNAL MODULE: ./node_modules/.pnpm/@typescript-eslint+parser@8.74.0_eslint@10.15.0_jiti@2.7.0_supports-color@7.2.0__supports-color@7.2.0_typescript@5.9.3/node_modules/@typescript-eslint/parser/dist/index.js
-var dist = __nccwpck_require__(54737);
+// EXTERNAL MODULE: ./node_modules/.pnpm/@typescript-eslint+parser@8.74.0_eslint@10.16.0_jiti@2.7.0_supports-color@7.2.0__supports-color@7.2.0_typescript@5.9.3/node_modules/@typescript-eslint/parser/dist/index.js
+var dist = __nccwpck_require__(11058);
 var dist_default = /*#__PURE__*/__nccwpck_require__.n(dist);
-// EXTERNAL MODULE: ./node_modules/.pnpm/eslint@10.15.0_jiti@2.7.0_supports-color@7.2.0/node_modules/eslint/lib/api.js
-var api = __nccwpck_require__(17639);
+// EXTERNAL MODULE: ./node_modules/.pnpm/eslint@10.16.0_jiti@2.7.0_supports-color@7.2.0/node_modules/eslint/lib/api.js
+var api = __nccwpck_require__(50754);
 // EXTERNAL MODULE: ./node_modules/.pnpm/p-limit@3.1.0/node_modules/p-limit/index.js
 var p_limit = __nccwpck_require__(37669);
 var p_limit_default = /*#__PURE__*/__nccwpck_require__.n(p_limit);
@@ -282628,7 +282631,7 @@ module.exports = eval("require")("source-map-support");
 
 /***/ }),
 
-/***/ 84942:
+/***/ 43409:
 /***/ ((module) => {
 
 function webpackEmptyAsyncContext(req) {
@@ -282642,12 +282645,12 @@ function webpackEmptyAsyncContext(req) {
 }
 webpackEmptyAsyncContext.keys = () => ([]);
 webpackEmptyAsyncContext.resolve = webpackEmptyAsyncContext;
-webpackEmptyAsyncContext.id = 84942;
+webpackEmptyAsyncContext.id = 43409;
 module.exports = webpackEmptyAsyncContext;
 
 /***/ }),
 
-/***/ 56486:
+/***/ 8998:
 /***/ ((module) => {
 
 function webpackEmptyAsyncContext(req) {
@@ -282661,7 +282664,7 @@ function webpackEmptyAsyncContext(req) {
 }
 webpackEmptyAsyncContext.keys = () => ([]);
 webpackEmptyAsyncContext.resolve = webpackEmptyAsyncContext;
-webpackEmptyAsyncContext.id = 56486;
+webpackEmptyAsyncContext.id = 8998;
 module.exports = webpackEmptyAsyncContext;
 
 /***/ }),
@@ -284051,7 +284054,7 @@ exports.parseClass = parseClass;
 
 /***/ }),
 
-/***/ 54737:
+/***/ 11058:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -284105,7 +284108,7 @@ if (versionMajor >= 7) {
     ].join('\n'));
     throw new Error('typescript-eslint does not support TS 7.0.');
 }
-var parser_1 = __nccwpck_require__(59566);
+var parser_1 = __nccwpck_require__(65419);
 Object.defineProperty(exports, "parse", ({ enumerable: true, get: function () { return parser_1.parse; } }));
 Object.defineProperty(exports, "parseForESLint", ({ enumerable: true, get: function () { return parser_1.parseForESLint; } }));
 var typescript_estree_1 = __nccwpck_require__(76447);
@@ -284114,7 +284117,7 @@ Object.defineProperty(exports, "createProgram", ({ enumerable: true, get: functi
 Object.defineProperty(exports, "withoutProjectParserOptions", ({ enumerable: true, get: function () { return typescript_estree_1.withoutProjectParserOptions; } }));
 // note - cannot migrate this to an import statement because it will make TSC copy the package.json to the dist folder
 // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-exports.version = __nccwpck_require__(53566).version;
+exports.version = __nccwpck_require__(52051).version;
 exports.meta = {
     name: 'typescript-eslint/parser',
     version: exports.version,
@@ -284123,7 +284126,7 @@ exports.meta = {
 
 /***/ }),
 
-/***/ 59566:
+/***/ 65419:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -304579,7 +304582,7 @@ function expand_(str, max, maxLength, maxDepth, depth, maxRewrites, isTop) {
 
 /***/ }),
 
-/***/ 86655:
+/***/ 17190:
 /***/ ((module) => {
 
 "use strict";
@@ -304603,7 +304606,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 8498:
+/***/ 83085:
 /***/ ((module) => {
 
 "use strict";
@@ -304781,7 +304784,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 17639:
+/***/ 50754:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -304796,10 +304799,10 @@ module.exports = {
 // Requirements
 //-----------------------------------------------------------------------------
 
-const { ESLint } = __nccwpck_require__(95368);
-const { Linter } = __nccwpck_require__(93794);
-const { RuleTester } = __nccwpck_require__(40654);
-const { SourceCode } = __nccwpck_require__(13105);
+const { ESLint } = __nccwpck_require__(72857);
+const { Linter } = __nccwpck_require__(11929);
+const { RuleTester } = __nccwpck_require__(35671);
+const { SourceCode } = __nccwpck_require__(6534);
 
 //-----------------------------------------------------------------------------
 // Functions
@@ -304828,7 +304831,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 7715:
+/***/ 51118:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -304871,7 +304874,7 @@ module.exports = hash;
 
 /***/ }),
 
-/***/ 93013:
+/***/ 67586:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -304889,9 +304892,9 @@ const fs = __nccwpck_require__(73024);
 const path = __nccwpck_require__(76760);
 const fileEntryCache = __nccwpck_require__(60763);
 const stringify = __nccwpck_require__(90703);
-const pkg = __nccwpck_require__(98123);
-const assert = __nccwpck_require__(4115);
-const hash = __nccwpck_require__(7715);
+const pkg = __nccwpck_require__(44710);
+const assert = __nccwpck_require__(58298);
+const hash = __nccwpck_require__(51118);
 
 const debug = __nccwpck_require__(79233)("eslint:lint-result-cache");
 
@@ -305129,7 +305132,7 @@ module.exports = LintResultCache;
 
 /***/ }),
 
-/***/ 89868:
+/***/ 34807:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -305149,8 +305152,8 @@ const fs = __nccwpck_require__(51455);
 const findUp = __nccwpck_require__(39256);
 const { pathToFileURL } = __nccwpck_require__(73136);
 const debug = __nccwpck_require__(79233)("eslint:config-loader");
-const { FlatConfigArray } = __nccwpck_require__(28762);
-const { WarningService } = __nccwpck_require__(74342);
+const { FlatConfigArray } = __nccwpck_require__(54725);
+const { WarningService } = __nccwpck_require__(51873);
 
 //-----------------------------------------------------------------------------
 // Types
@@ -305317,7 +305320,7 @@ async function loadTypeScriptConfigFileWithJiti(filePath, fileURL, mtime) {
  * @since 9.24.0
  */
 async function dynamicImportConfig(filePath, fileURL, mtime) {
-	const module = await __nccwpck_require__(84942)(fileURL.href);
+	const module = await __nccwpck_require__(43409)(fileURL.href);
 
 	importedConfigFileModificationTime.set(filePath, mtime);
 
@@ -305815,7 +305818,7 @@ module.exports = { ConfigLoader };
 
 /***/ }),
 
-/***/ 27226:
+/***/ 40859:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -305830,10 +305833,11 @@ module.exports = { ConfigLoader };
 // Requirements
 //-----------------------------------------------------------------------------
 
-const { deepMergeArrays } = __nccwpck_require__(17705);
-const { flatConfigSchema, hasMethod } = __nccwpck_require__(4684);
-const { ObjectSchema } = __nccwpck_require__(37283);
-const ruleReplacements = __nccwpck_require__(39481);
+const { deepMergeArrays } = __nccwpck_require__(29934);
+const { stringifyValue } = __nccwpck_require__(17634);
+const { flatConfigSchema, hasMethod } = __nccwpck_require__(47125);
+const { ObjectSchema } = __nccwpck_require__(98306);
+const ruleReplacements = __nccwpck_require__(53172);
 
 //-----------------------------------------------------------------------------
 // Typedefs
@@ -305891,7 +305895,7 @@ let ajv;
  */
 function getAjv() {
 	if (!ajv) {
-		ajv = __nccwpck_require__(5194)();
+		ajv = __nccwpck_require__(2789)();
 	}
 	return ajv;
 }
@@ -306583,6 +306587,10 @@ class Config {
 					throw new Error(
 						`Key "rules": Key "${ruleId}":\n${validateRule.errors
 							.map(error => {
+								const formattedValue = stringifyValue(
+									error.data,
+								);
+
 								if (
 									error.keyword === "additionalProperties" &&
 									error.schema === false &&
@@ -306595,10 +306603,10 @@ class Config {
 										error.parentSchema.properties,
 									).map(property => `"${property}"`);
 
-									return `\tValue ${JSON.stringify(error.data)} ${error.message}.\n\t\tUnexpected property "${error.params.additionalProperty}". Expected properties: ${expectedProperties.join(", ")}.\n`;
+									return `\tValue ${formattedValue} ${error.message}.\n\t\tUnexpected property "${error.params.additionalProperty}". Expected properties: ${expectedProperties.join(", ")}.\n`;
 								}
 
-								return `\tValue ${JSON.stringify(error.data)} ${error.message}.\n`;
+								return `\tValue ${formattedValue} ${error.message}.\n`;
 							})
 							.join("")}`,
 					);
@@ -306660,7 +306668,7 @@ module.exports = { Config };
 
 /***/ }),
 
-/***/ 64378:
+/***/ 65295:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -306675,7 +306683,7 @@ module.exports = { Config };
 // Requirements
 //-----------------------------------------------------------------------------
 
-const Rules = __nccwpck_require__(37595);
+const Rules = __nccwpck_require__(73558);
 
 //-----------------------------------------------------------------------------
 // Helpers
@@ -306700,7 +306708,7 @@ exports.defaultConfig = Object.freeze([
 		plugins: {
 			"@": {
 				languages: {
-					js: __nccwpck_require__(99095),
+					js: __nccwpck_require__(78996),
 				},
 
 				/*
@@ -306746,7 +306754,7 @@ exports.defaultRuleTesterConfig = Object.freeze([
 
 /***/ }),
 
-/***/ 28762:
+/***/ 54725:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -306761,10 +306769,10 @@ exports.defaultRuleTesterConfig = Object.freeze([
 // Requirements
 //-----------------------------------------------------------------------------
 
-const { ConfigArray, ConfigArraySymbol } = __nccwpck_require__(37283);
-const { flatConfigSchema } = __nccwpck_require__(4684);
-const { defaultConfig } = __nccwpck_require__(64378);
-const { Config } = __nccwpck_require__(27226);
+const { ConfigArray, ConfigArraySymbol } = __nccwpck_require__(98306);
+const { flatConfigSchema } = __nccwpck_require__(47125);
+const { defaultConfig } = __nccwpck_require__(65295);
+const { Config } = __nccwpck_require__(40859);
 
 //-----------------------------------------------------------------------------
 // Helpers
@@ -306971,7 +306979,7 @@ exports.FlatConfigArray = FlatConfigArray;
 
 /***/ }),
 
-/***/ 4684:
+/***/ 47125:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -306986,7 +306994,7 @@ exports.FlatConfigArray = FlatConfigArray;
 // Requirements
 //-----------------------------------------------------------------------------
 
-const { normalizeSeverityToNumber } = __nccwpck_require__(75658);
+const { normalizeSeverityToNumber } = __nccwpck_require__(18351);
 
 //-----------------------------------------------------------------------------
 // Type Definitions
@@ -307580,7 +307588,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 98228:
+/***/ 70409:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -307600,16 +307608,16 @@ const fs = __nccwpck_require__(73024);
 const { isMainThread, threadId } = __nccwpck_require__(75919);
 const fsp = fs.promises;
 const isGlob = __nccwpck_require__(17502);
-const hash = __nccwpck_require__(7715);
+const hash = __nccwpck_require__(51118);
 const minimatch = __nccwpck_require__(15821);
 const globParent = __nccwpck_require__(98153);
-const { Linter } = __nccwpck_require__(93794);
-const { getShorthandName } = __nccwpck_require__(99449);
-const { calculateStatsPerFile } = __nccwpck_require__(12139);
-const LintResultCache = __nccwpck_require__(93013);
-const { ConfigLoader } = __nccwpck_require__(89868);
+const { Linter } = __nccwpck_require__(11929);
+const { getShorthandName } = __nccwpck_require__(27580);
+const { calculateStatsPerFile } = __nccwpck_require__(76010);
+const LintResultCache = __nccwpck_require__(67586);
+const { ConfigLoader } = __nccwpck_require__(34807);
 const createDebug = __nccwpck_require__(79233);
-const { SuppressionsService } = __nccwpck_require__(88468);
+const { SuppressionsService } = __nccwpck_require__(75737);
 
 //-----------------------------------------------------------------------------
 // Fixup references
@@ -308573,7 +308581,7 @@ function processOptions({
  * @returns {Promise<ESLintOptions>} ESLint constructor options.
  */
 async function loadOptionsFromModule(optionsURL) {
-	return (await __nccwpck_require__(56486)(optionsURL)).default;
+	return (await __nccwpck_require__(8998)(optionsURL)).default;
 }
 
 //-----------------------------------------------------------------------------
@@ -309028,7 +309036,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 95368:
+/***/ 72857:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -309049,9 +309057,9 @@ const os = __nccwpck_require__(48161);
 const path = __nccwpck_require__(76760);
 const { pathToFileURL } = __nccwpck_require__(73136);
 const { SHARE_ENV, Worker } = __nccwpck_require__(75919);
-const { version } = __nccwpck_require__(98123);
-const { defaultConfig } = __nccwpck_require__(64378);
-const timing = __nccwpck_require__(91822);
+const { version } = __nccwpck_require__(44710);
+const { defaultConfig } = __nccwpck_require__(65295);
+const timing = __nccwpck_require__(77795);
 
 const {
 	createDebug,
@@ -309076,18 +309084,18 @@ const {
 	createLintResultCache,
 	createDefaultConfigs,
 	createConfigLoader,
-} = __nccwpck_require__(98228);
+} = __nccwpck_require__(70409);
 const { Retrier } = __nccwpck_require__(1093);
-const { ConfigLoader } = __nccwpck_require__(89868);
-const { WarningService } = __nccwpck_require__(74342);
-const { SuppressionsService } = __nccwpck_require__(88468);
-const { Config } = __nccwpck_require__(27226);
+const { ConfigLoader } = __nccwpck_require__(34807);
+const { WarningService } = __nccwpck_require__(51873);
+const { SuppressionsService } = __nccwpck_require__(75737);
+const { Config } = __nccwpck_require__(40859);
 const {
 	getShorthandName,
 	getNamespaceFromTerm,
 	normalizePackageName,
-} = __nccwpck_require__(99449);
-const { resolve } = __nccwpck_require__(449);
+} = __nccwpck_require__(27580);
+const { resolve } = __nccwpck_require__(3152);
 
 //------------------------------------------------------------------------------
 // Typedefs
@@ -310298,7 +310306,7 @@ class ESLint {
 		let formatter;
 
 		try {
-			formatter = (await __nccwpck_require__(56486)(pathToFileURL(formatterPath))).default;
+			formatter = (await __nccwpck_require__(8998)(pathToFileURL(formatterPath))).default;
 		} catch (ex) {
 			// check for formatters that have been removed
 			if (isBuiltInFormatter && removedFormatters.has(name)) {
@@ -310428,7 +310436,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 99095:
+/***/ 78996:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -310443,14 +310451,14 @@ module.exports = {
 // Requirements
 //-----------------------------------------------------------------------------
 
-const { SourceCode } = __nccwpck_require__(13105);
+const { SourceCode } = __nccwpck_require__(6534);
 const createDebug = __nccwpck_require__(79233);
-const astUtils = __nccwpck_require__(1633);
+const astUtils = __nccwpck_require__(23134);
 const espree = __nccwpck_require__(60383);
 const eslintScope = __nccwpck_require__(18515);
 const evk = __nccwpck_require__(12234);
-const { validateLanguageOptions } = __nccwpck_require__(41011);
-const { LATEST_ECMA_VERSION } = __nccwpck_require__(86655);
+const { validateLanguageOptions } = __nccwpck_require__(51996);
+const { LATEST_ECMA_VERSION } = __nccwpck_require__(17190);
 
 //-----------------------------------------------------------------------------
 // Type Definitions
@@ -310772,13 +310780,13 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13105:
+/***/ 6534:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
 
 
-const SourceCode = __nccwpck_require__(91168);
+const SourceCode = __nccwpck_require__(89963);
 
 module.exports = {
 	SourceCode,
@@ -310787,7 +310795,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 91168:
+/***/ 89963:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -310801,12 +310809,12 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const TokenStore = __nccwpck_require__(50283),
-	astUtils = __nccwpck_require__(1633),
-	Traverser = __nccwpck_require__(7565),
-	globals = __nccwpck_require__(8498),
-	{ directivesPattern } = __nccwpck_require__(57567),
-	CodePathAnalyzer = __nccwpck_require__(11019),
+const TokenStore = __nccwpck_require__(61820),
+	astUtils = __nccwpck_require__(23134),
+	Traverser = __nccwpck_require__(33686),
+	globals = __nccwpck_require__(83085),
+	{ directivesPattern } = __nccwpck_require__(81590),
+	CodePathAnalyzer = __nccwpck_require__(35448),
 	{
 		ConfigCommentParser,
 		VisitNodeStep,
@@ -312020,7 +312028,7 @@ module.exports = SourceCode;
 
 /***/ }),
 
-/***/ 56625:
+/***/ 69562:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312034,8 +312042,8 @@ module.exports = SourceCode;
 // Requirements
 //------------------------------------------------------------------------------
 
-const Cursor = __nccwpck_require__(54461);
-const utils = __nccwpck_require__(40054);
+const Cursor = __nccwpck_require__(46312);
+const utils = __nccwpck_require__(23509);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -312089,7 +312097,7 @@ module.exports = class BackwardTokenCommentCursor extends Cursor {
 
 /***/ }),
 
-/***/ 12857:
+/***/ 88026:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312103,8 +312111,8 @@ module.exports = class BackwardTokenCommentCursor extends Cursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const Cursor = __nccwpck_require__(54461);
-const { getLastIndex, getFirstIndex } = __nccwpck_require__(40054);
+const Cursor = __nccwpck_require__(46312);
+const { getLastIndex, getFirstIndex } = __nccwpck_require__(23509);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -312154,7 +312162,7 @@ module.exports = class BackwardTokenCursor extends Cursor {
 
 /***/ }),
 
-/***/ 54461:
+/***/ 46312:
 /***/ ((module) => {
 
 "use strict";
@@ -312238,7 +312246,7 @@ module.exports = class Cursor {
 
 /***/ }),
 
-/***/ 17144:
+/***/ 58871:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312252,13 +312260,13 @@ module.exports = class Cursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const BackwardTokenCommentCursor = __nccwpck_require__(56625);
-const BackwardTokenCursor = __nccwpck_require__(12857);
-const FilterCursor = __nccwpck_require__(47180);
-const ForwardTokenCommentCursor = __nccwpck_require__(98965);
-const ForwardTokenCursor = __nccwpck_require__(9365);
-const LimitCursor = __nccwpck_require__(38767);
-const SkipCursor = __nccwpck_require__(80907);
+const BackwardTokenCommentCursor = __nccwpck_require__(69562);
+const BackwardTokenCursor = __nccwpck_require__(88026);
+const FilterCursor = __nccwpck_require__(47439);
+const ForwardTokenCommentCursor = __nccwpck_require__(556);
+const ForwardTokenCursor = __nccwpck_require__(54960);
+const LimitCursor = __nccwpck_require__(48062);
+const SkipCursor = __nccwpck_require__(39568);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -312366,7 +312374,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 49360:
+/***/ 40099:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312380,7 +312388,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const Cursor = __nccwpck_require__(54461);
+const Cursor = __nccwpck_require__(46312);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -312412,7 +312420,7 @@ module.exports = class DecorativeCursor extends Cursor {
 
 /***/ }),
 
-/***/ 47180:
+/***/ 47439:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312426,7 +312434,7 @@ module.exports = class DecorativeCursor extends Cursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const DecorativeCursor = __nccwpck_require__(49360);
+const DecorativeCursor = __nccwpck_require__(40099);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -312462,7 +312470,7 @@ module.exports = class FilterCursor extends DecorativeCursor {
 
 /***/ }),
 
-/***/ 98965:
+/***/ 556:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312476,8 +312484,8 @@ module.exports = class FilterCursor extends DecorativeCursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const Cursor = __nccwpck_require__(54461);
-const { getFirstIndex, search } = __nccwpck_require__(40054);
+const Cursor = __nccwpck_require__(46312);
+const { getFirstIndex, search } = __nccwpck_require__(23509);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -312535,7 +312543,7 @@ module.exports = class ForwardTokenCommentCursor extends Cursor {
 
 /***/ }),
 
-/***/ 9365:
+/***/ 54960:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312549,8 +312557,8 @@ module.exports = class ForwardTokenCommentCursor extends Cursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const Cursor = __nccwpck_require__(54461);
-const { getFirstIndex, getLastIndex } = __nccwpck_require__(40054);
+const Cursor = __nccwpck_require__(46312);
+const { getFirstIndex, getLastIndex } = __nccwpck_require__(23509);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -312605,7 +312613,7 @@ module.exports = class ForwardTokenCursor extends Cursor {
 
 /***/ }),
 
-/***/ 50283:
+/***/ 61820:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -312619,12 +312627,12 @@ module.exports = class ForwardTokenCursor extends Cursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { isCommentToken } = __nccwpck_require__(54669);
-const assert = __nccwpck_require__(4115);
-const cursors = __nccwpck_require__(17144);
-const ForwardTokenCursor = __nccwpck_require__(9365);
-const PaddedTokenCursor = __nccwpck_require__(45068);
-const utils = __nccwpck_require__(40054);
+const { isCommentToken } = __nccwpck_require__(68174);
+const assert = __nccwpck_require__(58298);
+const cursors = __nccwpck_require__(58871);
+const ForwardTokenCursor = __nccwpck_require__(54960);
+const PaddedTokenCursor = __nccwpck_require__(46799);
+const utils = __nccwpck_require__(23509);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -313308,7 +313316,7 @@ module.exports = class TokenStore {
 
 /***/ }),
 
-/***/ 38767:
+/***/ 48062:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -313322,7 +313330,7 @@ module.exports = class TokenStore {
 // Requirements
 //------------------------------------------------------------------------------
 
-const DecorativeCursor = __nccwpck_require__(49360);
+const DecorativeCursor = __nccwpck_require__(40099);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -313355,7 +313363,7 @@ module.exports = class LimitCursor extends DecorativeCursor {
 
 /***/ }),
 
-/***/ 45068:
+/***/ 46799:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -313369,7 +313377,7 @@ module.exports = class LimitCursor extends DecorativeCursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const ForwardTokenCursor = __nccwpck_require__(9365);
+const ForwardTokenCursor = __nccwpck_require__(54960);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -313408,7 +313416,7 @@ module.exports = class PaddedTokenCursor extends ForwardTokenCursor {
 
 /***/ }),
 
-/***/ 80907:
+/***/ 39568:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -313422,7 +313430,7 @@ module.exports = class PaddedTokenCursor extends ForwardTokenCursor {
 // Requirements
 //------------------------------------------------------------------------------
 
-const DecorativeCursor = __nccwpck_require__(49360);
+const DecorativeCursor = __nccwpck_require__(40099);
 
 //------------------------------------------------------------------------------
 // Exports
@@ -313457,7 +313465,7 @@ module.exports = class SkipCursor extends DecorativeCursor {
 
 /***/ }),
 
-/***/ 40054:
+/***/ 23509:
 /***/ ((module) => {
 
 "use strict";
@@ -313595,7 +313603,7 @@ module.exports = { search, getFirstIndex, getLastIndex };
 
 /***/ }),
 
-/***/ 41011:
+/***/ 51996:
 /***/ ((module) => {
 
 "use strict";
@@ -313799,7 +313807,7 @@ module.exports = { validateLanguageOptions };
 
 /***/ }),
 
-/***/ 54194:
+/***/ 49499:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -313824,7 +313832,7 @@ module.exports = { validateLanguageOptions };
 //------------------------------------------------------------------------------
 
 const escapeRegExp = __nccwpck_require__(58523);
-const { Config } = __nccwpck_require__(27226);
+const { Config } = __nccwpck_require__(40859);
 
 /**
  * Compares the locations of two objects in a source file
@@ -314398,7 +314406,7 @@ module.exports = ({
 
 /***/ }),
 
-/***/ 11019:
+/***/ 35448:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -314415,12 +314423,12 @@ module.exports = ({
 // Requirements
 //------------------------------------------------------------------------------
 
-const assert = __nccwpck_require__(4115),
-	{ breakableTypePattern } = __nccwpck_require__(1633),
-	CodePath = __nccwpck_require__(83916),
-	CodePathSegment = __nccwpck_require__(20708),
-	IdGenerator = __nccwpck_require__(52526),
-	debug = __nccwpck_require__(80360);
+const assert = __nccwpck_require__(58298),
+	{ breakableTypePattern } = __nccwpck_require__(23134),
+	CodePath = __nccwpck_require__(75077),
+	CodePathSegment = __nccwpck_require__(62129),
+	IdGenerator = __nccwpck_require__(81885),
+	debug = __nccwpck_require__(62833);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -315241,7 +315249,7 @@ module.exports = CodePathAnalyzer;
 
 /***/ }),
 
-/***/ 20708:
+/***/ 62129:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -315256,7 +315264,7 @@ module.exports = CodePathAnalyzer;
 // Requirements
 //------------------------------------------------------------------------------
 
-const debug = __nccwpck_require__(80360);
+const debug = __nccwpck_require__(62833);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -315511,7 +315519,7 @@ module.exports = CodePathSegment;
 
 /***/ }),
 
-/***/ 87264:
+/***/ 5801:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -315526,8 +315534,8 @@ module.exports = CodePathSegment;
 // Requirements
 //------------------------------------------------------------------------------
 
-const CodePathSegment = __nccwpck_require__(20708),
-	ForkContext = __nccwpck_require__(39693);
+const CodePathSegment = __nccwpck_require__(62129),
+	ForkContext = __nccwpck_require__(19494);
 
 //-----------------------------------------------------------------------------
 // Contexts
@@ -317909,7 +317917,7 @@ module.exports = CodePathState;
 
 /***/ }),
 
-/***/ 83916:
+/***/ 75077:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -317924,8 +317932,8 @@ module.exports = CodePathState;
 // Requirements
 //------------------------------------------------------------------------------
 
-const CodePathState = __nccwpck_require__(87264);
-const IdGenerator = __nccwpck_require__(52526);
+const CodePathState = __nccwpck_require__(5801);
+const IdGenerator = __nccwpck_require__(81885);
 
 //------------------------------------------------------------------------------
 // Public Interface
@@ -318251,7 +318259,7 @@ module.exports = CodePath;
 
 /***/ }),
 
-/***/ 80360:
+/***/ 62833:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -318493,7 +318501,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 39693:
+/***/ 19494:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -318512,8 +318520,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const assert = __nccwpck_require__(4115),
-	CodePathSegment = __nccwpck_require__(20708);
+const assert = __nccwpck_require__(58298),
+	CodePathSegment = __nccwpck_require__(62129);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -318875,7 +318883,7 @@ module.exports = ForkContext;
 
 /***/ }),
 
-/***/ 52526:
+/***/ 81885:
 /***/ ((module) => {
 
 "use strict";
@@ -318926,7 +318934,7 @@ module.exports = IdGenerator;
 
 /***/ }),
 
-/***/ 83306:
+/***/ 51505:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -319389,7 +319397,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5456:
+/***/ 38325:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -319485,7 +319493,7 @@ exports.FileContext = FileContext;
 
 /***/ }),
 
-/***/ 73309:
+/***/ 20238:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -319500,10 +319508,10 @@ exports.FileContext = FileContext;
 // Requirements
 //------------------------------------------------------------------------------
 
-const assert = __nccwpck_require__(4115);
-const { RuleFixer } = __nccwpck_require__(69335);
-const { interpolate } = __nccwpck_require__(13745);
-const ruleReplacements = __nccwpck_require__(39481);
+const assert = __nccwpck_require__(58298);
+const { RuleFixer } = __nccwpck_require__(94066);
+const { interpolate } = __nccwpck_require__(80834);
+const ruleReplacements = __nccwpck_require__(53172);
 
 //------------------------------------------------------------------------------
 // Typedefs
@@ -320126,14 +320134,14 @@ module.exports = {
 
 /***/ }),
 
-/***/ 93794:
+/***/ 11929:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
 
 
-const { Linter } = __nccwpck_require__(56490);
-const SourceCodeFixer = __nccwpck_require__(41894);
+const { Linter } = __nccwpck_require__(96279);
+const SourceCodeFixer = __nccwpck_require__(34561);
 
 module.exports = {
 	Linter,
@@ -320145,7 +320153,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13745:
+/***/ 80834:
 /***/ ((module) => {
 
 "use strict";
@@ -320220,7 +320228,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56490:
+/***/ 96279:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -320239,45 +320247,45 @@ module.exports = {
 const path = __nccwpck_require__(76760),
 	eslintScope = __nccwpck_require__(18515),
 	evk = __nccwpck_require__(12234),
-	pkg = __nccwpck_require__(98123),
-	Traverser = __nccwpck_require__(7565),
-	{ SourceCode } = __nccwpck_require__(13105),
-	applyDisableDirectives = __nccwpck_require__(54194),
+	pkg = __nccwpck_require__(44710),
+	Traverser = __nccwpck_require__(33686),
+	{ SourceCode } = __nccwpck_require__(6534),
+	applyDisableDirectives = __nccwpck_require__(49499),
 	{ ConfigCommentParser } = __nccwpck_require__(30276),
-	SourceCodeFixer = __nccwpck_require__(41894),
+	SourceCodeFixer = __nccwpck_require__(34561),
 	{
 		SourceCodeVisitor,
 		getListenerRuleId,
 		setListenerRuleId,
 		attachRuleId,
-	} = __nccwpck_require__(46284),
-	timing = __nccwpck_require__(91822);
-const { FlatConfigArray } = __nccwpck_require__(28762);
-const { startTime, endTime } = __nccwpck_require__(34150);
-const { assertIsRuleSeverity } = __nccwpck_require__(4684);
+	} = __nccwpck_require__(2071),
+	timing = __nccwpck_require__(77795);
+const { FlatConfigArray } = __nccwpck_require__(54725);
+const { startTime, endTime } = __nccwpck_require__(27229);
+const { assertIsRuleSeverity } = __nccwpck_require__(47125);
 const {
 	normalizeSeverityToString,
 	normalizeSeverityToNumber,
-} = __nccwpck_require__(75658);
-const { deepMergeArrays } = __nccwpck_require__(17705);
+} = __nccwpck_require__(18351);
+const { deepMergeArrays } = __nccwpck_require__(29934);
 const {
 	activeFlags,
 	inactiveFlags,
 	getInactivityReasonMessage,
-} = __nccwpck_require__(13658);
+} = __nccwpck_require__(88225);
 const debug = __nccwpck_require__(79233)("eslint:linter");
 const MAX_AUTOFIX_PASSES = 10;
 const DEFAULT_ECMA_VERSION = 5;
 const commentParser = new ConfigCommentParser();
-const { VFile } = __nccwpck_require__(33506);
-const { ParserService } = __nccwpck_require__(15843);
-const { FileContext } = __nccwpck_require__(5456);
-const { ProcessorService } = __nccwpck_require__(64166);
-const { containsDifferentProperty } = __nccwpck_require__(44988);
-const { Config } = __nccwpck_require__(27226);
-const { WarningService } = __nccwpck_require__(74342);
-const { SourceCodeTraverser } = __nccwpck_require__(5142);
-const { FileReport, updateLocationInformation } = __nccwpck_require__(73309);
+const { VFile } = __nccwpck_require__(99901);
+const { ParserService } = __nccwpck_require__(45014);
+const { FileContext } = __nccwpck_require__(38325);
+const { ProcessorService } = __nccwpck_require__(69401);
+const { containsDifferentProperty } = __nccwpck_require__(60409);
+const { Config } = __nccwpck_require__(40859);
+const { WarningService } = __nccwpck_require__(51873);
+const { SourceCodeTraverser } = __nccwpck_require__(12881);
+const { FileReport, updateLocationInformation } = __nccwpck_require__(20238);
 
 //------------------------------------------------------------------------------
 // Typedefs
@@ -321896,7 +321904,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 69335:
+/***/ 94066:
 /***/ ((module) => {
 
 "use strict";
@@ -322103,7 +322111,7 @@ module.exports = { RuleFixer };
 
 /***/ }),
 
-/***/ 41894:
+/***/ 34561:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -322265,7 +322273,7 @@ module.exports = SourceCodeFixer;
 
 /***/ }),
 
-/***/ 5142:
+/***/ 12881:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -322280,7 +322288,7 @@ module.exports = SourceCodeFixer;
 // Requirements
 //------------------------------------------------------------------------------
 
-const { parse, matches } = __nccwpck_require__(83306);
+const { parse, matches } = __nccwpck_require__(51505);
 const vk = __nccwpck_require__(12234);
 
 //-----------------------------------------------------------------------------
@@ -322651,7 +322659,7 @@ module.exports = { SourceCodeTraverser };
 
 /***/ }),
 
-/***/ 46284:
+/***/ 2071:
 /***/ ((module) => {
 
 "use strict";
@@ -322844,7 +322852,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 91822:
+/***/ 77795:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -322855,7 +322863,7 @@ module.exports = {
 
 
 
-const { startTime, endTime } = __nccwpck_require__(34150);
+const { startTime, endTime } = __nccwpck_require__(27229);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -323061,7 +323069,7 @@ module.exports = (function () {
 
 /***/ }),
 
-/***/ 33506:
+/***/ 99901:
 /***/ ((module) => {
 
 "use strict";
@@ -323184,13 +323192,13 @@ module.exports = { VFile };
 
 /***/ }),
 
-/***/ 40654:
+/***/ 35671:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
 
 
-const RuleTester = __nccwpck_require__(20500);
+const RuleTester = __nccwpck_require__(69441);
 
 module.exports = {
 	RuleTester,
@@ -323199,7 +323207,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 20500:
+/***/ 69441:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -323220,24 +323228,24 @@ const assert = __nccwpck_require__(34589),
 	util = __nccwpck_require__(57975),
 	path = __nccwpck_require__(76760),
 	equal = __nccwpck_require__(57638),
-	Traverser = __nccwpck_require__(7565),
-	{ Config } = __nccwpck_require__(27226),
-	{ Linter, SourceCodeFixer } = __nccwpck_require__(93794),
-	{ interpolate, getPlaceholderMatcher } = __nccwpck_require__(13745),
+	Traverser = __nccwpck_require__(33686),
+	{ Config } = __nccwpck_require__(40859),
+	{ Linter, SourceCodeFixer } = __nccwpck_require__(11929),
+	{ interpolate, getPlaceholderMatcher } = __nccwpck_require__(80834),
 	stringify = __nccwpck_require__(90703),
-	{ isSerializable } = __nccwpck_require__(15365);
+	{ isSerializable } = __nccwpck_require__(17634);
 
-const { FlatConfigArray } = __nccwpck_require__(28762);
+const { FlatConfigArray } = __nccwpck_require__(54725);
 const {
 	defaultConfig,
 	defaultRuleTesterConfig,
-} = __nccwpck_require__(64378);
+} = __nccwpck_require__(65295);
 
 const parserSymbol = Symbol.for("eslint.RuleTester.parser");
-const { ConfigArraySymbol } = __nccwpck_require__(37283);
+const { ConfigArraySymbol } = __nccwpck_require__(98306);
 
-const jslang = __nccwpck_require__(99095);
-const { SourceCode } = __nccwpck_require__(13105);
+const jslang = __nccwpck_require__(78996);
+const { SourceCode } = __nccwpck_require__(6534);
 
 //------------------------------------------------------------------------------
 // Typedefs
@@ -323377,7 +323385,7 @@ const hasOwnProperty = Function.call.bind(Object.hasOwnProperty);
  */
 function getAjv() {
 	if (!ajv) {
-		ajv = __nccwpck_require__(5194)({ strictDefaults: true });
+		ajv = __nccwpck_require__(2789)({ strictDefaults: true });
 	}
 	return ajv;
 }
@@ -325225,7 +325233,7 @@ module.exports = RuleTester;
 
 /***/ }),
 
-/***/ 78076:
+/***/ 33687:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -325240,7 +325248,7 @@ module.exports = RuleTester;
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Typedefs
@@ -325598,7 +325606,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 35666:
+/***/ 95219:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -325610,7 +325618,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -325897,7 +325905,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 40935:
+/***/ 84434:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -325908,7 +325916,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -326206,7 +326214,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 92579:
+/***/ 88210:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -326221,8 +326229,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const astUtils = __nccwpck_require__(95532);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -326710,7 +326718,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 46518:
+/***/ 62755:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -326722,7 +326730,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -327092,7 +327100,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10655:
+/***/ 58460:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -327106,7 +327114,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -327518,7 +327526,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 80282:
+/***/ 59333:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -327533,7 +327541,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -327763,7 +327771,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 86798:
+/***/ 79703:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -327778,7 +327786,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -327959,7 +327967,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 84303:
+/***/ 90916:
 /***/ ((module) => {
 
 "use strict";
@@ -328111,7 +328119,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 61206:
+/***/ 70683:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -328123,7 +328131,7 @@ module.exports = {
 
 
 
-const util = __nccwpck_require__(54617);
+const util = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -328321,7 +328329,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 74316:
+/***/ 83521:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -328333,7 +328341,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -328607,7 +328615,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 80459:
+/***/ 13054:
 /***/ ((module) => {
 
 "use strict";
@@ -328831,7 +328839,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 82381:
+/***/ 50560:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -328846,7 +328854,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -329261,7 +329269,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 92476:
+/***/ 579:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -329275,8 +329283,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { LETTER_PATTERN, containsLetter } = __nccwpck_require__(94672);
+const astUtils = __nccwpck_require__(95532);
+const { LETTER_PATTERN, containsLetter } = __nccwpck_require__(10591);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -329596,7 +329604,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 19527:
+/***/ 936:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -329611,7 +329619,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -329854,7 +329862,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 62674:
+/***/ 81633:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -329870,7 +329878,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -330286,7 +330294,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 90132:
+/***/ 2549:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -330297,7 +330305,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -330499,7 +330507,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 68836:
+/***/ 4141:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -330511,7 +330519,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -330898,7 +330906,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 68535:
+/***/ 8536:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -330914,8 +330922,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { upperCaseFirst } = __nccwpck_require__(36424);
+const astUtils = __nccwpck_require__(95532);
+const { upperCaseFirst } = __nccwpck_require__(1969);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -331107,7 +331115,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51428:
+/***/ 57601:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -331118,7 +331126,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -331366,7 +331374,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 3886:
+/***/ 29347:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -331380,9 +331388,9 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { upperCaseFirst } = __nccwpck_require__(36424);
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const astUtils = __nccwpck_require__(95532);
+const { upperCaseFirst } = __nccwpck_require__(1969);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -331581,7 +331589,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 57524:
+/***/ 50925:
 /***/ ((module) => {
 
 "use strict";
@@ -331768,7 +331776,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 67449:
+/***/ 37864:
 /***/ ((module) => {
 
 "use strict";
@@ -332229,7 +332237,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 25362:
+/***/ 27259:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -332243,7 +332251,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -332664,7 +332672,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 98976:
+/***/ 14425:
 /***/ ((module) => {
 
 "use strict";
@@ -332723,7 +332731,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 42059:
+/***/ 5016:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -332733,7 +332741,7 @@ module.exports = {
  */
 
 
-const { isClosingParenToken } = __nccwpck_require__(54617);
+const { isClosingParenToken } = __nccwpck_require__(95532);
 const DEFAULT_COMMENT_PATTERN = /^no default$/iu;
 
 //------------------------------------------------------------------------------
@@ -332842,7 +332850,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 27291:
+/***/ 576:
 /***/ ((module) => {
 
 "use strict";
@@ -332927,7 +332935,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 87830:
+/***/ 13033:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -332939,7 +332947,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -333073,7 +333081,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 11527:
+/***/ 85952:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -333087,8 +333095,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const keywords = __nccwpck_require__(12941);
+const astUtils = __nccwpck_require__(95532);
+const keywords = __nccwpck_require__(91254);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -333297,7 +333305,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 31208:
+/***/ 21535:
 /***/ ((module) => {
 
 "use strict";
@@ -333440,7 +333448,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 90385:
+/***/ 39845:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -333455,7 +333463,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
+const { addUndefinedComparison } = __nccwpck_require__(15751);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -333514,6 +333523,8 @@ module.exports = {
 				"Expected '{{expectedOperator}}' and instead saw '{{actualOperator}}'.",
 			replaceOperator:
 				"Use '{{expectedOperator}}' instead of '{{actualOperator}}'.",
+			addUndefinedComparison:
+				"Use '{{expectedOperator}}' to compare with both null and undefined.",
 		},
 	},
 
@@ -333638,6 +333649,17 @@ module.exports = {
 									expectedOperator,
 								),
 						},
+						{
+							messageId: "addUndefinedComparison",
+							data: { expectedOperator },
+							fix(fixer) {
+								return addUndefinedComparison(
+									fixer,
+									sourceCode,
+									node,
+								);
+							},
+						},
 					],
 				});
 			}
@@ -333680,7 +333702,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 64160:
+/***/ 15314:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -333695,7 +333717,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { getStaticValue } = __nccwpck_require__(54669);
+const { getStaticValue } = __nccwpck_require__(68174);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -333900,7 +333922,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 87386:
+/***/ 52827:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -333916,7 +333938,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -334189,7 +334211,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 97013:
+/***/ 99918:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -334204,7 +334226,7 @@ module.exports = {
 // Requirements
 //--------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 const esutils = __nccwpck_require__(45317);
 
 //--------------------------------------------------------------------------
@@ -334506,7 +334528,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51888:
+/***/ 79591:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -334521,7 +334543,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -334726,7 +334748,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 38501:
+/***/ 65246:
 /***/ ((module) => {
 
 "use strict";
@@ -334954,7 +334976,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 1263:
+/***/ 45972:
 /***/ ((module) => {
 
 "use strict";
@@ -335128,7 +335150,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 72583:
+/***/ 44:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -335143,7 +335165,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -335504,7 +335526,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 29819:
+/***/ 89592:
 /***/ ((module) => {
 
 "use strict";
@@ -335756,7 +335778,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 239:
+/***/ 23202:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -335771,8 +335793,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const astUtils = __nccwpck_require__(95532);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -335951,7 +335973,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 88314:
+/***/ 55249:
 /***/ ((module) => {
 
 "use strict";
@@ -336076,7 +336098,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 32473:
+/***/ 63414:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -336091,7 +336113,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Typedefs
@@ -336352,7 +336374,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 83010:
+/***/ 81925:
 /***/ ((module) => {
 
 "use strict";
@@ -336445,7 +336467,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 7075:
+/***/ 73874:
 /***/ ((module) => {
 
 "use strict";
@@ -336575,7 +336597,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 93472:
+/***/ 68355:
 /***/ ((module) => {
 
 "use strict";
@@ -336824,7 +336846,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10321:
+/***/ 37412:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -336840,7 +336862,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -337059,7 +337081,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5211:
+/***/ 25118:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -337075,11 +337097,11 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { getGraphemeCount } = __nccwpck_require__(36424);
+const { getGraphemeCount } = __nccwpck_require__(1969);
 const {
 	getModuleExportName,
 	isImportAttributeKey,
-} = __nccwpck_require__(54617);
+} = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -337284,7 +337306,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 78722:
+/***/ 67241:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -337299,7 +337321,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -337656,7 +337678,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 30540:
+/***/ 64863:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -337667,7 +337689,7 @@ module.exports = {
  */
 
 
-const { isCommentToken, isNotOpeningParenToken } = __nccwpck_require__(54617);
+const { isCommentToken, isNotOpeningParenToken } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -337789,7 +337811,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 88909:
+/***/ 95444:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -337808,7 +337830,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -339166,7 +339188,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10129:
+/***/ 66286:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -339185,7 +339207,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -341506,7 +341528,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 37595:
+/***/ 73558:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -341520,333 +341542,333 @@ module.exports = {
 
 /* eslint sort-keys: ["error", "asc"] -- More readable for long list */
 
-const { LazyLoadingRuleMap } = __nccwpck_require__(18542);
+const { LazyLoadingRuleMap } = __nccwpck_require__(17675);
 
 /** @type {Map<string, import("../types").Rule.RuleModule>} */
 module.exports = new LazyLoadingRuleMap(
 	Object.entries({
-		"accessor-pairs": () => __nccwpck_require__(78076),
-		"array-bracket-newline": () => __nccwpck_require__(35666),
-		"array-bracket-spacing": () => __nccwpck_require__(40935),
-		"array-callback-return": () => __nccwpck_require__(92579),
-		"array-element-newline": () => __nccwpck_require__(46518),
-		"arrow-body-style": () => __nccwpck_require__(10655),
-		"arrow-parens": () => __nccwpck_require__(80282),
-		"arrow-spacing": () => __nccwpck_require__(86798),
-		"block-scoped-var": () => __nccwpck_require__(84303),
-		"block-spacing": () => __nccwpck_require__(61206),
-		"brace-style": () => __nccwpck_require__(74316),
-		"callback-return": () => __nccwpck_require__(80459),
-		camelcase: () => __nccwpck_require__(82381),
-		"capitalized-comments": () => __nccwpck_require__(92476),
-		"class-methods-use-this": () => __nccwpck_require__(19527),
-		"comma-dangle": () => __nccwpck_require__(62674),
-		"comma-spacing": () => __nccwpck_require__(90132),
-		"comma-style": () => __nccwpck_require__(68836),
-		complexity: () => __nccwpck_require__(68535),
+		"accessor-pairs": () => __nccwpck_require__(33687),
+		"array-bracket-newline": () => __nccwpck_require__(95219),
+		"array-bracket-spacing": () => __nccwpck_require__(84434),
+		"array-callback-return": () => __nccwpck_require__(88210),
+		"array-element-newline": () => __nccwpck_require__(62755),
+		"arrow-body-style": () => __nccwpck_require__(58460),
+		"arrow-parens": () => __nccwpck_require__(59333),
+		"arrow-spacing": () => __nccwpck_require__(79703),
+		"block-scoped-var": () => __nccwpck_require__(90916),
+		"block-spacing": () => __nccwpck_require__(70683),
+		"brace-style": () => __nccwpck_require__(83521),
+		"callback-return": () => __nccwpck_require__(13054),
+		camelcase: () => __nccwpck_require__(50560),
+		"capitalized-comments": () => __nccwpck_require__(579),
+		"class-methods-use-this": () => __nccwpck_require__(936),
+		"comma-dangle": () => __nccwpck_require__(81633),
+		"comma-spacing": () => __nccwpck_require__(2549),
+		"comma-style": () => __nccwpck_require__(4141),
+		complexity: () => __nccwpck_require__(8536),
 		"computed-property-spacing": () =>
-			__nccwpck_require__(51428),
-		"consistent-return": () => __nccwpck_require__(3886),
-		"consistent-this": () => __nccwpck_require__(57524),
-		"constructor-super": () => __nccwpck_require__(67449),
-		curly: () => __nccwpck_require__(25362),
-		"default-case": () => __nccwpck_require__(42059),
-		"default-case-last": () => __nccwpck_require__(98976),
-		"default-param-last": () => __nccwpck_require__(27291),
-		"dot-location": () => __nccwpck_require__(87830),
-		"dot-notation": () => __nccwpck_require__(11527),
-		"eol-last": () => __nccwpck_require__(31208),
-		eqeqeq: () => __nccwpck_require__(90385),
-		"for-direction": () => __nccwpck_require__(64160),
-		"func-call-spacing": () => __nccwpck_require__(87386),
-		"func-name-matching": () => __nccwpck_require__(97013),
-		"func-names": () => __nccwpck_require__(51888),
-		"func-style": () => __nccwpck_require__(38501),
+			__nccwpck_require__(57601),
+		"consistent-return": () => __nccwpck_require__(29347),
+		"consistent-this": () => __nccwpck_require__(50925),
+		"constructor-super": () => __nccwpck_require__(37864),
+		curly: () => __nccwpck_require__(27259),
+		"default-case": () => __nccwpck_require__(5016),
+		"default-case-last": () => __nccwpck_require__(14425),
+		"default-param-last": () => __nccwpck_require__(576),
+		"dot-location": () => __nccwpck_require__(13033),
+		"dot-notation": () => __nccwpck_require__(85952),
+		"eol-last": () => __nccwpck_require__(21535),
+		eqeqeq: () => __nccwpck_require__(39845),
+		"for-direction": () => __nccwpck_require__(15314),
+		"func-call-spacing": () => __nccwpck_require__(52827),
+		"func-name-matching": () => __nccwpck_require__(99918),
+		"func-names": () => __nccwpck_require__(79591),
+		"func-style": () => __nccwpck_require__(65246),
 		"function-call-argument-newline": () =>
-			__nccwpck_require__(1263),
-		"function-paren-newline": () => __nccwpck_require__(72583),
-		"generator-star-spacing": () => __nccwpck_require__(29819),
-		"getter-return": () => __nccwpck_require__(239),
-		"global-require": () => __nccwpck_require__(88314),
-		"grouped-accessor-pairs": () => __nccwpck_require__(32473),
-		"guard-for-in": () => __nccwpck_require__(83010),
-		"handle-callback-err": () => __nccwpck_require__(7075),
-		"id-blacklist": () => __nccwpck_require__(93472),
-		"id-denylist": () => __nccwpck_require__(10321),
-		"id-length": () => __nccwpck_require__(5211),
-		"id-match": () => __nccwpck_require__(78722),
-		"implicit-arrow-linebreak": () => __nccwpck_require__(30540),
-		indent: () => __nccwpck_require__(10129),
-		"indent-legacy": () => __nccwpck_require__(88909),
-		"init-declarations": () => __nccwpck_require__(4447),
-		"jsx-quotes": () => __nccwpck_require__(56566),
-		"key-spacing": () => __nccwpck_require__(79360),
-		"keyword-spacing": () => __nccwpck_require__(12300),
-		"line-comment-position": () => __nccwpck_require__(62593),
-		"linebreak-style": () => __nccwpck_require__(90418),
-		"lines-around-comment": () => __nccwpck_require__(10328),
-		"lines-around-directive": () => __nccwpck_require__(45280),
+			__nccwpck_require__(45972),
+		"function-paren-newline": () => __nccwpck_require__(44),
+		"generator-star-spacing": () => __nccwpck_require__(89592),
+		"getter-return": () => __nccwpck_require__(23202),
+		"global-require": () => __nccwpck_require__(55249),
+		"grouped-accessor-pairs": () => __nccwpck_require__(63414),
+		"guard-for-in": () => __nccwpck_require__(81925),
+		"handle-callback-err": () => __nccwpck_require__(73874),
+		"id-blacklist": () => __nccwpck_require__(68355),
+		"id-denylist": () => __nccwpck_require__(37412),
+		"id-length": () => __nccwpck_require__(25118),
+		"id-match": () => __nccwpck_require__(67241),
+		"implicit-arrow-linebreak": () => __nccwpck_require__(64863),
+		indent: () => __nccwpck_require__(66286),
+		"indent-legacy": () => __nccwpck_require__(95444),
+		"init-declarations": () => __nccwpck_require__(81962),
+		"jsx-quotes": () => __nccwpck_require__(19125),
+		"key-spacing": () => __nccwpck_require__(80733),
+		"keyword-spacing": () => __nccwpck_require__(37281),
+		"line-comment-position": () => __nccwpck_require__(26464),
+		"linebreak-style": () => __nccwpck_require__(27375),
+		"lines-around-comment": () => __nccwpck_require__(78755),
+		"lines-around-directive": () => __nccwpck_require__(32703),
 		"lines-between-class-members": () =>
-			__nccwpck_require__(23114),
+			__nccwpck_require__(59),
 		"logical-assignment-operators": () =>
-			__nccwpck_require__(69252),
-		"max-classes-per-file": () => __nccwpck_require__(10133),
-		"max-depth": () => __nccwpck_require__(10049),
-		"max-len": () => __nccwpck_require__(63863),
-		"max-lines": () => __nccwpck_require__(25559),
-		"max-lines-per-function": () => __nccwpck_require__(15038),
-		"max-nested-callbacks": () => __nccwpck_require__(83280),
-		"max-params": () => __nccwpck_require__(25708),
-		"max-statements": () => __nccwpck_require__(15312),
-		"max-statements-per-line": () => __nccwpck_require__(8569),
-		"multiline-comment-style": () => __nccwpck_require__(99756),
-		"multiline-ternary": () => __nccwpck_require__(81978),
-		"new-cap": () => __nccwpck_require__(76996),
-		"new-parens": () => __nccwpck_require__(15163),
-		"newline-after-var": () => __nccwpck_require__(69028),
-		"newline-before-return": () => __nccwpck_require__(61170),
-		"newline-per-chained-call": () => __nccwpck_require__(30197),
-		"no-alert": () => __nccwpck_require__(71315),
-		"no-array-constructor": () => __nccwpck_require__(89449),
+			__nccwpck_require__(32183),
+		"max-classes-per-file": () => __nccwpck_require__(81618),
+		"max-depth": () => __nccwpck_require__(67988),
+		"max-len": () => __nccwpck_require__(35958),
+		"max-lines": () => __nccwpck_require__(75254),
+		"max-lines-per-function": () => __nccwpck_require__(95501),
+		"max-nested-callbacks": () => __nccwpck_require__(13563),
+		"max-params": () => __nccwpck_require__(80387),
+		"max-statements": () => __nccwpck_require__(47899),
+		"max-statements-per-line": () => __nccwpck_require__(700),
+		"multiline-comment-style": () => __nccwpck_require__(51261),
+		"multiline-ternary": () => __nccwpck_require__(81159),
+		"new-cap": () => __nccwpck_require__(16753),
+		"new-parens": () => __nccwpck_require__(13452),
+		"newline-after-var": () => __nccwpck_require__(27809),
+		"newline-before-return": () => __nccwpck_require__(42779),
+		"newline-per-chained-call": () => __nccwpck_require__(99114),
+		"no-alert": () => __nccwpck_require__(14668),
+		"no-array-constructor": () => __nccwpck_require__(20558),
 		"no-async-promise-executor": () =>
-			__nccwpck_require__(59995),
-		"no-await-in-loop": () => __nccwpck_require__(21626),
-		"no-bitwise": () => __nccwpck_require__(47530),
-		"no-buffer-constructor": () => __nccwpck_require__(43502),
-		"no-caller": () => __nccwpck_require__(11422),
-		"no-case-declarations": () => __nccwpck_require__(88559),
-		"no-catch-shadow": () => __nccwpck_require__(74055),
-		"no-class-assign": () => __nccwpck_require__(77263),
-		"no-compare-neg-zero": () => __nccwpck_require__(96476),
-		"no-cond-assign": () => __nccwpck_require__(52035),
-		"no-confusing-arrow": () => __nccwpck_require__(77499),
-		"no-console": () => __nccwpck_require__(71796),
-		"no-const-assign": () => __nccwpck_require__(5234),
+			__nccwpck_require__(81106),
+		"no-await-in-loop": () => __nccwpck_require__(93977),
+		"no-bitwise": () => __nccwpck_require__(2145),
+		"no-buffer-constructor": () => __nccwpck_require__(79399),
+		"no-caller": () => __nccwpck_require__(49391),
+		"no-case-declarations": () => __nccwpck_require__(50084),
+		"no-catch-shadow": () => __nccwpck_require__(12094),
+		"no-class-assign": () => __nccwpck_require__(15210),
+		"no-compare-neg-zero": () => __nccwpck_require__(21809),
+		"no-cond-assign": () => __nccwpck_require__(11876),
+		"no-confusing-arrow": () => __nccwpck_require__(49256),
+		"no-console": () => __nccwpck_require__(36831),
+		"no-const-assign": () => __nccwpck_require__(12407),
 		"no-constant-binary-expression": () =>
-			__nccwpck_require__(74770),
-		"no-constant-condition": () => __nccwpck_require__(5061),
-		"no-constructor-return": () => __nccwpck_require__(3968),
-		"no-continue": () => __nccwpck_require__(87188),
-		"no-control-regex": () => __nccwpck_require__(99462),
-		"no-debugger": () => __nccwpck_require__(97854),
-		"no-delete-var": () => __nccwpck_require__(22286),
-		"no-div-regex": () => __nccwpck_require__(70360),
-		"no-dupe-args": () => __nccwpck_require__(18331),
-		"no-dupe-class-members": () => __nccwpck_require__(75818),
-		"no-dupe-else-if": () => __nccwpck_require__(58731),
-		"no-dupe-keys": () => __nccwpck_require__(52758),
-		"no-duplicate-case": () => __nccwpck_require__(68693),
-		"no-duplicate-imports": () => __nccwpck_require__(51495),
-		"no-else-return": () => __nccwpck_require__(68587),
-		"no-empty": () => __nccwpck_require__(27112),
-		"no-empty-character-class": () => __nccwpck_require__(48735),
-		"no-empty-function": () => __nccwpck_require__(76057),
-		"no-empty-pattern": () => __nccwpck_require__(84055),
-		"no-empty-static-block": () => __nccwpck_require__(7495),
-		"no-eq-null": () => __nccwpck_require__(83173),
-		"no-eval": () => __nccwpck_require__(69287),
-		"no-ex-assign": () => __nccwpck_require__(9704),
-		"no-extend-native": () => __nccwpck_require__(59357),
-		"no-extra-bind": () => __nccwpck_require__(35859),
-		"no-extra-boolean-cast": () => __nccwpck_require__(63784),
-		"no-extra-label": () => __nccwpck_require__(49616),
-		"no-extra-parens": () => __nccwpck_require__(14093),
-		"no-extra-semi": () => __nccwpck_require__(80366),
-		"no-fallthrough": () => __nccwpck_require__(82215),
-		"no-floating-decimal": () => __nccwpck_require__(98301),
-		"no-func-assign": () => __nccwpck_require__(56121),
-		"no-global-assign": () => __nccwpck_require__(49470),
-		"no-implicit-coercion": () => __nccwpck_require__(95023),
-		"no-implicit-globals": () => __nccwpck_require__(15183),
-		"no-implied-eval": () => __nccwpck_require__(1088),
-		"no-import-assign": () => __nccwpck_require__(92416),
-		"no-inline-comments": () => __nccwpck_require__(44107),
-		"no-inner-declarations": () => __nccwpck_require__(29643),
-		"no-invalid-regexp": () => __nccwpck_require__(37086),
-		"no-invalid-this": () => __nccwpck_require__(64379),
-		"no-irregular-whitespace": () => __nccwpck_require__(96220),
-		"no-iterator": () => __nccwpck_require__(37547),
-		"no-label-var": () => __nccwpck_require__(32751),
-		"no-labels": () => __nccwpck_require__(46878),
-		"no-lone-blocks": () => __nccwpck_require__(51780),
-		"no-lonely-if": () => __nccwpck_require__(42228),
-		"no-loop-func": () => __nccwpck_require__(22650),
-		"no-loss-of-precision": () => __nccwpck_require__(95163),
-		"no-magic-numbers": () => __nccwpck_require__(72689),
+			__nccwpck_require__(30155),
+		"no-constant-condition": () => __nccwpck_require__(42392),
+		"no-constructor-return": () => __nccwpck_require__(74157),
+		"no-continue": () => __nccwpck_require__(31813),
+		"no-control-regex": () => __nccwpck_require__(37221),
+		"no-debugger": () => __nccwpck_require__(30635),
+		"no-delete-var": () => __nccwpck_require__(90139),
+		"no-div-regex": () => __nccwpck_require__(46571),
+		"no-dupe-args": () => __nccwpck_require__(4116),
+		"no-dupe-class-members": () => __nccwpck_require__(89523),
+		"no-dupe-else-if": () => __nccwpck_require__(84526),
+		"no-dupe-keys": () => __nccwpck_require__(5077),
+		"no-duplicate-case": () => __nccwpck_require__(64708),
+		"no-duplicate-imports": () => __nccwpck_require__(60880),
+		"no-else-return": () => __nccwpck_require__(73548),
+		"no-empty": () => __nccwpck_require__(72247),
+		"no-empty-character-class": () => __nccwpck_require__(97480),
+		"no-empty-function": () => __nccwpck_require__(85164),
+		"no-empty-pattern": () => __nccwpck_require__(38228),
+		"no-empty-static-block": () => __nccwpck_require__(94922),
+		"no-eq-null": () => __nccwpck_require__(50690),
+		"no-eval": () => __nccwpck_require__(12154),
+		"no-ex-assign": () => __nccwpck_require__(20095),
+		"no-extend-native": () => __nccwpck_require__(80638),
+		"no-extra-bind": () => __nccwpck_require__(70982),
+		"no-extra-boolean-cast": () => __nccwpck_require__(92117),
+		"no-extra-label": () => __nccwpck_require__(71411),
+		"no-extra-parens": () => __nccwpck_require__(35644),
+		"no-extra-semi": () => __nccwpck_require__(75039),
+		"no-fallthrough": () => __nccwpck_require__(32784),
+		"no-floating-decimal": () => __nccwpck_require__(42984),
+		"no-func-assign": () => __nccwpck_require__(74318),
+		"no-global-assign": () => __nccwpck_require__(76073),
+		"no-implicit-coercion": () => __nccwpck_require__(58980),
+		"no-implicit-globals": () => __nccwpck_require__(79142),
+		"no-implied-eval": () => __nccwpck_require__(78001),
+		"no-import-assign": () => __nccwpck_require__(46451),
+		"no-inline-comments": () => __nccwpck_require__(94732),
+		"no-inner-declarations": () => __nccwpck_require__(66974),
+		"no-invalid-regexp": () => __nccwpck_require__(40999),
+		"no-invalid-this": () => __nccwpck_require__(1802),
+		"no-irregular-whitespace": () => __nccwpck_require__(27529),
+		"no-iterator": () => __nccwpck_require__(91210),
+		"no-label-var": () => __nccwpck_require__(32004),
+		"no-labels": () => __nccwpck_require__(65159),
+		"no-lone-blocks": () => __nccwpck_require__(52767),
+		"no-lonely-if": () => __nccwpck_require__(42571),
+		"no-loop-func": () => __nccwpck_require__(30845),
+		"no-loss-of-precision": () => __nccwpck_require__(86968),
+		"no-magic-numbers": () => __nccwpck_require__(9062),
 		"no-misleading-character-class": () =>
-			__nccwpck_require__(72425),
-		"no-mixed-operators": () => __nccwpck_require__(80070),
-		"no-mixed-requires": () => __nccwpck_require__(35431),
-		"no-mixed-spaces-and-tabs": () => __nccwpck_require__(90409),
-		"no-multi-assign": () => __nccwpck_require__(90108),
-		"no-multi-spaces": () => __nccwpck_require__(65866),
-		"no-multi-str": () => __nccwpck_require__(43746),
-		"no-multiple-empty-lines": () => __nccwpck_require__(6063),
-		"no-native-reassign": () => __nccwpck_require__(49795),
-		"no-negated-condition": () => __nccwpck_require__(69539),
-		"no-negated-in-lhs": () => __nccwpck_require__(55487),
-		"no-nested-ternary": () => __nccwpck_require__(83900),
-		"no-new": () => __nccwpck_require__(35399),
-		"no-new-func": () => __nccwpck_require__(11094),
+			__nccwpck_require__(84908),
+		"no-mixed-operators": () => __nccwpck_require__(22165),
+		"no-mixed-requires": () => __nccwpck_require__(28302),
+		"no-mixed-spaces-and-tabs": () => __nccwpck_require__(10730),
+		"no-multi-assign": () => __nccwpck_require__(63221),
+		"no-multi-spaces": () => __nccwpck_require__(66059),
+		"no-multi-str": () => __nccwpck_require__(67029),
+		"no-multiple-empty-lines": () => __nccwpck_require__(58074),
+		"no-native-reassign": () => __nccwpck_require__(18884),
+		"no-negated-condition": () => __nccwpck_require__(81032),
+		"no-negated-in-lhs": () => __nccwpck_require__(79258),
+		"no-nested-ternary": () => __nccwpck_require__(25589),
+		"no-new": () => __nccwpck_require__(36032),
+		"no-new-func": () => __nccwpck_require__(90051),
 		"no-new-native-nonconstructor": () =>
-			__nccwpck_require__(22885),
-		"no-new-object": () => __nccwpck_require__(26667),
-		"no-new-require": () => __nccwpck_require__(46333),
-		"no-new-symbol": () => __nccwpck_require__(55308),
-		"no-new-wrappers": () => __nccwpck_require__(61900),
+			__nccwpck_require__(94770),
+		"no-new-object": () => __nccwpck_require__(3482),
+		"no-new-require": () => __nccwpck_require__(58334),
+		"no-new-symbol": () => __nccwpck_require__(40477),
+		"no-new-wrappers": () => __nccwpck_require__(32949),
 		"no-nonoctal-decimal-escape": () =>
-			__nccwpck_require__(56829),
-		"no-obj-calls": () => __nccwpck_require__(85236),
-		"no-object-constructor": () => __nccwpck_require__(74555),
-		"no-octal": () => __nccwpck_require__(40954),
-		"no-octal-escape": () => __nccwpck_require__(88932),
-		"no-param-reassign": () => __nccwpck_require__(46621),
-		"no-path-concat": () => __nccwpck_require__(26511),
-		"no-plusplus": () => __nccwpck_require__(83297),
-		"no-process-env": () => __nccwpck_require__(13766),
-		"no-process-exit": () => __nccwpck_require__(31277),
+			__nccwpck_require__(51794),
+		"no-obj-calls": () => __nccwpck_require__(52315),
+		"no-object-constructor": () => __nccwpck_require__(57774),
+		"no-octal": () => __nccwpck_require__(90385),
+		"no-octal-escape": () => __nccwpck_require__(6421),
+		"no-param-reassign": () => __nccwpck_require__(27140),
+		"no-path-concat": () => __nccwpck_require__(72816),
+		"no-plusplus": () => __nccwpck_require__(79512),
+		"no-process-env": () => __nccwpck_require__(66341),
+		"no-process-exit": () => __nccwpck_require__(39228),
 		"no-promise-executor-return": () =>
-			__nccwpck_require__(8167),
-		"no-proto": () => __nccwpck_require__(5979),
-		"no-prototype-builtins": () => __nccwpck_require__(91136),
-		"no-redeclare": () => __nccwpck_require__(94420),
-		"no-regex-spaces": () => __nccwpck_require__(72304),
-		"no-restricted-exports": () => __nccwpck_require__(48582),
-		"no-restricted-globals": () => __nccwpck_require__(47681),
-		"no-restricted-imports": () => __nccwpck_require__(47263),
-		"no-restricted-modules": () => __nccwpck_require__(936),
-		"no-restricted-properties": () => __nccwpck_require__(81952),
-		"no-restricted-syntax": () => __nccwpck_require__(37362),
-		"no-return-assign": () => __nccwpck_require__(61185),
-		"no-return-await": () => __nccwpck_require__(44500),
-		"no-script-url": () => __nccwpck_require__(51754),
-		"no-self-assign": () => __nccwpck_require__(25513),
-		"no-self-compare": () => __nccwpck_require__(45665),
-		"no-sequences": () => __nccwpck_require__(3051),
-		"no-setter-return": () => __nccwpck_require__(30109),
-		"no-shadow": () => __nccwpck_require__(27825),
+			__nccwpck_require__(75388),
+		"no-proto": () => __nccwpck_require__(91124),
+		"no-prototype-builtins": () => __nccwpck_require__(40977),
+		"no-redeclare": () => __nccwpck_require__(10803),
+		"no-regex-spaces": () => __nccwpck_require__(62925),
+		"no-restricted-exports": () => __nccwpck_require__(59175),
+		"no-restricted-globals": () => __nccwpck_require__(92308),
+		"no-restricted-imports": () => __nccwpck_require__(16718),
+		"no-restricted-modules": () => __nccwpck_require__(94381),
+		"no-restricted-properties": () => __nccwpck_require__(38363),
+		"no-restricted-syntax": () => __nccwpck_require__(13565),
+		"no-return-assign": () => __nccwpck_require__(93454),
+		"no-return-await": () => __nccwpck_require__(35089),
+		"no-script-url": () => __nccwpck_require__(16123),
+		"no-self-assign": () => __nccwpck_require__(62474),
+		"no-self-compare": () => __nccwpck_require__(3532),
+		"no-sequences": () => __nccwpck_require__(22672),
+		"no-setter-return": () => __nccwpck_require__(22266),
+		"no-shadow": () => __nccwpck_require__(67048),
 		"no-shadow-restricted-names": () =>
-			__nccwpck_require__(41390),
-		"no-spaced-func": () => __nccwpck_require__(51858),
-		"no-sparse-arrays": () => __nccwpck_require__(50100),
-		"no-sync": () => __nccwpck_require__(64838),
-		"no-tabs": () => __nccwpck_require__(11573),
+			__nccwpck_require__(60041),
+		"no-spaced-func": () => __nccwpck_require__(65189),
+		"no-sparse-arrays": () => __nccwpck_require__(69611),
+		"no-sync": () => __nccwpck_require__(61003),
+		"no-tabs": () => __nccwpck_require__(26016),
 		"no-template-curly-in-string": () =>
-			__nccwpck_require__(12997),
-		"no-ternary": () => __nccwpck_require__(29986),
-		"no-this-before-super": () => __nccwpck_require__(76875),
-		"no-throw-literal": () => __nccwpck_require__(22295),
-		"no-trailing-spaces": () => __nccwpck_require__(67689),
-		"no-unassigned-vars": () => __nccwpck_require__(80865),
-		"no-undef": () => __nccwpck_require__(39003),
-		"no-undef-init": () => __nccwpck_require__(56902),
-		"no-undefined": () => __nccwpck_require__(88469),
-		"no-underscore-dangle": () => __nccwpck_require__(28541),
-		"no-unexpected-multiline": () => __nccwpck_require__(72488),
+			__nccwpck_require__(34012),
+		"no-ternary": () => __nccwpck_require__(6377),
+		"no-this-before-super": () => __nccwpck_require__(64360),
+		"no-throw-literal": () => __nccwpck_require__(87988),
+		"no-trailing-spaces": () => __nccwpck_require__(23594),
+		"no-unassigned-vars": () => __nccwpck_require__(19770),
+		"no-undef": () => __nccwpck_require__(47208),
+		"no-undef-init": () => __nccwpck_require__(49055),
+		"no-undefined": () => __nccwpck_require__(24034),
+		"no-underscore-dangle": () => __nccwpck_require__(46362),
+		"no-unexpected-multiline": () => __nccwpck_require__(40561),
 		"no-unmodified-loop-condition": () =>
-			__nccwpck_require__(87700),
-		"no-unneeded-ternary": () => __nccwpck_require__(26529),
-		"no-unreachable": () => __nccwpck_require__(81639),
-		"no-unreachable-loop": () => __nccwpck_require__(16798),
-		"no-unsafe-finally": () => __nccwpck_require__(45089),
-		"no-unsafe-negation": () => __nccwpck_require__(48467),
+			__nccwpck_require__(58367),
+		"no-unneeded-ternary": () => __nccwpck_require__(34660),
+		"no-unreachable": () => __nccwpck_require__(30280),
+		"no-unreachable-loop": () => __nccwpck_require__(48511),
+		"no-unsafe-finally": () => __nccwpck_require__(87984),
+		"no-unsafe-negation": () => __nccwpck_require__(27776),
 		"no-unsafe-optional-chaining": () =>
-			__nccwpck_require__(10054),
-		"no-unused-expressions": () => __nccwpck_require__(71393),
-		"no-unused-labels": () => __nccwpck_require__(14819),
+			__nccwpck_require__(43139),
+		"no-unused-expressions": () => __nccwpck_require__(3252),
+		"no-unused-labels": () => __nccwpck_require__(9392),
 		"no-unused-private-class-members": () =>
-			__nccwpck_require__(72482),
-		"no-unused-vars": () => __nccwpck_require__(78342),
-		"no-use-before-define": () => __nccwpck_require__(13706),
-		"no-useless-assignment": () => __nccwpck_require__(25589),
-		"no-useless-backreference": () => __nccwpck_require__(20602),
-		"no-useless-call": () => __nccwpck_require__(2400),
-		"no-useless-catch": () => __nccwpck_require__(48097),
-		"no-useless-computed-key": () => __nccwpck_require__(51945),
-		"no-useless-concat": () => __nccwpck_require__(1696),
-		"no-useless-constructor": () => __nccwpck_require__(6522),
-		"no-useless-escape": () => __nccwpck_require__(82819),
-		"no-useless-rename": () => __nccwpck_require__(28234),
-		"no-useless-return": () => __nccwpck_require__(86850),
-		"no-var": () => __nccwpck_require__(5872),
-		"no-void": () => __nccwpck_require__(53991),
-		"no-warning-comments": () => __nccwpck_require__(57828),
+			__nccwpck_require__(77187),
+		"no-unused-vars": () => __nccwpck_require__(86445),
+		"no-use-before-define": () => __nccwpck_require__(83545),
+		"no-useless-assignment": () => __nccwpck_require__(30252),
+		"no-useless-backreference": () => __nccwpck_require__(21217),
+		"no-useless-call": () => __nccwpck_require__(94321),
+		"no-useless-catch": () => __nccwpck_require__(26550),
+		"no-useless-computed-key": () => __nccwpck_require__(49520),
+		"no-useless-concat": () => __nccwpck_require__(43965),
+		"no-useless-constructor": () => __nccwpck_require__(85301),
+		"no-useless-escape": () => __nccwpck_require__(65654),
+		"no-useless-rename": () => __nccwpck_require__(25715),
+		"no-useless-return": () => __nccwpck_require__(9715),
+		"no-var": () => __nccwpck_require__(16575),
+		"no-void": () => __nccwpck_require__(55390),
+		"no-warning-comments": () => __nccwpck_require__(24461),
 		"no-whitespace-before-property": () =>
-			__nccwpck_require__(13590),
-		"no-with": () => __nccwpck_require__(15277),
+			__nccwpck_require__(22099),
+		"no-with": () => __nccwpck_require__(95944),
 		"nonblock-statement-body-position": () =>
-			__nccwpck_require__(91314),
-		"object-curly-newline": () => __nccwpck_require__(17337),
-		"object-curly-spacing": () => __nccwpck_require__(88924),
-		"object-property-newline": () => __nccwpck_require__(67385),
-		"object-shorthand": () => __nccwpck_require__(9946),
-		"one-var": () => __nccwpck_require__(46471),
+			__nccwpck_require__(5593),
+		"object-curly-newline": () => __nccwpck_require__(98534),
+		"object-curly-spacing": () => __nccwpck_require__(21307),
+		"object-property-newline": () => __nccwpck_require__(86760),
+		"object-shorthand": () => __nccwpck_require__(57661),
+		"one-var": () => __nccwpck_require__(3594),
 		"one-var-declaration-per-line": () =>
-			__nccwpck_require__(56823),
-		"operator-assignment": () => __nccwpck_require__(60289),
-		"operator-linebreak": () => __nccwpck_require__(90215),
-		"padded-blocks": () => __nccwpck_require__(21784),
+			__nccwpck_require__(25824),
+		"operator-assignment": () => __nccwpck_require__(440),
+		"operator-linebreak": () => __nccwpck_require__(43832),
+		"padded-blocks": () => __nccwpck_require__(48593),
 		"padding-line-between-statements": () =>
-			__nccwpck_require__(21771),
-		"prefer-arrow-callback": () => __nccwpck_require__(42769),
-		"prefer-const": () => __nccwpck_require__(8343),
-		"prefer-destructuring": () => __nccwpck_require__(14415),
+			__nccwpck_require__(79122),
+		"prefer-arrow-callback": () => __nccwpck_require__(5284),
+		"prefer-const": () => __nccwpck_require__(54656),
+		"prefer-destructuring": () => __nccwpck_require__(90224),
 		"prefer-exponentiation-operator": () =>
-			__nccwpck_require__(55566),
+			__nccwpck_require__(41861),
 		"prefer-named-capture-group": () =>
-			__nccwpck_require__(27444),
-		"prefer-numeric-literals": () => __nccwpck_require__(47000),
-		"prefer-object-has-own": () => __nccwpck_require__(12913),
-		"prefer-object-spread": () => __nccwpck_require__(97605),
+			__nccwpck_require__(46851),
+		"prefer-numeric-literals": () => __nccwpck_require__(94241),
+		"prefer-object-has-own": () => __nccwpck_require__(89856),
+		"prefer-object-spread": () => __nccwpck_require__(61286),
 		"prefer-promise-reject-errors": () =>
-			__nccwpck_require__(36361),
-		"prefer-reflect": () => __nccwpck_require__(68713),
-		"prefer-regex-literals": () => __nccwpck_require__(19432),
-		"prefer-rest-params": () => __nccwpck_require__(63063),
-		"prefer-spread": () => __nccwpck_require__(23509),
-		"prefer-template": () => __nccwpck_require__(26748),
-		"preserve-caught-error": () => __nccwpck_require__(14431),
-		"quote-props": () => __nccwpck_require__(99308),
-		quotes: () => __nccwpck_require__(24430),
-		radix: () => __nccwpck_require__(38061),
-		"require-atomic-updates": () => __nccwpck_require__(8635),
-		"require-await": () => __nccwpck_require__(26951),
-		"require-unicode-regexp": () => __nccwpck_require__(39578),
-		"require-yield": () => __nccwpck_require__(65208),
-		"rest-spread-spacing": () => __nccwpck_require__(49841),
-		semi: () => __nccwpck_require__(76697),
-		"semi-spacing": () => __nccwpck_require__(44917),
-		"semi-style": () => __nccwpck_require__(84589),
-		"sort-imports": () => __nccwpck_require__(53640),
-		"sort-keys": () => __nccwpck_require__(76688),
-		"sort-vars": () => __nccwpck_require__(85498),
-		"space-before-blocks": () => __nccwpck_require__(97392),
+			__nccwpck_require__(46090),
+		"prefer-reflect": () => __nccwpck_require__(59246),
+		"prefer-regex-literals": () => __nccwpck_require__(75541),
+		"prefer-rest-params": () => __nccwpck_require__(68124),
+		"prefer-spread": () => __nccwpck_require__(36068),
+		"prefer-template": () => __nccwpck_require__(98885),
+		"preserve-caught-error": () => __nccwpck_require__(29038),
+		"quote-props": () => __nccwpck_require__(76093),
+		quotes: () => __nccwpck_require__(90905),
+		radix: () => __nccwpck_require__(8272),
+		"require-atomic-updates": () => __nccwpck_require__(94268),
+		"require-await": () => __nccwpck_require__(66422),
+		"require-unicode-regexp": () => __nccwpck_require__(13053),
+		"require-yield": () => __nccwpck_require__(72841),
+		"rest-spread-spacing": () => __nccwpck_require__(69228),
+		semi: () => __nccwpck_require__(61474),
+		"semi-spacing": () => __nccwpck_require__(15806),
+		"semi-style": () => __nccwpck_require__(54730),
+		"sort-imports": () => __nccwpck_require__(93151),
+		"sort-keys": () => __nccwpck_require__(14797),
+		"sort-vars": () => __nccwpck_require__(7311),
+		"space-before-blocks": () => __nccwpck_require__(1425),
 		"space-before-function-paren": () =>
-			__nccwpck_require__(75255),
-		"space-in-parens": () => __nccwpck_require__(82703),
-		"space-infix-ops": () => __nccwpck_require__(86971),
-		"space-unary-ops": () => __nccwpck_require__(56742),
-		"spaced-comment": () => __nccwpck_require__(81541),
-		strict: () => __nccwpck_require__(31006),
-		"switch-colon-spacing": () => __nccwpck_require__(55189),
-		"symbol-description": () => __nccwpck_require__(65084),
-		"template-curly-spacing": () => __nccwpck_require__(10061),
-		"template-tag-spacing": () => __nccwpck_require__(91148),
-		"unicode-bom": () => __nccwpck_require__(9831),
-		"use-isnan": () => __nccwpck_require__(13052),
-		"valid-typeof": () => __nccwpck_require__(47823),
-		"vars-on-top": () => __nccwpck_require__(11541),
-		"wrap-iife": () => __nccwpck_require__(49427),
-		"wrap-regex": () => __nccwpck_require__(35549),
-		"yield-star-spacing": () => __nccwpck_require__(69359),
-		yoda: () => __nccwpck_require__(23800),
+			__nccwpck_require__(12066),
+		"space-in-parens": () => __nccwpck_require__(11182),
+		"space-infix-ops": () => __nccwpck_require__(53170),
+		"space-unary-ops": () => __nccwpck_require__(15275),
+		"spaced-comment": () => __nccwpck_require__(49774),
+		strict: () => __nccwpck_require__(87037),
+		"switch-colon-spacing": () => __nccwpck_require__(22122),
+		"symbol-description": () => __nccwpck_require__(21015),
+		"template-curly-spacing": () => __nccwpck_require__(49750),
+		"template-tag-spacing": () => __nccwpck_require__(19915),
+		"unicode-bom": () => __nccwpck_require__(73266),
+		"use-isnan": () => __nccwpck_require__(97193),
+		"valid-typeof": () => __nccwpck_require__(49704),
+		"vars-on-top": () => __nccwpck_require__(11572),
+		"wrap-iife": () => __nccwpck_require__(55034),
+		"wrap-regex": () => __nccwpck_require__(45610),
+		"yield-star-spacing": () => __nccwpck_require__(49200),
+		yoda: () => __nccwpck_require__(96871),
 	}),
 );
 
 
 /***/ }),
 
-/***/ 4447:
+/***/ 81962:
 /***/ ((module) => {
 
 "use strict";
@@ -342025,7 +342047,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56566:
+/***/ 19125:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -342041,7 +342063,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Constants
@@ -342161,7 +342183,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 79360:
+/***/ 80733:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -342176,8 +342198,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { getGraphemeCount } = __nccwpck_require__(36424);
+const astUtils = __nccwpck_require__(95532);
+const { getGraphemeCount } = __nccwpck_require__(1969);
 
 /**
  * Checks whether a string contains a line terminator as defined in
@@ -342989,7 +343011,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 12300:
+/***/ 37281:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -343005,8 +343027,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617),
-	keywords = __nccwpck_require__(12941);
+const astUtils = __nccwpck_require__(95532),
+	keywords = __nccwpck_require__(91254);
 
 //------------------------------------------------------------------------------
 // Constants
@@ -343698,7 +343720,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 62593:
+/***/ 26464:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -343709,7 +343731,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -343863,7 +343885,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 90418:
+/***/ 27375:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -343887,7 +343909,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -344006,7 +344028,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10328:
+/***/ 78755:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -344021,7 +344043,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -344595,7 +344617,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 45280:
+/***/ 32703:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -344607,7 +344629,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -344852,7 +344874,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 23114:
+/***/ 59:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -344867,7 +344889,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -345218,7 +345240,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 69252:
+/***/ 32183:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -345231,7 +345253,7 @@ module.exports = {
 //------------------------------------------------------------------------------
 // Requirements
 //------------------------------------------------------------------------------
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -345917,7 +345939,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10133:
+/***/ 81618:
 /***/ ((module) => {
 
 "use strict";
@@ -346021,7 +346043,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10049:
+/***/ 67988:
 /***/ ((module) => {
 
 "use strict";
@@ -346210,7 +346232,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 63863:
+/***/ 35958:
 /***/ ((module) => {
 
 "use strict";
@@ -346715,7 +346737,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 15038:
+/***/ 95501:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -346729,8 +346751,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { upperCaseFirst } = __nccwpck_require__(36424);
+const astUtils = __nccwpck_require__(95532);
+const { upperCaseFirst } = __nccwpck_require__(1969);
 
 //------------------------------------------------------------------------------
 // Constants
@@ -346943,7 +346965,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 25559:
+/***/ 75254:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -346957,7 +346979,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -347143,7 +347165,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 83280:
+/***/ 13563:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -347158,7 +347180,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -347297,7 +347319,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 25708:
+/***/ 80387:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -347312,8 +347334,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { upperCaseFirst } = __nccwpck_require__(36424);
+const astUtils = __nccwpck_require__(95532);
+const { upperCaseFirst } = __nccwpck_require__(1969);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -347455,7 +347477,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 8569:
+/***/ 700:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -347470,7 +347492,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -347687,7 +347709,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 15312:
+/***/ 47899:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -347702,8 +347724,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { upperCaseFirst } = __nccwpck_require__(36424);
+const astUtils = __nccwpck_require__(95532);
+const { upperCaseFirst } = __nccwpck_require__(1969);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -347887,7 +347909,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 99756:
+/***/ 51261:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -347898,7 +347920,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -348547,7 +348569,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 81978:
+/***/ 81159:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -348559,7 +348581,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -348812,7 +348834,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 76996:
+/***/ 16753:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -348827,7 +348849,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -349117,7 +349139,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 15163:
+/***/ 13452:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -349133,7 +349155,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -349245,7 +349267,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 69028:
+/***/ 27809:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -349261,7 +349283,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -349560,7 +349582,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 61170:
+/***/ 42779:
 /***/ ((module) => {
 
 "use strict";
@@ -349810,7 +349832,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 30197:
+/***/ 99114:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -349823,7 +349845,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -349977,7 +349999,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 71315:
+/***/ 14668:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -349995,7 +350017,7 @@ const {
 	getStaticPropertyName: getPropertyName,
 	getVariableByName,
 	skipChainExpression,
-} = __nccwpck_require__(54617);
+} = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -350134,7 +350156,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 89449:
+/***/ 20558:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -350155,7 +350177,7 @@ const {
 	isOpeningParenToken,
 	isStartOfExpressionStatement,
 	needsPrecedingSemicolon,
-} = __nccwpck_require__(54617);
+} = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -350336,7 +350358,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 59995:
+/***/ 81106:
 /***/ ((module) => {
 
 "use strict";
@@ -350395,7 +350417,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 21626:
+/***/ 93977:
 /***/ ((module) => {
 
 "use strict";
@@ -350518,7 +350540,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 47530:
+/***/ 2145:
 /***/ ((module) => {
 
 "use strict";
@@ -350671,7 +350693,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 43502:
+/***/ 79399:
 /***/ ((module) => {
 
 "use strict";
@@ -350753,7 +350775,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 11422:
+/***/ 49391:
 /***/ ((module) => {
 
 "use strict";
@@ -350813,7 +350835,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 88559:
+/***/ 50084:
 /***/ ((module) => {
 
 "use strict";
@@ -350901,7 +350923,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 74055:
+/***/ 12094:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -350917,7 +350939,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -351005,7 +351027,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 77263:
+/***/ 15210:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351016,7 +351038,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -351079,7 +351101,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 96476:
+/***/ 21809:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351093,7 +351115,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { getVariableByName } = __nccwpck_require__(54617);
+const { getVariableByName } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -351244,7 +351266,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 52035:
+/***/ 11876:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351259,7 +351281,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -351427,7 +351449,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 77499:
+/***/ 49256:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351440,7 +351462,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -351562,7 +351584,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 71796:
+/***/ 36831:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351577,7 +351599,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -351797,7 +351819,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5234:
+/***/ 12407:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351812,7 +351834,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -351878,7 +351900,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 74770:
+/***/ 30155:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -351895,7 +351917,7 @@ const {
 	isReferenceToGlobalVariable,
 	isLogicalAssignmentOperator,
 	ECMASCRIPT_GLOBALS,
-} = __nccwpck_require__(54617);
+} = __nccwpck_require__(95532);
 
 const NUMERIC_OR_STRING_BINARY_OPERATORS = new Set([
 	"+",
@@ -352555,7 +352577,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5061:
+/***/ 42392:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -352566,7 +352588,7 @@ module.exports = {
 
 
 
-const { isConstant } = __nccwpck_require__(54617);
+const { isConstant } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -352740,7 +352762,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 3968:
+/***/ 74157:
 /***/ ((module) => {
 
 "use strict";
@@ -352810,7 +352832,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 87188:
+/***/ 31813:
 /***/ ((module) => {
 
 "use strict";
@@ -352856,7 +352878,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 99462:
+/***/ 37221:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -353009,7 +353031,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 97854:
+/***/ 30635:
 /***/ ((module) => {
 
 "use strict";
@@ -353058,7 +353080,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 22286:
+/***/ 90139:
 /***/ ((module) => {
 
 "use strict";
@@ -353108,7 +353130,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 70360:
+/***/ 46571:
 /***/ ((module) => {
 
 "use strict";
@@ -353176,7 +353198,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 18331:
+/***/ 4116:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -353191,7 +353213,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -353282,7 +353304,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 75818:
+/***/ 89523:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -353293,7 +353315,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -353406,7 +353428,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 58731:
+/***/ 84526:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -353421,7 +353443,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -353559,7 +353581,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 52758:
+/***/ 5077:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -353574,7 +353596,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -353732,7 +353754,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 68693:
+/***/ 64708:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -353748,7 +353770,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -353818,7 +353840,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51495:
+/***/ 60880:
 /***/ ((module) => {
 
 "use strict";
@@ -354193,7 +354215,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 68587:
+/***/ 73548:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -354208,8 +354230,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const FixTracker = __nccwpck_require__(69663);
+const astUtils = __nccwpck_require__(95532);
+const FixTracker = __nccwpck_require__(28874);
 
 //------------------------------------------------------------------------------
 // Types
@@ -354657,7 +354679,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 48735:
+/***/ 97480:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -354748,7 +354770,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 76057:
+/***/ 85164:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -354763,7 +354785,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -354991,7 +355013,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 84055:
+/***/ 38228:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -355001,7 +355023,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -355084,7 +355106,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 7495:
+/***/ 94922:
 /***/ ((module) => {
 
 "use strict";
@@ -355165,7 +355187,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 27112:
+/***/ 72247:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -355179,7 +355201,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -355326,8 +355348,8 @@ module.exports = {
 
 /***/ }),
 
-/***/ 83173:
-/***/ ((module) => {
+/***/ 50690:
+/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
 /**
@@ -355337,6 +355359,13 @@ module.exports = {
  */
 
 
+
+//------------------------------------------------------------------------------
+// Requirements
+//------------------------------------------------------------------------------
+
+const astUtils = __nccwpck_require__(95532);
+const { addUndefinedComparison } = __nccwpck_require__(15751);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -355354,29 +355383,70 @@ module.exports = {
 			url: "https://eslint.org/docs/latest/rules/no-eq-null",
 		},
 
+		hasSuggestions: true,
+
 		schema: [],
 
 		messages: {
-			unexpected: "Use '===' to compare with null.",
+			unexpected: "Use '{{expectedOperator}}' to compare with null.",
+			replaceOperator:
+				"Use '{{expectedOperator}}' to compare with null only.",
+			addUndefinedComparison:
+				"Use '{{expectedOperator}}' to compare with both null and undefined.",
 		},
 	},
 
 	create(context) {
+		const sourceCode = context.sourceCode;
+
 		return {
 			BinaryExpression(node) {
-				const badOperator =
-					node.operator === "==" || node.operator === "!=";
+				if (node.operator !== "==" && node.operator !== "!=") {
+					return;
+				}
 
 				if (
-					(node.right.type === "Literal" &&
-						node.right.raw === "null" &&
-						badOperator) ||
-					(node.left.type === "Literal" &&
-						node.left.raw === "null" &&
-						badOperator)
+					!astUtils.isNullLiteral(node.right) &&
+					!astUtils.isNullLiteral(node.left)
 				) {
-					context.report({ node, messageId: "unexpected" });
+					return;
 				}
+
+				const expectedOperator = `${node.operator}=`;
+				const operatorToken = sourceCode.getFirstTokenBetween(
+					node.left,
+					node.right,
+					token => token.value === node.operator,
+				);
+
+				context.report({
+					node,
+					messageId: "unexpected",
+					data: { expectedOperator },
+					suggest: [
+						{
+							messageId: "replaceOperator",
+							data: { expectedOperator },
+							fix(fixer) {
+								return fixer.replaceText(
+									operatorToken,
+									expectedOperator,
+								);
+							},
+						},
+						{
+							messageId: "addUndefinedComparison",
+							data: { expectedOperator },
+							fix(fixer) {
+								return addUndefinedComparison(
+									fixer,
+									sourceCode,
+									node,
+								);
+							},
+						},
+					],
+				});
 			},
 		};
 	},
@@ -355385,7 +355455,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 69287:
+/***/ 12154:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -355400,7 +355470,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -355694,7 +355764,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 9704:
+/***/ 20095:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -355705,7 +355775,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -355759,7 +355829,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 59357:
+/***/ 80638:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -355774,7 +355844,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -355947,7 +356017,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 35859:
+/***/ 70982:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -355961,7 +356031,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -356189,7 +356259,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 63784:
+/***/ 92117:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -356204,8 +356274,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const eslintUtils = __nccwpck_require__(54669);
+const astUtils = __nccwpck_require__(95532);
+const eslintUtils = __nccwpck_require__(68174);
 
 const precedence = astUtils.getPrecedence;
 
@@ -356619,7 +356689,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 49616:
+/***/ 71411:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -356634,7 +356704,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -356796,7 +356866,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 14093:
+/***/ 35644:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -356813,8 +356883,8 @@ module.exports = {
 
 const {
 	isParenthesized: isParenthesizedRaw,
-} = __nccwpck_require__(54669);
-const astUtils = __nccwpck_require__(54617);
+} = __nccwpck_require__(68174);
+const astUtils = __nccwpck_require__(95532);
 
 /** @type {import('../types').Rule.RuleModule} */
 module.exports = {
@@ -358473,7 +358543,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 80366:
+/***/ 75039:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -358489,8 +358559,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const FixTracker = __nccwpck_require__(69663);
-const astUtils = __nccwpck_require__(54617);
+const FixTracker = __nccwpck_require__(28874);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -358648,7 +358718,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 82215:
+/***/ 32784:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -358662,8 +358732,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { directivesPattern } = __nccwpck_require__(57567);
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const { directivesPattern } = __nccwpck_require__(81590);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -358902,7 +358972,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 98301:
+/***/ 42984:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -358918,7 +358988,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -359009,7 +359079,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56121:
+/***/ 74318:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -359020,7 +359090,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -359094,7 +359164,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 49470:
+/***/ 76073:
 /***/ ((module) => {
 
 "use strict";
@@ -359203,7 +359273,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 95023:
+/***/ 58980:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -359214,7 +359284,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -359693,7 +359763,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 15183:
+/***/ 79142:
 /***/ ((module) => {
 
 "use strict";
@@ -359888,7 +359958,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 1088:
+/***/ 78001:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -359903,8 +359973,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { getStaticValue } = __nccwpck_require__(54669);
+const astUtils = __nccwpck_require__(95532);
+const { getStaticValue } = __nccwpck_require__(68174);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -360067,7 +360137,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 92416:
+/***/ 46451:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -360082,8 +360152,8 @@ module.exports = {
 // Helpers
 //------------------------------------------------------------------------------
 
-const { findVariable } = __nccwpck_require__(54669);
-const astUtils = __nccwpck_require__(54617);
+const { findVariable } = __nccwpck_require__(68174);
+const astUtils = __nccwpck_require__(95532);
 
 const WellKnownMutationFunctions = {
 	Object: /^(?:assign|definePropert(?:y|ies)|freeze|setPrototypeOf)$/u,
@@ -360302,7 +360372,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 44107:
+/***/ 94732:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -360312,7 +360382,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -360425,7 +360495,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 29643:
+/***/ 66974:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -360440,7 +360510,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -360580,7 +360650,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 37086:
+/***/ 40999:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -360834,7 +360904,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 64379:
+/***/ 1802:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -360849,7 +360919,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -361019,7 +361089,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 96220:
+/***/ 27529:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -361035,7 +361105,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Constants
@@ -361319,7 +361389,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 37547:
+/***/ 91210:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -361334,7 +361404,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { getStaticPropertyName } = __nccwpck_require__(54617);
+const { getStaticPropertyName } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -361375,7 +361445,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 32751:
+/***/ 32004:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -361390,7 +361460,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -361461,7 +361531,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 46878:
+/***/ 65159:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -361475,7 +361545,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -361625,7 +361695,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51780:
+/***/ 52767:
 /***/ ((module) => {
 
 "use strict";
@@ -361773,7 +361843,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 42228:
+/***/ 42571:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -361787,7 +361857,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -361907,7 +361977,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 22650:
+/***/ 30845:
 /***/ ((module) => {
 
 "use strict";
@@ -362187,7 +362257,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 95163:
+/***/ 86968:
 /***/ ((module) => {
 
 "use strict";
@@ -362450,7 +362520,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 72689:
+/***/ 9062:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -362461,7 +362531,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 // Maximum array length by the ECMAScript Specification.
 const MAX_ARRAY_LENGTH = 2 ** 32 - 1;
@@ -362828,7 +362898,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 72425:
+/***/ 84908:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -362843,20 +362913,20 @@ const {
 	ReferenceTracker,
 	getStaticValue,
 	getStringIfConstant,
-} = __nccwpck_require__(54669);
+} = __nccwpck_require__(68174);
 const { RegExpParser, visitRegExpAST } = __nccwpck_require__(2958);
 const {
 	isCombiningCharacter,
 	isEmojiModifier,
 	isRegionalIndicatorSymbol,
 	isSurrogatePair,
-} = __nccwpck_require__(96273);
-const astUtils = __nccwpck_require__(54617);
-const { isValidWithUnicodeFlag } = __nccwpck_require__(38423);
+} = __nccwpck_require__(35464);
+const astUtils = __nccwpck_require__(95532);
+const { isValidWithUnicodeFlag } = __nccwpck_require__(27710);
 const {
 	parseStringLiteral,
 	parseTemplateToken,
-} = __nccwpck_require__(44599);
+} = __nccwpck_require__(37534);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -363431,7 +363501,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 80070:
+/***/ 22165:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -363447,7 +363517,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -363692,7 +363762,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 35431:
+/***/ 28302:
 /***/ ((module) => {
 
 "use strict";
@@ -363967,7 +364037,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 90409:
+/***/ 10730:
 /***/ ((module) => {
 
 "use strict";
@@ -364121,7 +364191,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 90108:
+/***/ 63221:
 /***/ ((module) => {
 
 "use strict";
@@ -364195,7 +364265,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 65866:
+/***/ 66059:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -364207,7 +364277,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -364382,7 +364452,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 43746:
+/***/ 67029:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -364397,7 +364467,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -364457,7 +364527,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 6063:
+/***/ 58074:
 /***/ ((module) => {
 
 "use strict";
@@ -364675,7 +364745,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 49795:
+/***/ 18884:
 /***/ ((module) => {
 
 "use strict";
@@ -364797,7 +364867,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 69539:
+/***/ 81032:
 /***/ ((module) => {
 
 "use strict";
@@ -364905,7 +364975,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 55487:
+/***/ 79258:
 /***/ ((module) => {
 
 "use strict";
@@ -364972,7 +365042,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 83900:
+/***/ 25589:
 /***/ ((module) => {
 
 "use strict";
@@ -365026,7 +365096,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 11094:
+/***/ 90051:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -365041,7 +365111,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -365130,8 +365200,8 @@ module.exports = {
 
 /***/ }),
 
-/***/ 22885:
-/***/ ((module) => {
+/***/ 94770:
+/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
 /**
@@ -365140,6 +365210,12 @@ module.exports = {
  */
 
 
+
+//------------------------------------------------------------------------------
+// Requirements
+//------------------------------------------------------------------------------
+
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -365163,11 +365239,14 @@ module.exports = {
 			url: "https://eslint.org/docs/latest/rules/no-new-native-nonconstructor",
 		},
 
+		hasSuggestions: true,
+
 		schema: [],
 
 		messages: {
 			noNewNonconstructor:
 				"`{{name}}` cannot be called as a constructor.",
+			removeNew: "Remove `new`.",
 		},
 	},
 
@@ -365195,6 +365274,82 @@ module.exports = {
 									node: idNode,
 									messageId: "noNewNonconstructor",
 									data: { name: nonConstructorName },
+									suggest: [
+										{
+											messageId: "removeNew",
+											*fix(fixer) {
+												const newToken =
+													sourceCode.getFirstToken(
+														parent,
+													);
+												const tokenAfterNew =
+													sourceCode.getTokenAfter(
+														newToken,
+														{
+															includeComments: true,
+														},
+													);
+
+												if (
+													astUtils.isCommentToken(
+														tokenAfterNew,
+													) &&
+													!astUtils.isTokenOnSameLine(
+														newToken,
+														idNode,
+													)
+												) {
+													return;
+												}
+
+												const needsSemicolon =
+													astUtils.isParenthesised(
+														sourceCode,
+														idNode,
+													) &&
+													astUtils.isStartOfExpressionStatement(
+														parent,
+													) &&
+													astUtils.needsPrecedingSemicolon(
+														sourceCode,
+														parent,
+													);
+
+												yield fixer.replaceTextRange(
+													[
+														newToken.range[0],
+														tokenAfterNew.range[0],
+													],
+													needsSemicolon ? ";" : "",
+												);
+
+												const lastToken =
+													sourceCode.getLastToken(
+														parent,
+													);
+
+												if (
+													parent.arguments.length ===
+														0 &&
+													!(
+														astUtils.isClosingParenToken(
+															lastToken,
+														) &&
+														astUtils.isOpeningParenToken(
+															sourceCode.getTokenBefore(
+																lastToken,
+															),
+														)
+													)
+												) {
+													yield fixer.insertTextAfter(
+														parent,
+														"()",
+													);
+												}
+											},
+										},
+									],
 								});
 							}
 						});
@@ -365208,7 +365363,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 26667:
+/***/ 3482:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -365224,7 +365379,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -365292,7 +365447,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 46333:
+/***/ 58334:
 /***/ ((module) => {
 
 "use strict";
@@ -365367,7 +365522,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 55308:
+/***/ 40477:
 /***/ ((module) => {
 
 "use strict";
@@ -365449,7 +365604,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 61900:
+/***/ 32949:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -365464,7 +365619,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { getVariableByName } = __nccwpck_require__(54617);
+const { getVariableByName } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -365519,7 +365674,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 35399:
+/***/ 36032:
 /***/ ((module) => {
 
 "use strict";
@@ -365569,7 +365724,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56829:
+/***/ 51794:
 /***/ ((module) => {
 
 "use strict";
@@ -365753,7 +365908,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 85236:
+/***/ 52315:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -365772,8 +365927,8 @@ const {
 	CALL,
 	CONSTRUCT,
 	ReferenceTracker,
-} = __nccwpck_require__(54669);
-const getPropertyName = (__nccwpck_require__(54617).getStaticPropertyName);
+} = __nccwpck_require__(68174);
+const getPropertyName = (__nccwpck_require__(95532).getStaticPropertyName);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -365868,7 +366023,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 74555:
+/***/ 57774:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -365888,7 +366043,7 @@ const {
 	isArrowToken,
 	isStartOfExpressionStatement,
 	needsPrecedingSemicolon,
-} = __nccwpck_require__(54617);
+} = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -366000,7 +366155,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 88932:
+/***/ 6421:
 /***/ ((module) => {
 
 "use strict";
@@ -366061,7 +366216,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 40954:
+/***/ 90385:
 /***/ ((module) => {
 
 "use strict";
@@ -366111,7 +366266,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 46621:
+/***/ 27140:
 /***/ ((module) => {
 
 "use strict";
@@ -366367,7 +366522,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 26511:
+/***/ 72816:
 /***/ ((module) => {
 
 "use strict";
@@ -366454,7 +366609,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 83297:
+/***/ 79512:
 /***/ ((module) => {
 
 "use strict";
@@ -366564,7 +366719,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13766:
+/***/ 66341:
 /***/ ((module) => {
 
 "use strict";
@@ -366640,7 +366795,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 31277:
+/***/ 39228:
 /***/ ((module) => {
 
 "use strict";
@@ -366715,7 +366870,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 8167:
+/***/ 75388:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -366730,7 +366885,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -366986,7 +367141,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5979:
+/***/ 91124:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -367001,7 +367156,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { getStaticPropertyName } = __nccwpck_require__(54617);
+const { getStaticPropertyName } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -367039,7 +367194,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 91136:
+/***/ 40977:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -367053,7 +367208,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -367236,7 +367391,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 94420:
+/***/ 10803:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -367251,7 +367406,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -367429,7 +367584,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 72304:
+/***/ 62925:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -367444,7 +367599,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 const regexpp = __nccwpck_require__(2958);
 
 //------------------------------------------------------------------------------
@@ -367656,7 +367811,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 48582:
+/***/ 59175:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -367671,7 +367826,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -367891,7 +368046,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 47681:
+/***/ 92308:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -367905,7 +368060,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -368168,7 +368323,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 47263:
+/***/ 16718:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -368182,7 +368337,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -369067,7 +369222,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 936:
+/***/ 94381:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -369082,7 +369237,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -369324,7 +369479,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 81952:
+/***/ 38363:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -369335,7 +369490,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -369567,7 +369722,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 37362:
+/***/ 13565:
 /***/ ((module) => {
 
 "use strict";
@@ -369651,7 +369806,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 61185:
+/***/ 93454:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -369665,7 +369820,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -369746,7 +369901,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 44500:
+/***/ 35089:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -369757,7 +369912,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -369916,7 +370071,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51754:
+/***/ 16123:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -369928,7 +370083,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -369990,7 +370145,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 25513:
+/***/ 62474:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -370005,7 +370160,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -370184,7 +370339,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 45665:
+/***/ 3532:
 /***/ ((module) => {
 
 "use strict";
@@ -370269,7 +370424,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 3051:
+/***/ 22672:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -370284,7 +370439,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -370435,7 +370590,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 30109:
+/***/ 22266:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -370450,7 +370605,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -370579,7 +370734,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 41390:
+/***/ 60041:
 /***/ ((module) => {
 
 "use strict";
@@ -370700,7 +370855,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 27825:
+/***/ 67048:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -370715,7 +370870,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -370752,6 +370907,21 @@ const ALLOWED_FUNCTION_VARIABLE_DEF_TYPES = new Set([
 	"TSConstructSignatureDeclaration",
 	"TSConstructorType",
 ]);
+
+/**
+ * Checks if a variable definition is a type import.
+ * @param {Object} definition The variable definition to check
+ * @returns {boolean} Whether the definition is a type import
+ */
+function isTypeImportDefinition(definition) {
+	return (
+		(definition.parent?.type === "ImportDeclaration" &&
+			definition.parent.importKind === "type") ||
+		((definition.node.type === "ImportSpecifier" ||
+			definition.node.type === "TSImportEqualsDeclaration") &&
+			definition.node.importKind === "type")
+	);
+}
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -370869,17 +371039,11 @@ module.exports = {
 
 			const firstDefinition = shadowedVariable.defs[0];
 
-			// Check if shadowedVariable is a type import
-			const isTypeImport =
-				firstDefinition &&
-				firstDefinition.parent?.type === "ImportDeclaration" &&
-				(firstDefinition.parent.importKind === "type" ||
-					(firstDefinition.node.type === "ImportSpecifier" &&
-						firstDefinition.node.importKind === "type"));
-
 			const isShadowedValue =
 				!firstDefinition ||
-				(isTypeImport ? false : shadowedVariable.isValueVariable);
+				(isTypeImportDefinition(firstDefinition)
+					? false
+					: shadowedVariable.isValueVariable);
 
 			return variable.isValueVariable !== isShadowedValue;
 		}
@@ -371395,7 +371559,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51858:
+/***/ 65189:
 /***/ ((module) => {
 
 "use strict";
@@ -371508,7 +371672,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 50100:
+/***/ 69611:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -371518,7 +371682,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -371584,7 +371748,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 64838:
+/***/ 61003:
 /***/ ((module) => {
 
 "use strict";
@@ -371673,7 +371837,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 11573:
+/***/ 26016:
 /***/ ((module) => {
 
 "use strict";
@@ -371791,7 +371955,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 12997:
+/***/ 34012:
 /***/ ((module) => {
 
 "use strict";
@@ -371844,7 +372008,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 29986:
+/***/ 6377:
 /***/ ((module) => {
 
 "use strict";
@@ -371890,7 +372054,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 76875:
+/***/ 64360:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -371905,7 +372069,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -372261,7 +372425,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 22295:
+/***/ 87988:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -372272,7 +372436,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -372320,7 +372484,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 67689:
+/***/ 23594:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -372343,7 +372507,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -372555,7 +372719,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 80865:
+/***/ 19770:
 /***/ ((module) => {
 
 "use strict";
@@ -372642,7 +372806,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56902:
+/***/ 49055:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -372657,7 +372821,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -372751,7 +372915,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 39003:
+/***/ 47208:
 /***/ ((module) => {
 
 "use strict";
@@ -372843,7 +373007,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 88469:
+/***/ 24034:
 /***/ ((module) => {
 
 "use strict";
@@ -372942,7 +373106,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 28541:
+/***/ 46362:
 /***/ ((module) => {
 
 "use strict";
@@ -373333,7 +373497,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 72488:
+/***/ 40561:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -373347,7 +373511,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -373471,7 +373635,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 87700:
+/***/ 58367:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -373486,8 +373650,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const Traverser = __nccwpck_require__(7565),
-	astUtils = __nccwpck_require__(54617);
+const Traverser = __nccwpck_require__(33686),
+	astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -373873,7 +374037,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 26529:
+/***/ 34660:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -373884,7 +374048,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 // Operators that always result in a boolean value
 const BOOLEAN_OPERATORS = new Set([
@@ -374147,7 +374311,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 16798:
+/***/ 48511:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -374158,7 +374322,7 @@ module.exports = {
 
 
 
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -374336,7 +374500,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 81639:
+/***/ 30280:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -374350,7 +374514,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -374634,7 +374798,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 45089:
+/***/ 87984:
 /***/ ((module) => {
 
 "use strict";
@@ -374761,7 +374925,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 48467:
+/***/ 27776:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -374776,7 +374940,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -374921,7 +375085,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10054:
+/***/ 43139:
 /***/ ((module) => {
 
 "use strict";
@@ -375155,7 +375319,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 71393:
+/***/ 3252:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -375165,7 +375329,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -375389,7 +375553,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 14819:
+/***/ 9392:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -375404,7 +375568,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -375574,7 +375738,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 72482:
+/***/ 77187:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -375589,7 +375753,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -376001,7 +376165,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 78342:
+/***/ 86445:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -376016,7 +376180,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -377108,6 +377272,33 @@ module.exports = {
 			}
 
 			/**
+			 * Remove a sequence of nodes or tokens while preserving any comments between them.
+			 * @param {Array<ASTNode|Token>} nodesOrTokens Ordered nodes or tokens to remove
+			 * @returns {Array<Object>} Array of fixer objects
+			 */
+			function removePreservingComments(nodesOrTokens) {
+				const fixes = [];
+				let rangeStart = nodesOrTokens[0].range[0];
+				let rangeEnd = nodesOrTokens[0].range[1];
+
+				for (let i = 1; i < nodesOrTokens.length; i++) {
+					const prev = nodesOrTokens[i - 1];
+					const curr = nodesOrTokens[i];
+
+					if (sourceCode.commentsExistBetween(prev, curr)) {
+						fixes.push(fixer.removeRange([rangeStart, rangeEnd]));
+						rangeStart = curr.range[0];
+					}
+
+					rangeEnd = curr.range[1];
+				}
+
+				fixes.push(fixer.removeRange([rangeStart, rangeEnd]));
+
+				return fixes;
+			}
+
+			/**
 			 * give fixes for unused variables in function parameters
 			 * @param {ASTNode} node node to check
 			 * @returns {Object} fixer object
@@ -377118,6 +377309,12 @@ module.exports = {
 				if (isFunction(parentNode)) {
 					// remove unused function parameter if there is only a single parameter
 					if (parentNode.params.length === 1) {
+						const nextToken = sourceCode.getTokenAfter(node);
+
+						if (nextToken && astUtils.isCommaToken(nextToken)) {
+							return removePreservingComments([node, nextToken]);
+						}
+
 						return fixer.removeRange(node.range);
 					}
 
@@ -377126,9 +377323,9 @@ module.exports = {
 						getTokenBeforeValue(node) === "(" &&
 						getTokenAfterValue(node) === ","
 					) {
-						return fixer.removeRange([
-							node.range[0],
-							getNextTokenEnd(node),
+						return removePreservingComments([
+							node,
+							sourceCode.getTokenAfter(node),
 						]);
 					}
 
@@ -377701,11 +377898,23 @@ module.exports = {
 						return fixer.removeRange(parent.parent.range);
 					}
 
-					// fixes "import foo from 'module';" to "import 'module';"
-					return fixer.removeRange([
-						getPreviousTokenStart(parent, 1),
-						tokenAfter.range[1],
-					]);
+					// fixes "import foo, { a } from 'module';" to "import foo from 'module';"
+					const commaBefore = sourceCode.getTokenBefore(parent, 1);
+					const openBrace = sourceCode.getTokenBefore(parent);
+					const nextToken = sourceCode.getTokenAfter(parent);
+					const closingBrace = sourceCode.getTokenAfter(
+						parent,
+						astUtils.isClosingBraceToken,
+					);
+					const tokensToRemove = [commaBefore, openBrace, parent];
+
+					if (astUtils.isCommaToken(nextToken)) {
+						tokensToRemove.push(nextToken);
+					}
+
+					tokensToRemove.push(closingBrace);
+
+					return removePreservingComments(tokensToRemove);
 				}
 
 				if (getTokenBeforeValue(parent) === "{") {
@@ -377755,10 +377964,7 @@ module.exports = {
 			if (tokenAfter.value === ",") {
 				// fix function foo(a, b) {}
 				if (tokenBefore.value === "(") {
-					return fixer.removeRange([
-						id.range[0],
-						tokenAfter.range[1],
-					]);
+					return removePreservingComments([id, tokenAfter]);
 				}
 
 				// fix const {a, b} = foo;
@@ -377859,7 +378065,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13706:
+/***/ 83545:
 /***/ ((module) => {
 
 "use strict";
@@ -378120,21 +378326,25 @@ function isEvaluatedDuringInitialization(reference) {
 }
 
 /**
- * check whether the reference contains a type query.
- * @param {ASTNode} node Identifier node to check.
- * @returns {boolean} true if reference contains type query.
+ * Checks whether or not a given node is part of a type reference.
+ * @param {ASTNode} node `Identifier`, `TSQualifiedName`, or `MemberExpression` node to check.
+ * @returns {boolean} `true` if the node is part of a type reference.
  */
-function referenceContainsTypeQuery(node) {
-	switch (node.type) {
+function isTypeReference(node) {
+	const { parent } = node;
+
+	switch (parent.type) {
+		case "TSTypeReference":
 		case "TSTypeQuery":
+		case "TSClassImplements":
+		case "TSInterfaceHeritage":
 			return true;
 
 		case "TSQualifiedName":
-		case "Identifier":
-			return referenceContainsTypeQuery(node.parent);
+		case "MemberExpression":
+			return isTypeReference(parent);
 
 		default:
-			// if we find a different node, there's no chance that we're in a TSTypeQuery
 			return false;
 	}
 }
@@ -378287,11 +378497,7 @@ module.exports = {
 				return false;
 			}
 
-			if (
-				options.ignoreTypeReferences &&
-				(referenceContainsTypeQuery(identifier) ||
-					identifier.parent.type === "TSTypeReference")
-			) {
+			if (options.ignoreTypeReferences && isTypeReference(identifier)) {
 				return false;
 			}
 
@@ -378331,7 +378537,7 @@ module.exports = {
 					reference.identifier.range[1] <
 						definitionIdentifier.range[1] ||
 					(isEvaluatedDuringInitialization(reference) &&
-						reference.identifier.parent.type !== "TSTypeReference")
+						!isTypeReference(reference.identifier))
 				) {
 					context.report({
 						node: reference.identifier,
@@ -378355,7 +378561,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 25589:
+/***/ 30252:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -378366,7 +378572,7 @@ module.exports = {
 
 
 
-const { findVariable } = __nccwpck_require__(54669);
+const { findVariable } = __nccwpck_require__(68174);
 
 //------------------------------------------------------------------------------
 // Types
@@ -379021,7 +379227,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 20602:
+/***/ 21217:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -379041,7 +379247,7 @@ const {
 	CONSTRUCT,
 	ReferenceTracker,
 	getStringIfConstant,
-} = __nccwpck_require__(54669);
+} = __nccwpck_require__(68174);
 const { RegExpParser, visitRegExpAST } = __nccwpck_require__(2958);
 
 //------------------------------------------------------------------------------
@@ -379292,7 +379498,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 2400:
+/***/ 94321:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -379303,7 +379509,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -379395,7 +379601,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 48097:
+/***/ 26550:
 /***/ ((module) => {
 
 "use strict";
@@ -379460,7 +379666,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 51945:
+/***/ 49520:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -379474,7 +379680,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -379672,7 +379878,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 1696:
+/***/ 43965:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -379686,7 +379892,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -379801,7 +380007,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 6522:
+/***/ 85301:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -379811,7 +380017,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -380071,7 +380277,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 82819:
+/***/ 65654:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -380082,7 +380288,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 const { RegExpParser, visitRegExpAST } = __nccwpck_require__(2958);
 
 /**
@@ -380485,7 +380691,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 28234:
+/***/ 25715:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -380500,7 +380706,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -380695,7 +380901,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 86850:
+/***/ 9715:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -380709,9 +380915,9 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617),
-	FixTracker = __nccwpck_require__(69663);
-const { isAnySegmentReachable } = __nccwpck_require__(86530);
+const astUtils = __nccwpck_require__(95532),
+	FixTracker = __nccwpck_require__(28874);
+const { isAnySegmentReachable } = __nccwpck_require__(28051);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -381090,7 +381296,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5872:
+/***/ 16575:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -381105,8 +381311,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const FixTracker = __nccwpck_require__(69663);
+const astUtils = __nccwpck_require__(95532);
+const FixTracker = __nccwpck_require__(28874);
 
 //------------------------------------------------------------------------------
 // Types
@@ -381596,7 +381802,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 53991:
+/***/ 55390:
 /***/ ((module) => {
 
 "use strict";
@@ -381673,7 +381879,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 57828:
+/***/ 24461:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -381685,7 +381891,7 @@ module.exports = {
 
 
 const escapeRegExp = __nccwpck_require__(58523);
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 const CHAR_LIMIT = 40;
 
@@ -381890,7 +382096,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13590:
+/***/ 22099:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -381905,7 +382111,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -382048,7 +382254,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 15277:
+/***/ 95944:
 /***/ ((module) => {
 
 "use strict";
@@ -382099,7 +382305,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 91314:
+/***/ 5593:
 /***/ ((module) => {
 
 "use strict";
@@ -382271,7 +382477,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 17337:
+/***/ 98534:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -382287,7 +382493,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -382662,7 +382868,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 88924:
+/***/ 21307:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -382673,7 +382879,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -383039,7 +383245,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 67385:
+/***/ 86760:
 /***/ ((module) => {
 
 "use strict";
@@ -383198,7 +383404,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 9946:
+/***/ 57661:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -383221,8 +383427,8 @@ const OPTIONS = {
 //------------------------------------------------------------------------------
 // Requirements
 //------------------------------------------------------------------------------
-const astUtils = __nccwpck_require__(54617);
-const { containsLetter } = __nccwpck_require__(94672);
+const astUtils = __nccwpck_require__(95532);
+const { containsLetter } = __nccwpck_require__(10591);
 //--------------------------------------------------------------------------
 // Helpers
 //--------------------------------------------------------------------------
@@ -383934,7 +384140,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56823:
+/***/ 25824:
 /***/ ((module) => {
 
 "use strict";
@@ -384059,7 +384265,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 46471:
+/***/ 3594:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -384074,7 +384280,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -384786,7 +384992,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 60289:
+/***/ 440:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -384800,7 +385006,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -385064,7 +385270,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 90215:
+/***/ 43832:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -385080,7 +385286,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -385387,7 +385593,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 21784:
+/***/ 48593:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -385403,7 +385609,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -385761,7 +385967,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 21771:
+/***/ 79122:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -385777,7 +385983,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -386381,7 +386587,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 42769:
+/***/ 5284:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -386392,7 +386598,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -386873,7 +387079,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 8343:
+/***/ 54656:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -386888,8 +387094,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const FixTracker = __nccwpck_require__(69663);
-const astUtils = __nccwpck_require__(54617);
+const FixTracker = __nccwpck_require__(28874);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -387435,7 +387641,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 14415:
+/***/ 90224:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -387449,7 +387655,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -387775,7 +387981,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 55566:
+/***/ 41861:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -387790,8 +387996,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const { CALL, ReferenceTracker } = __nccwpck_require__(54669);
+const astUtils = __nccwpck_require__(95532);
+const { CALL, ReferenceTracker } = __nccwpck_require__(68174);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -388064,7 +388270,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 27444:
+/***/ 46851:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -388084,7 +388290,7 @@ const {
 	CONSTRUCT,
 	ReferenceTracker,
 	getStringIfConstant,
-} = __nccwpck_require__(54669);
+} = __nccwpck_require__(68174);
 const regexpp = __nccwpck_require__(2958);
 
 //------------------------------------------------------------------------------
@@ -388269,7 +388475,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 47000:
+/***/ 94241:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -388284,7 +388490,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -388442,7 +388648,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 12913:
+/***/ 89856:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -388458,7 +388664,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -388597,7 +388803,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 97605:
+/***/ 61286:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -388608,7 +388814,7 @@ module.exports = {
 
 
 
-const { CALL, ReferenceTracker } = __nccwpck_require__(54669);
+const { CALL, ReferenceTracker } = __nccwpck_require__(68174);
 const {
 	getStaticPropertyName,
 	isCommaToken,
@@ -388617,7 +388823,7 @@ const {
 	isParenthesised,
 	isStartOfExpressionStatement,
 	needsPrecedingSemicolon,
-} = __nccwpck_require__(54617);
+} = __nccwpck_require__(95532);
 
 const ANY_SPACE = /\s/u;
 
@@ -388976,7 +389182,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 36361:
+/***/ 46090:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -388986,7 +389192,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -389148,7 +389354,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 68713:
+/***/ 59246:
 /***/ ((module) => {
 
 "use strict";
@@ -389306,7 +389512,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 19432:
+/***/ 75541:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -389321,19 +389527,19 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 const {
 	CALL,
 	CONSTRUCT,
 	ReferenceTracker,
-} = __nccwpck_require__(54669);
+} = __nccwpck_require__(68174);
 const {
 	RegExpValidator,
 	visitRegExpAST,
 	RegExpParser,
 } = __nccwpck_require__(2958);
-const { canTokensBeAdjacent } = __nccwpck_require__(54617);
-const { REGEXPP_LATEST_ECMA_VERSION } = __nccwpck_require__(38423);
+const { canTokensBeAdjacent } = __nccwpck_require__(95532);
+const { REGEXPP_LATEST_ECMA_VERSION } = __nccwpck_require__(27710);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -389919,7 +390125,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 63063:
+/***/ 68124:
 /***/ ((module) => {
 
 "use strict";
@@ -390052,7 +390258,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 23509:
+/***/ 36068:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -390063,7 +390269,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -390151,7 +390357,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 26748:
+/***/ 98885:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -390166,7 +390372,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -390512,7 +390718,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 14431:
+/***/ 29038:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -390526,7 +390732,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -391207,7 +391413,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 99308:
+/***/ 76093:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -391223,8 +391429,8 @@ module.exports = {
 //------------------------------------------------------------------------------
 
 const espree = __nccwpck_require__(60383);
-const astUtils = __nccwpck_require__(54617);
-const keywords = __nccwpck_require__(12941);
+const astUtils = __nccwpck_require__(95532);
+const keywords = __nccwpck_require__(91254);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -391609,7 +391815,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 24430:
+/***/ 90905:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -391625,7 +391831,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Constants
@@ -392033,7 +392239,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 38061:
+/***/ 8272:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -392048,7 +392254,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Types
@@ -392244,7 +392450,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 8635:
+/***/ 94268:
 /***/ ((module) => {
 
 "use strict";
@@ -392617,7 +392823,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 26951:
+/***/ 66422:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -392632,7 +392838,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -392811,7 +393017,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 39578:
+/***/ 13053:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -392831,9 +393037,9 @@ const {
 	CONSTRUCT,
 	ReferenceTracker,
 	getStringIfConstant,
-} = __nccwpck_require__(54669);
-const astUtils = __nccwpck_require__(54617);
-const { isValidWithUnicodeFlag } = __nccwpck_require__(38423);
+} = __nccwpck_require__(68174);
+const astUtils = __nccwpck_require__(95532);
+const { isValidWithUnicodeFlag } = __nccwpck_require__(27710);
 
 /**
  * Checks whether the flag configuration should be treated as a missing flag.
@@ -393136,7 +393342,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 65208:
+/***/ 72841:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -393151,7 +393357,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -393230,7 +393436,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 49841:
+/***/ 69228:
 /***/ ((module) => {
 
 "use strict";
@@ -393388,7 +393594,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 44917:
+/***/ 15806:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -393400,7 +393606,7 @@ module.exports = {
 
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -393693,7 +393899,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 84589:
+/***/ 54730:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -393709,7 +393915,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -393919,7 +394125,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 76697:
+/***/ 61474:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -393934,8 +394140,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const FixTracker = __nccwpck_require__(69663);
-const astUtils = __nccwpck_require__(54617);
+const FixTracker = __nccwpck_require__(28874);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -394403,7 +394609,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 53640:
+/***/ 93151:
 /***/ ((module) => {
 
 "use strict";
@@ -394730,7 +394936,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 76688:
+/***/ 14797:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -394745,7 +394951,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617),
+const astUtils = __nccwpck_require__(95532),
 	naturalCompare = __nccwpck_require__(56308);
 
 //------------------------------------------------------------------------------
@@ -395006,7 +395212,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 85498:
+/***/ 7311:
 /***/ ((module) => {
 
 "use strict";
@@ -395154,7 +395360,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 97392:
+/***/ 1425:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -395170,7 +395376,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -395394,7 +395600,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 75255:
+/***/ 12066:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -395409,7 +395615,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -395604,7 +395810,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 82703:
+/***/ 11182:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -395615,7 +395821,7 @@ module.exports = {
  */
 
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -395986,7 +396192,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 86971:
+/***/ 53170:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -395997,7 +396203,7 @@ module.exports = {
  */
 
 
-const { isEqToken } = __nccwpck_require__(54617);
+const { isEqToken } = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -396243,7 +396449,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 56742:
+/***/ 15275:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -396258,7 +396464,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -396651,7 +396857,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 81541:
+/***/ 49774:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -396663,7 +396869,7 @@ module.exports = {
 
 
 const escapeRegExp = __nccwpck_require__(58523);
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -397106,7 +397312,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 31006:
+/***/ 87037:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -397121,7 +397327,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -397438,7 +397644,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 55189:
+/***/ 22122:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -397454,7 +397660,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -397604,7 +397810,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 65084:
+/***/ 21015:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -397619,7 +397825,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -397682,7 +397888,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 10061:
+/***/ 49750:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -397698,7 +397904,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -397858,7 +398064,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 91148:
+/***/ 19915:
 /***/ ((module) => {
 
 "use strict";
@@ -397987,7 +398193,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 9831:
+/***/ 73266:
 /***/ ((module) => {
 
 "use strict";
@@ -398068,7 +398274,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13052:
+/***/ 97193:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -398083,7 +398289,7 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -398352,7 +398558,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 54617:
+/***/ 95532:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -398376,9 +398582,9 @@ const {
 	createGlobalLinebreakMatcher,
 	lineBreakPattern,
 	shebangPattern,
-} = __nccwpck_require__(1633);
-const globals = __nccwpck_require__(8498);
-const { LATEST_ECMA_VERSION } = __nccwpck_require__(86655);
+} = __nccwpck_require__(23134);
+const globals = __nccwpck_require__(83085);
+const { LATEST_ECMA_VERSION } = __nccwpck_require__(17190);
 
 //------------------------------------------------------------------------------
 // Types
@@ -398705,7 +398911,8 @@ function skipChainExpression(node) {
 
 /**
  * Retrieves the expression wrapped in TypeScript `as` expressions, `satisfies` expressions,
- * type assertions and non-null assertions, which don't affect runtime behavior.
+ * type assertions, non-null assertions, and instantiation expressions, which don't affect
+ * runtime behavior.
  * @param {ASTNode} node The node to address.
  * @returns {ASTNode} The innermost expression that isn't such a wrapper.
  */
@@ -398716,7 +398923,8 @@ function skipTSAssertions(node) {
 		result.type === "TSAsExpression" ||
 		result.type === "TSSatisfiesExpression" ||
 		result.type === "TSTypeAssertion" ||
-		result.type === "TSNonNullExpression"
+		result.type === "TSNonNullExpression" ||
+		result.type === "TSInstantiationExpression"
 	) {
 		result = result.expression;
 	}
@@ -399340,6 +399548,13 @@ function getOpeningParenOfParams(node, sourceCode) {
 		return isOpeningParenToken(maybeParenToken)
 			? maybeParenToken
 			: argToken;
+	}
+
+	if (node.typeParameters) {
+		return sourceCode.getTokenAfter(
+			node.typeParameters,
+			isOpeningParenToken,
+		);
 	}
 
 	// Otherwise, returns paren.
@@ -400325,10 +400540,11 @@ module.exports = {
 							bindOrCallOrApplyPattern,
 						)
 					) {
-						const maybeCalleeNode =
+						const maybeCalleeNode = skipTSWrappersUp(
 							parent.parent.type === "ChainExpression"
 								? parent.parent
-								: parent;
+								: parent,
+						);
 
 						return !(
 							isCallee(maybeCalleeNode) &&
@@ -400348,8 +400564,10 @@ module.exports = {
 				 *   Array.from([], function() {}, obj);
 				 *   list.forEach(function() {}, obj);
 				 */
-				case "CallExpression":
-					if (isReflectApply(parent.callee)) {
+				case "CallExpression": {
+					const callee = skipTSAssertions(parent.callee);
+
+					if (isReflectApply(callee)) {
 						return (
 							parent.arguments.length !== 3 ||
 							parent.arguments[0] !== currentNode ||
@@ -400359,8 +400577,8 @@ module.exports = {
 						);
 					}
 					if (
-						isArrayFromMethod(parent.callee) ||
-						isArrayFromAsyncMethod(parent.callee)
+						isArrayFromMethod(callee) ||
+						isArrayFromAsyncMethod(callee)
 					) {
 						return (
 							parent.arguments.length !== 3 ||
@@ -400370,7 +400588,7 @@ module.exports = {
 							)
 						);
 					}
-					if (isMethodWhichHasThisArg(parent.callee)) {
+					if (isMethodWhichHasThisArg(callee)) {
 						return (
 							parent.arguments.length !== 2 ||
 							parent.arguments[0] !== currentNode ||
@@ -400380,6 +400598,7 @@ module.exports = {
 						);
 					}
 					return true;
+				}
 
 				// Otherwise `this` is default.
 				default:
@@ -400831,6 +401050,8 @@ module.exports = {
 	 *              ^^^^^^
 	 * - `type F = (a, b) => void`
 	 *                    ^^
+	 * - `function foo<T extends () => void>() {}`
+	 *    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 	 * @param {ASTNode} node The function node to get.
 	 * @param {SourceCode} sourceCode The source code object to get tokens.
 	 * @returns {string} The location of the function node for reporting.
@@ -401413,7 +401634,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 44599:
+/***/ 37534:
 /***/ ((module) => {
 
 "use strict";
@@ -401668,7 +401889,7 @@ module.exports = { parseStringLiteral, parseTemplateToken };
 
 /***/ }),
 
-/***/ 86530:
+/***/ 28051:
 /***/ ((module) => {
 
 "use strict";
@@ -401698,7 +401919,7 @@ module.exports = { isAnySegmentReachable };
 
 /***/ }),
 
-/***/ 69663:
+/***/ 28874:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -401720,7 +401941,7 @@ module.exports = { isAnySegmentReachable };
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Public Interface
@@ -401831,7 +402052,127 @@ module.exports = FixTracker;
 
 /***/ }),
 
-/***/ 12941:
+/***/ 15751:
+/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
+
+"use strict";
+/**
+ * @fileoverview Common utils for fixes.
+ * @author Pixel998
+ */
+
+
+
+//------------------------------------------------------------------------------
+// Requirements
+//------------------------------------------------------------------------------
+
+const astUtils = __nccwpck_require__(95532);
+
+//------------------------------------------------------------------------------
+// Helpers
+//------------------------------------------------------------------------------
+
+/**
+ * Checks whether the given node is an identifier, `this`, `super`, a meta property, or a chain
+ * of property accesses starting from one of them, which can be repeated without side effects.
+ * @param {ASTNode} node The node to check.
+ * @returns {boolean} `true` if the node is a simple reference.
+ */
+function isSimpleReference(node) {
+	switch (node.type) {
+		case "Identifier":
+		case "MetaProperty":
+		case "Super":
+		case "ThisExpression":
+			return true;
+
+		case "ChainExpression":
+			return isSimpleReference(node.expression);
+
+		case "MemberExpression":
+			return (
+				isSimpleReference(node.object) &&
+				(!node.computed ||
+					node.property.type === "Literal" ||
+					isSimpleReference(node.property))
+			);
+
+		default:
+			return false;
+	}
+}
+
+//------------------------------------------------------------------------------
+// Public Interface
+//------------------------------------------------------------------------------
+
+/**
+ * Creates fixes that turn a loose comparison with `null` into strict comparisons with both `null` and `undefined`.
+ * @param {RuleFixer} fixer The fixer object.
+ * @param {SourceCode} sourceCode The source code object.
+ * @param {ASTNode} node The `BinaryExpression` node to fix.
+ * @returns {Iterable<Fix>} The fixes, or none if the node is not a loose comparison with `null` or cannot be safely fixed.
+ */
+function* addUndefinedComparison(fixer, sourceCode, node) {
+	const isNullOnRight = astUtils.isNullLiteral(node.right);
+
+	if (
+		(node.operator !== "==" && node.operator !== "!=") ||
+		(!isNullOnRight && !astUtils.isNullLiteral(node.left))
+	) {
+		return;
+	}
+
+	const operand = isNullOnRight ? node.left : node.right;
+	const isUndefinedGlobal =
+		astUtils.getVariableByName(sourceCode.getScope(node), "undefined")?.defs
+			.length === 0;
+
+	if (!isSimpleReference(operand) || !isUndefinedGlobal) {
+		return;
+	}
+
+	const expectedOperator = `${node.operator}=`;
+	const operatorToken = sourceCode.getFirstTokenBetween(
+		node.left,
+		node.right,
+		token => token.value === node.operator,
+	);
+	const logicalOperator = node.operator === "==" ? "||" : "&&";
+	const operandText = sourceCode.getText(operand);
+	const undefinedComparison = isNullOnRight
+		? `${operandText} ${expectedOperator} undefined`
+		: `undefined ${expectedOperator} ${operandText}`;
+	const needsParens =
+		!astUtils.isParenthesised(sourceCode, node) &&
+		(node.parent.type === "BinaryExpression" ||
+			(node.parent.type === "LogicalExpression" &&
+				node.parent.operator !== logicalOperator));
+
+	if (needsParens) {
+		yield fixer.insertTextBefore(
+			node,
+			astUtils.isStartOfExpressionStatement(node) &&
+				astUtils.needsPrecedingSemicolon(sourceCode, node)
+				? ";("
+				: "(",
+		);
+	}
+
+	yield fixer.replaceText(operatorToken, expectedOperator);
+	yield fixer.insertTextAfter(
+		node,
+		` ${logicalOperator} ${undefinedComparison}${needsParens ? ")" : ""}`,
+	);
+}
+
+module.exports = { addUndefinedComparison };
+
+
+/***/ }),
+
+/***/ 91254:
 /***/ ((module) => {
 
 "use strict";
@@ -401906,7 +402247,7 @@ module.exports = [
 
 /***/ }),
 
-/***/ 18542:
+/***/ 17675:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -402032,7 +402373,7 @@ module.exports = { LazyLoadingRuleMap };
 
 /***/ }),
 
-/***/ 38423:
+/***/ 27710:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -402098,7 +402439,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 94672:
+/***/ 10591:
 /***/ ((module) => {
 
 "use strict";
@@ -402127,7 +402468,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 96273:
+/***/ 35464:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -402136,10 +402477,10 @@ module.exports = {
  */
 
 
-const isCombiningCharacter = __nccwpck_require__(26272);
-const isEmojiModifier = __nccwpck_require__(35702);
-const isRegionalIndicatorSymbol = __nccwpck_require__(35868);
-const isSurrogatePair = __nccwpck_require__(14587);
+const isCombiningCharacter = __nccwpck_require__(95959);
+const isEmojiModifier = __nccwpck_require__(73147);
+const isRegionalIndicatorSymbol = __nccwpck_require__(82683);
+const isSurrogatePair = __nccwpck_require__(36058);
 
 module.exports = {
 	isCombiningCharacter,
@@ -402151,7 +402492,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 26272:
+/***/ 95959:
 /***/ ((module) => {
 
 "use strict";
@@ -402172,7 +402513,7 @@ module.exports = function isCombiningCharacter(codePoint) {
 
 /***/ }),
 
-/***/ 35702:
+/***/ 73147:
 /***/ ((module) => {
 
 "use strict";
@@ -402193,7 +402534,7 @@ module.exports = function isEmojiModifier(code) {
 
 /***/ }),
 
-/***/ 35868:
+/***/ 82683:
 /***/ ((module) => {
 
 "use strict";
@@ -402214,7 +402555,7 @@ module.exports = function isRegionalIndicatorSymbol(code) {
 
 /***/ }),
 
-/***/ 14587:
+/***/ 36058:
 /***/ ((module) => {
 
 "use strict";
@@ -402236,7 +402577,7 @@ module.exports = function isSurrogatePair(lead, tail) {
 
 /***/ }),
 
-/***/ 47823:
+/***/ 49704:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -402250,7 +402591,7 @@ module.exports = function isSurrogatePair(lead, tail) {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -402415,7 +402756,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 11541:
+/***/ 11572:
 /***/ ((module) => {
 
 "use strict";
@@ -402588,7 +402929,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 49427:
+/***/ 55034:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -402604,8 +402945,8 @@ module.exports = {
 // Requirements
 //------------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
-const eslintUtils = __nccwpck_require__(54669);
+const astUtils = __nccwpck_require__(95532);
+const eslintUtils = __nccwpck_require__(68174);
 
 //----------------------------------------------------------------------
 // Helpers
@@ -402834,7 +403175,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 35549:
+/***/ 45610:
 /***/ ((module) => {
 
 "use strict";
@@ -402933,7 +403274,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 69359:
+/***/ 49200:
 /***/ ((module) => {
 
 "use strict";
@@ -403099,7 +403440,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 23800:
+/***/ 96871:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -403113,7 +403454,7 @@ module.exports = {
 // Requirements
 //--------------------------------------------------------------------------
 
-const astUtils = __nccwpck_require__(54617);
+const astUtils = __nccwpck_require__(95532);
 
 //--------------------------------------------------------------------------
 // Helpers
@@ -403558,7 +403899,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 15843:
+/***/ 45014:
 /***/ ((module) => {
 
 "use strict";
@@ -403630,7 +403971,7 @@ module.exports = { ParserService };
 
 /***/ }),
 
-/***/ 64166:
+/***/ 69401:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -403647,7 +403988,7 @@ module.exports = { ParserService };
 //-----------------------------------------------------------------------------
 
 const path = __nccwpck_require__(76760);
-const { VFile } = __nccwpck_require__(33506);
+const { VFile } = __nccwpck_require__(99901);
 
 //-----------------------------------------------------------------------------
 // Types
@@ -403738,7 +404079,7 @@ module.exports = { ProcessorService };
 
 /***/ }),
 
-/***/ 88468:
+/***/ 75737:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -403755,7 +404096,7 @@ module.exports = { ProcessorService };
 
 const fs = __nccwpck_require__(73024);
 const path = __nccwpck_require__(76760);
-const { calculateStatsPerFile } = __nccwpck_require__(12139);
+const { calculateStatsPerFile } = __nccwpck_require__(76010);
 const stringify = __nccwpck_require__(90703);
 
 //------------------------------------------------------------------------------
@@ -404050,7 +404391,7 @@ module.exports = { SuppressionsService };
 
 /***/ }),
 
-/***/ 74342:
+/***/ 51873:
 /***/ ((module) => {
 
 "use strict";
@@ -404145,7 +404486,7 @@ module.exports = { WarningService };
 
 /***/ }),
 
-/***/ 5194:
+/***/ 2789:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -404187,7 +404528,7 @@ module.exports = (additionalOptions = {}) => {
 
 /***/ }),
 
-/***/ 4115:
+/***/ 58298:
 /***/ ((module) => {
 
 "use strict";
@@ -404216,7 +404557,7 @@ module.exports = ok;
 
 /***/ }),
 
-/***/ 1633:
+/***/ 23134:
 /***/ ((module) => {
 
 "use strict";
@@ -404254,7 +404595,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 17705:
+/***/ 29934:
 /***/ ((module) => {
 
 "use strict";
@@ -404324,7 +404665,7 @@ module.exports = { deepMergeArrays };
 
 /***/ }),
 
-/***/ 57567:
+/***/ 81590:
 /***/ ((module) => {
 
 "use strict";
@@ -404348,7 +404689,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 13658:
+/***/ 88225:
 /***/ ((module) => {
 
 "use strict";
@@ -404445,7 +404786,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 12139:
+/***/ 76010:
 /***/ ((module) => {
 
 "use strict";
@@ -404499,7 +404840,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 99449:
+/***/ 27580:
 /***/ ((module) => {
 
 "use strict";
@@ -404616,7 +404957,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 44988:
+/***/ 60409:
 /***/ ((module) => {
 
 "use strict";
@@ -404687,7 +405028,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 449:
+/***/ 3152:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -404723,7 +405064,7 @@ exports.resolve = resolve;
 
 /***/ }),
 
-/***/ 15365:
+/***/ 17634:
 /***/ ((module) => {
 
 "use strict";
@@ -404802,14 +405143,51 @@ function isSerializable(val, seenObjects = new Set()) {
 	return true;
 }
 
+/**
+ * Converts a value to a JSON string, replacing circular object references with `"[Circular]"`.
+ * @param {any} val The value to serialize.
+ * @param {number|string} [space] Indentation space passed to `JSON.stringify()`.
+ * @returns {string|undefined} The JSON string representation of `val`.
+ */
+function stringifyValue(val, space) {
+	const ancestors = [];
+
+	/**
+	 * Replacer function for `JSON.stringify()` that replaces circular references.
+	 * @this {Object}
+	 * @param {string} key The property key being serialized.
+	 * @param {any} value The property value being serialized.
+	 * @returns {any} The value or `"[Circular]"` if `value` is an ancestor.
+	 */
+	function replacer(key, value) {
+		if (typeof value !== "object" || value === null) {
+			return value;
+		}
+
+		while (ancestors.length > 0 && ancestors.at(-1) !== this) {
+			ancestors.pop();
+		}
+
+		if (ancestors.includes(value)) {
+			return "[Circular]";
+		}
+
+		ancestors.push(value);
+		return value;
+	}
+
+	return JSON.stringify(val, replacer, space);
+}
+
 module.exports = {
 	isSerializable,
+	stringifyValue,
 };
 
 
 /***/ }),
 
-/***/ 75658:
+/***/ 18351:
 /***/ ((module) => {
 
 "use strict";
@@ -404866,7 +405244,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 34150:
+/***/ 27229:
 /***/ ((module) => {
 
 "use strict";
@@ -404904,7 +405282,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 36424:
+/***/ 1969:
 /***/ ((module) => {
 
 "use strict";
@@ -404970,7 +405348,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 7565:
+/***/ 33686:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 "use strict";
@@ -409782,14 +410160,14 @@ exports.wrapSync = wrapSync;
 
 /***/ }),
 
-/***/ 37283:
+/***/ 98306:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 
-var posixPath = __nccwpck_require__(6663);
-var windowsPath = __nccwpck_require__(20761);
+var posixPath = __nccwpck_require__(85226);
+var windowsPath = __nccwpck_require__(80068);
 var minimatch = __nccwpck_require__(15821);
 var createDebug = __nccwpck_require__(79233);
 var objectSchema = __nccwpck_require__(63844);
@@ -411622,17 +412000,25 @@ class ConfigArray extends Array {
 
 		// otherwise construct the config
 
-		// eslint-disable-next-line array-callback-return, consistent-return -- rethrowConfigError always throws an error
-		let finalConfig = matchingConfigIndices.reduce((result, index) => {
-			try {
-				return this[ConfigArraySymbol.schema].merge(
-					result,
-					this[index],
-				);
-			} catch (validationError) {
-				rethrowConfigError(this[index], index, validationError);
-			}
-		}, {});
+		const schema = this[ConfigArraySymbol.schema];
+		let finalConfig;
+
+		try {
+			finalConfig = schema.merge(
+				{},
+				...matchingConfigIndices.map(index => this[index]),
+			);
+		} catch {
+			// merge one at a time to find the config object that caused the error
+			// eslint-disable-next-line array-callback-return, consistent-return -- rethrowConfigError always throws an error
+			finalConfig = matchingConfigIndices.reduce((result, index) => {
+				try {
+					return schema.merge(result, this[index]);
+				} catch (validationError) {
+					rethrowConfigError(this[index], index, validationError);
+				}
+			}, {});
+		}
 
 		finalConfig = this[ConfigArraySymbol.finalizeConfig](finalConfig);
 
@@ -411775,7 +412161,7 @@ exports.ConfigArraySymbol = ConfigArraySymbol;
 
 /***/ }),
 
-/***/ 6663:
+/***/ 85226:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -413142,7 +413528,7 @@ exports.toNamespacedPath = toNamespacedPath;
 
 /***/ }),
 
-/***/ 20761:
+/***/ 80068:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -431167,7 +431553,7 @@ exports.unionTypeParts = unionTypeParts;
 
 /***/ }),
 
-/***/ 53566:
+/***/ 52051:
 /***/ ((module) => {
 
 "use strict";
@@ -431207,7 +431593,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$schema":"http://json-schema.org/dra
 
 /***/ }),
 
-/***/ 39481:
+/***/ 53172:
 /***/ ((module) => {
 
 "use strict";
@@ -431215,11 +431601,11 @@ module.exports = /*#__PURE__*/JSON.parse('{"rules":{"generator-star":["generator
 
 /***/ }),
 
-/***/ 98123:
+/***/ 44710:
 /***/ ((module) => {
 
 "use strict";
-module.exports = /*#__PURE__*/JSON.parse('{"name":"eslint","version":"10.15.0","author":"Nicholas C. Zakas <nicholas+npm@nczconsulting.com>","description":"An AST-based pattern checker for JavaScript.","type":"commonjs","bin":{"eslint":"./bin/eslint.js"},"main":"./lib/api.js","types":"./lib/types/index.d.ts","exports":{".":{"types":"./lib/types/index.d.ts","default":"./lib/api.js"},"./config":{"types":"./lib/types/config-api.d.ts","default":"./lib/config-api.js"},"./package.json":"./package.json","./use-at-your-own-risk":{"types":"./lib/types/use-at-your-own-risk.d.ts","default":"./lib/unsupported-api.js"},"./rules":{"types":"./lib/types/rules.d.ts"},"./universal":{"types":"./lib/types/universal.d.ts","default":"./lib/universal.js"}},"typesVersions":{"*":{"use-at-your-own-risk":["./lib/types/use-at-your-own-risk.d.ts"],"rules":["./lib/types/rules.d.ts"],"universal":["./lib/types/universal.d.ts"],"config":["./lib/types/config-api.d.ts"]}},"scripts":{"build:docs:update-links":"node tools/fetch-docs-links.js","build:site":"node Makefile.js gensite","build:webpack":"node Makefile.js webpack","build:readme":"node tools/update-readme.js","build:rules-index":"node Makefile.js generateRuleIndexPage","fmt":"prettier --write .","fmt:check":"prettier --check .","lint":"node Makefile.js lint","lint:docs:js":"node Makefile.js lintDocsJS","lint:docs:rule-examples":"node Makefile.js checkRuleExamples","lint:unused":"knip","lint:fix":"node Makefile.js lint -- fix","lint:fix:docs:js":"node Makefile.js lintDocsJS -- fix","lint:rule-types":"node tools/update-rule-type-headers.js --check","lint:types":"attw --pack","release:generate:alpha":"node Makefile.js generatePrerelease -- alpha","release:generate:beta":"node Makefile.js generatePrerelease -- beta","release:generate:latest":"node Makefile.js generateRelease -- latest","release:generate:maintenance":"node Makefile.js generateRelease -- maintenance","release:generate:rc":"node Makefile.js generatePrerelease -- rc","release:publish":"node Makefile.js publishRelease","test":"node Makefile.js test","test:browser":"node Makefile.js cypress","test:cli":"mocha","test:ecosystem":"node tools/test-ecosystem/index.mjs","test:ecosystem:update":"node tools/test-ecosystem/update.mjs","test:emfile":"node tools/check-emfile-handling.js","test:fuzz":"node Makefile.js fuzz","test:performance":"node Makefile.js perf","test:pnpm":"cd tests/pnpm && node check.js && pnpm install && pnpm exec tsc","test:types":"tsc -p tests/lib/types/tsconfig.json && npm run test:types --workspaces --if-present","test:types:5.3":"npx -p typescript@5.3 -y -- tsc -p tsconfig.types-legacy.json","test:types:5.x":"npx -p typescript@5.x -y -- tsc -p tsconfig.types.json","test:types:7.x":"npx -p @typescript/native-preview@latest -y -- tsgo -p tsconfig.types.json","test:types:all":"npm run test:types && npm run test:types:5.3 && npm run test:types:5.x && npm run test:types:7.x"},"allowScripts":{"core-js":false,"cypress":false,"re2":true,"yorkie":true},"workspaces":["packages/*"],"gitHooks":{"pre-commit":"lint-staged"},"lint-staged":{"*.{js,json,jsonc,json5,yml,yaml}":["eslint --fix","prettier --write"],"docs/src/**/*.md":["markdownlint-cli2 --fix","prettier --write"],"!({{*.,**/*.}{js,json,jsonc,json5,yml,yaml},docs/src/**/*.md})":"prettier --write --ignore-unknown","lib/rules/*.js":["node tools/update-eslint-all.js","node tools/update-eslint-recommended.js","node tools/update-rule-type-headers.js","git add packages/js/src/configs/*.js lib/types/rules.d.ts"],"docs/src/rules/*.md":["node tools/check-rule-examples.js","node tools/fetch-docs-links.js","git add docs/src/_data/further_reading_links.json"],"docs/**/*.svg":"npx -y svgo -r --multipass"},"files":["LICENSE","README.md","bin","conf","lib","messages"],"repository":"eslint/eslint","funding":"https://eslint.org/donate","homepage":"https://eslint.org","bugs":"https://github.com/eslint/eslint/issues/","dependencies":{"@eslint-community/eslint-utils":"^4.8.0","@eslint-community/regexpp":"^4.12.2","@eslint/config-array":"^0.23.6","@eslint/config-helpers":"^0.7.0","@eslint/core":"^1.2.1","@eslint/plugin-kit":"^0.7.3","@humanfs/node":"^0.16.8","@humanwhocodes/module-importer":"^1.0.1","@humanwhocodes/retry":"^0.4.2","@types/estree":"^1.0.6","ajv":"^6.14.0","cross-spawn":"^7.0.6","debug":"^4.3.2","escape-string-regexp":"^4.0.0","eslint-scope":"^9.1.2","eslint-visitor-keys":"^5.0.1","espree":"^11.2.0","esquery":"^1.7.0","esutils":"^2.0.2","fast-deep-equal":"^3.1.3","file-entry-cache":"11.1.5 || >11.1.6 <12","find-up":"^5.0.0","glob-parent":"^6.0.2","ignore":"^5.2.0","imurmurhash":"^0.1.4","is-glob":"^4.0.0","json-stable-stringify-without-jsonify":"^1.0.1","minimatch":"^11.0.5","natural-compare":"^1.4.0","optionator":"^0.9.3"},"devDependencies":{"@arethetypeswrong/cli":"^0.18.3","@babel/core":"^7.4.3","@babel/preset-env":"^7.4.3","@cypress/webpack-preprocessor":"^6.0.2","@eslint/eslintrc":"^3.3.7","@eslint/json":"^2.1.1","@types/esquery":"^1.5.4","@types/node":"^22.13.14","@typescript-eslint/parser":"^8.58.2","babel-loader":"^8.0.5","c8":"^11.0.0","chai":"^4.0.1","cheerio":"^0.22.0","common-tags":"^1.8.0","core-js":"^3.1.3","cypress":"^14.1.0","ejs":"^3.0.2","eslint":"file:.","eslint-config-eslint":"file:packages/eslint-config-eslint","eslint-plugin-eslint-plugin":"^7.3.2","eslint-plugin-expect-type":"^0.7.0","eslint-plugin-yml":"^1.14.0","eslint-release":"^3.3.0","eslint-rule-extender":"^0.0.1","eslump":"^3.0.0","esprima":"^4.0.1","glob":"^10.0.0","globals":"^16.2.0","gray-matter":"^4.0.3","jiti":"^2.6.1","knip":"^6.13.1","lint-staged":"^11.0.0","markdown-it":"^14.2.0","markdown-it-container":"^4.0.0","markdownlint-cli2":"^0.22.0","marked":"^4.0.8","metascraper":"^5.25.7","metascraper-description":"^5.25.7","metascraper-image":"^5.29.3","metascraper-logo":"^5.25.7","metascraper-logo-favicon":"^5.25.7","metascraper-title":"^5.25.7","mocha":"^11.7.1","node-polyfill-webpack-plugin":"^1.0.3","npm-license":"^0.3.3","prettier":"3.9.10","progress":"^2.0.3","proxyquire":"^2.0.1","regenerator-runtime":"^0.14.0","semver":"^7.5.3","shelljs":"^0.10.0","sinon":"^11.0.0","typescript":"^6.0.3","webpack":"^5.109.2","webpack-cli":"^4.5.0","yorkie":"^2.0.0"},"peerDependencies":{"jiti":"*"},"peerDependenciesMeta":{"jiti":{"optional":true}},"keywords":["ast","lint","javascript","ecmascript","espree"],"license":"MIT","engines":{"node":"^20.19.0 || ^22.13.0 || >=24"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"name":"eslint","version":"10.16.0","author":"Nicholas C. Zakas <nicholas+npm@nczconsulting.com>","description":"An AST-based pattern checker for JavaScript.","type":"commonjs","bin":{"eslint":"./bin/eslint.js"},"main":"./lib/api.js","types":"./lib/types/index.d.ts","exports":{".":{"types":"./lib/types/index.d.ts","default":"./lib/api.js"},"./config":{"types":"./lib/types/config-api.d.ts","default":"./lib/config-api.js"},"./package.json":"./package.json","./use-at-your-own-risk":{"types":"./lib/types/use-at-your-own-risk.d.ts","default":"./lib/unsupported-api.js"},"./rules":{"types":"./lib/types/rules.d.ts"},"./universal":{"types":"./lib/types/universal.d.ts","default":"./lib/universal.js"}},"typesVersions":{"*":{"use-at-your-own-risk":["./lib/types/use-at-your-own-risk.d.ts"],"rules":["./lib/types/rules.d.ts"],"universal":["./lib/types/universal.d.ts"],"config":["./lib/types/config-api.d.ts"]}},"scripts":{"build:docs:update-links":"node tools/fetch-docs-links.js","build:site":"node Makefile.js gensite","build:webpack":"node Makefile.js webpack","build:readme":"node tools/update-readme.js","build:rules-index":"node Makefile.js generateRuleIndexPage","fmt":"prettier --write .","fmt:check":"prettier --check .","lint":"node Makefile.js lint","lint:docs:js":"node Makefile.js lintDocsJS","lint:docs:rule-examples":"node Makefile.js checkRuleExamples","lint:unused":"knip","lint:fix":"node Makefile.js lint -- fix","lint:fix:docs:js":"node Makefile.js lintDocsJS -- fix","lint:rule-types":"node tools/update-rule-type-headers.js --check","lint:types":"attw --pack","release:generate:alpha":"node Makefile.js generatePrerelease -- alpha","release:generate:beta":"node Makefile.js generatePrerelease -- beta","release:generate:latest":"node Makefile.js generateRelease -- latest","release:generate:maintenance":"node Makefile.js generateRelease -- maintenance","release:generate:rc":"node Makefile.js generatePrerelease -- rc","release:publish":"node Makefile.js publishRelease","test":"node Makefile.js test","test:browser":"node Makefile.js cypress","test:cli":"mocha","test:ecosystem":"node tools/test-ecosystem/index.mjs","test:ecosystem:update":"node tools/test-ecosystem/update.mjs","test:emfile":"node tools/check-emfile-handling.js","test:fuzz":"node Makefile.js fuzz","test:performance":"node Makefile.js perf","test:pnpm":"cd tests/pnpm && node check.js && pnpm install && pnpm exec tsc","test:types":"tsc -p tests/lib/types/tsconfig.json && npm run test:types --workspaces --if-present","test:types:5.3":"npx -p typescript@5.3 -y -- tsc -p tsconfig.types-legacy.json","test:types:5.x":"npx -p typescript@5.x -y -- tsc -p tsconfig.types.json","test:types:7.x":"npx -p @typescript/native-preview@latest -y -- tsgo -p tsconfig.types.json","test:types:all":"npm run test:types && npm run test:types:5.3 && npm run test:types:5.x && npm run test:types:7.x"},"allowScripts":{"core-js":false,"cypress":false,"re2":true,"yorkie":true},"workspaces":["packages/*"],"gitHooks":{"pre-commit":"lint-staged"},"lint-staged":{"*.{js,json,jsonc,json5,yml,yaml}":["eslint --fix","prettier --write"],"docs/src/**/*.md":["markdownlint-cli2 --fix","prettier --write"],"!({{*.,**/*.}{js,json,jsonc,json5,yml,yaml},docs/src/**/*.md})":"prettier --write --ignore-unknown","lib/rules/*.js":["node tools/update-eslint-all.js","node tools/update-eslint-recommended.js","node tools/update-rule-type-headers.js","git add packages/js/src/configs/*.js lib/types/rules.d.ts"],"docs/src/rules/*.md":["node tools/check-rule-examples.js","node tools/fetch-docs-links.js","git add docs/src/_data/further_reading_links.json"],"docs/**/*.svg":"npx -y svgo -r --multipass"},"files":["LICENSE","README.md","bin","conf","lib","messages"],"repository":"eslint/eslint","funding":"https://eslint.org/donate","homepage":"https://eslint.org","bugs":"https://github.com/eslint/eslint/issues/","dependencies":{"@eslint-community/eslint-utils":"^4.8.0","@eslint-community/regexpp":"^4.12.2","@eslint/config-array":"^0.23.7","@eslint/config-helpers":"^0.7.0","@eslint/core":"^1.2.1","@eslint/plugin-kit":"^0.7.3","@humanfs/node":"^0.16.8","@humanwhocodes/module-importer":"^1.0.1","@humanwhocodes/retry":"^0.4.2","@types/estree":"^1.0.6","ajv":"^6.14.0","cross-spawn":"^7.0.6","debug":"^4.3.2","escape-string-regexp":"^4.0.0","eslint-scope":"^9.1.2","eslint-visitor-keys":"^5.0.1","espree":"^11.2.0","esquery":"^1.7.0","esutils":"^2.0.2","fast-deep-equal":"^3.1.3","file-entry-cache":"11.1.5 || >11.1.6 <12","find-up":"^5.0.0","glob-parent":"^6.0.2","ignore":"^5.2.0","imurmurhash":"^0.1.4","is-glob":"^4.0.0","json-stable-stringify-without-jsonify":"^1.0.1","minimatch":"^11.0.5","natural-compare":"^1.4.0","optionator":"^0.9.3"},"devDependencies":{"@arethetypeswrong/cli":"^0.18.3","@babel/core":"^7.4.3","@babel/preset-env":"^7.4.3","@cypress/webpack-preprocessor":"^6.0.2","@eslint/eslintrc":"^3.3.7","@eslint/json":"^2.1.1","@types/esquery":"^1.5.4","@types/node":"^22.13.14","@typescript-eslint/parser":"^8.58.2","babel-loader":"^8.0.5","c8":"^11.0.0","chai":"^4.0.1","cheerio":"^0.22.0","common-tags":"^1.8.0","core-js":"^3.1.3","cypress":"^14.1.0","ejs":"^3.0.2","eslint":"file:.","eslint-config-eslint":"file:packages/eslint-config-eslint","eslint-plugin-eslint-plugin":"^7.3.2","eslint-plugin-expect-type":"^0.7.0","eslint-plugin-yml":"^1.14.0","eslint-release":"^3.3.0","eslint-rule-extender":"^0.0.1","eslump":"^3.0.0","esprima":"^4.0.1","glob":"^10.0.0","globals":"^16.2.0","gray-matter":"^4.0.3","jiti":"^2.6.1","knip":"^6.13.1","lint-staged":"^11.0.0","markdown-it":"^14.2.0","markdown-it-container":"^4.0.0","markdownlint-cli2":"^0.22.0","marked":"^4.0.8","metascraper":"^5.25.7","metascraper-description":"^5.25.7","metascraper-image":"^5.29.3","metascraper-logo":"^5.25.7","metascraper-logo-favicon":"^5.25.7","metascraper-title":"^5.25.7","mocha":"^11.7.1","node-polyfill-webpack-plugin":"^1.0.3","npm-license":"^0.3.3","prettier":"3.10.1","progress":"^2.0.3","proxyquire":"^2.0.1","regenerator-runtime":"^0.14.0","semver":"^7.5.3","shelljs":"^0.10.0","sinon":"^11.0.0","typescript":"^6.0.3","webpack":"^5.109.2","webpack-cli":"^4.5.0","yorkie":"^2.0.0"},"peerDependencies":{"jiti":"*"},"peerDependenciesMeta":{"jiti":{"optional":true}},"keywords":["ast","lint","javascript","ecmascript","espree"],"license":"MIT","engines":{"node":"^20.19.0 || ^22.13.0 || >=24"}}');
 
 /***/ }),
 
@@ -431382,7 +431768,7 @@ module.exports = {"rE":"2.7.0"};
 /******/ 	// module cache are used so entry inlining is disabled
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
-/******/ 	var __webpack_exports__ = __nccwpck_require__(51987);
+/******/ 	var __webpack_exports__ = __nccwpck_require__(38667);
 /******/ 	module.exports = __webpack_exports__;
 /******/ 	
 /******/ })()
