@@ -3,7 +3,7 @@
 **対象**: 開発者
 **タグ**: `category/development`, `audience/developer`
 
-**言語**: 日本語（英語版は未整備）
+**言語**: 日本語のみ（メンテナー向け）
 
 ## 概要
 

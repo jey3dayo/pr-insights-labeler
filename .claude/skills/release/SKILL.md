@@ -80,9 +80,8 @@ Both the script and the manual workflow collect and include:
 - **ESLint status**: Verified via `pnpm lint`
 - **TypeScript status**: Verified via type checking
 - **Build status**: Verified via `pnpm build`
-- **Contributors**: `git shortlog -s -n vPREV..HEAD | awk '{$1=""; name=substr($0,2); print "- " name " (@jey3dayo)"}'`
 
-These metrics are included in the GitHub Release notes.
+These metrics are included in the GitHub Release notes. (`scripts/release.sh` generates the notes from the Added/Changed/Fixed sections only; there is no contributors section.)
 
 ### 4. Release Notes Structure
 
@@ -129,20 +128,19 @@ Also update `CHANGELOG.md`: add a new entry at the top with the release date, ge
 ```markdown
 ## [X.Y.Z] - YYYY-MM-DD
 
-### Added
+### ✨ Added
 - feat: で始まるコミット
 
-### Changed
+### 🔄 Changed
 - refactor: で始まるコミット
 
-### Fixed
+### 🐛 Fixed
 - fix: で始まるコミット
-
-### Other
-- その他のコミット
 
 [X.Y.Z]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/vX.Y.Z
 ```
+
+(The section headings use the emoji form from `.github/RELEASE_TEMPLATE.md` and `scripts/release.sh`; there is no `Other` section.)
 
 ### Step 2: Quality Checks
 
@@ -305,7 +303,7 @@ Always maintain major version tags (v1, v2, etc.) for GitHub Actions workflows:
 uses: jey3dayo/pr-insights-labeler@v1
 ```
 
-The script automatically updates major version tags; the manual workflow's Step 6 covers the same requirement.
+The script moves the major version git tag (`git tag -f vX`); it does not update the GitHub Release page for that tag, and it does not run `actions-lock:relock`. Those two steps remain manual: `gh release edit vX` (Step 6 above) and `mise run actions-lock:relock` (manual workflow's Step 8).
 
 ## Troubleshooting
 

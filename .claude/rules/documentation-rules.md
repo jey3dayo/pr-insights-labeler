@@ -24,7 +24,7 @@ paths:
 
 ## 同期ルール
 
-- 英日でセクション構造を揃え、README/主要ガイドは両言語を更新する。差分がある場合はTODOか翻訳待ち注記を入れる。
+- 英日でセクション構造を揃え、README/主要ガイドは両言語を更新する。英語版のみの文書は `docs/README.md` の Translation Gaps 表と Issue #136 で追跡する（インライン TODO は v1.11.4 で廃止済みのため使わない）。
 - action.ymlの入力変更時は `docs/en/configuration.md` と関連ガイドを即座に同期し、該当ルール（labeling-and-config.md）も更新する。
 
 ## docsとrulesの線引き

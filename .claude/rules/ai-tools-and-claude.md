@@ -12,7 +12,7 @@ paths:
 
 ## 基本姿勢
 
-- 思考は英語、出力は日本語（AGENTS.mdの方針）。
+- 思考は英語、出力は日本語。
 
 ## ルールファイルのスコープ
 
@@ -21,14 +21,14 @@ paths:
   ```yaml
   paths:
     - "src/**/*.ts"
-    - "tests/**/*.test.ts"
+    - "__tests__/**/*.test.ts"
   ```
 
 - パスレス運用は避け、必要に応じてglobを追加する。
 
 ## コマンド運用
 
-- `/release` コマンドはdocsとAGENTS.mdに沿って使う。ブランチ/タグ名はテンプレートに合わせる。
+- `/release` スキル（`.claude/skills/release/SKILL.md`）はdocsとAGENTS.mdに沿って使う。ブランチ/タグ名はテンプレートに合わせる。
 - 重要な自動生成ファイル（dist/など）を更新する場合はCI/リリース手順と整合を取る。
 
 ## i18nとエラーメッセージ

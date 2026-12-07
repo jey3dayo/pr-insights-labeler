@@ -159,7 +159,7 @@ These parameters control workflow failures based on applied labels or actual vio
     size_enabled: "true"
 ```
 
-**Note:** `fail_on_pr_size` does not require `size_enabled`. The size category is taken from the applied size label when present, and otherwise calculated from the total additions. When `pr_additions_limit_enabled` is `"true"`, exceeding `pr_additions_limit` also fails the workflow under this setting.
+**Note:** `fail_on_pr_size` requires `size_enabled: "true"` — the input is validated at startup (`src/input/input-normalizer.ts` rejects the combination otherwise). The size category is taken from the applied size label when present, and otherwise calculated from the total additions. When `pr_additions_limit_enabled` is `"true"`, exceeding `pr_additions_limit` also fails the workflow under this setting.
 
 ### Exclusion Settings
 
@@ -431,6 +431,7 @@ The following files are automatically excluded from analysis:
 - **IDE/Editor**: `.vscode/**`, `.idea/**`
 - **Spec-driven metadata**: `.claude/**`, `.codex/**`, `.kiro/**`, `.agents/**`
 - **Documentation**: `docs/**`, `documentation/**`, `CHANGELOG.md`, `TODO.md`, `todo.txt`, `done.txt`
+- **Environment files**: `.env`, `.env.*` (with `!.env.example` and `!.env.template` re-included)
 
 **Complete list**: See [default-excludes.ts](../../src/configs/default-excludes.ts) for the full default exclude patterns.
 

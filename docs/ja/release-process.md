@@ -3,7 +3,7 @@
 **対象**: メンテナー
 **タグ**: `category/deployment`, `audience/maintainer`
 
-**言語**: 日本語（英語版は未整備）
+**言語**: 日本語のみ（メンテナー向け）
 
 PR Insights Labeler の新バージョンをリリースするための手順書です。
 
@@ -21,7 +21,7 @@ PR Insights Labeler の新バージョンをリリースするための手順書
 
 ## 自動化リリース（推奨）
 
-`/release` コマンドを使うと、リリース作業を一括で自動化できます。
+`/release` スキル（`.claude/skills/release/SKILL.md`）を使うと、リリース作業を一括で自動化できます。
 
 ### 基本的な使い方
 
@@ -174,16 +174,16 @@ cat package.json | grep version
 
 ### Step 3: package.json のバージョンを更新する
 
-`package.json` を直接編集するか、`npm version` コマンドで更新します。
+`package.json` を直接編集するか、`pnpm version` コマンドで更新します。
 
 ```bash
 # 手動で編集
 vim package.json
 
-# または npm version コマンドを使用
-npm version patch --no-git-tag-version  # 1.0.0 → 1.0.1
-npm version minor --no-git-tag-version  # 1.0.0 → 1.1.0
-npm version major --no-git-tag-version  # 1.0.0 → 2.0.0
+# または pnpm version コマンドを使用
+pnpm version patch --no-git-tag-version  # 1.0.0 → 1.0.1
+pnpm version minor --no-git-tag-version  # 1.0.0 → 1.1.0
+pnpm version major --no-git-tag-version  # 1.0.0 → 2.0.0
 ```
 
 ### Step 4: ビルドを実行する
@@ -323,6 +323,18 @@ gh release create v1.0.0 \
   --notes "$(cat release-notes.md)"  # テンプレートに従った内容
 ```
 
+### メジャーバージョンの Release ページを更新する（必須）
+
+`v1` タグを進めたあとは、タグの移動だけでは GitHub Release の `v1` ページの内容は更新されません。最新版を指すよう Release ページも更新します（詳細は `.claude/skills/release/SKILL.md` の Step 6）。
+
+```bash
+gh release edit v1 \
+  --title "v1 (Latest v1.x)" \
+  --notes "<current version, summary of latest changes, @v1 usage note, recent version history>"
+```
+
+このあと `Step 8: actions.lock を更新する` も忘れずに実行します。
+
 ---
 
 ## ロールバック手順
@@ -362,12 +374,14 @@ git push origin main --force
 
 ```bash
 # 例: 1.0.0 に問題があった場合 → 1.0.1 をリリース
-npm version patch
+pnpm version patch
 pnpm build
 git commit -am "fix: critical bug in v1.0.0"
 git tag -a v1.0.1 -m "Release v1.0.1 (hotfix)"
 git push origin main --tags
 ```
+
+ホットフィックスでも通常リリースと同様に、`v1` タグの更新（`git tag -f v1 v1.0.1^{}` + `git push origin v1 --force`）と `v1` Release ページの更新（`gh release edit v1`）、および `mise run actions-lock:relock` が必要です。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
 
 ---
 

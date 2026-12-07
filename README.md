@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
-![Test Coverage](https://img.shields.io/badge/Coverage-93%25-green.svg)
+![Test Coverage](https://img.shields.io/badge/Coverage-90%25-green.svg)
 
 **Comprehensive PR insights and labeling for GitHub Actions** - Automatically categorize, size, and assess risk of your pull requests.
 

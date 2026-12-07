@@ -3,7 +3,7 @@
 **対象**: メンテナー・リリース担当
 **タグ**: `category/deployment`, `audience/maintainer`, `environment/production`
 
-**言語**: 日本語（英語版は未整備）
+**言語**: 日本語のみ（メンテナー向け）
 
 ## 📋 前提条件
 
