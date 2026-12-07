@@ -395,7 +395,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Run self-check against current branch (#80)
 
-## [1.1.0] - TBD
+## [1.1.0] - 2025-10-21
 
 ### Documentation
 
@@ -584,7 +584,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 ### Note
 
-### 複雑度ベースラベル（complexity/medium, complexity/high）は将来拡張として v1.2.0 で実装予定
+### 複雑度ベースラベル（complexity/medium, complexity/high）は将来拡張として v1.2.0 で実装予定（追記: 実装済み。`complexity_enabled` / `complexity_thresholds` 入力で制御される。なお v1.2.0 というバージョンは存在しない）
 
 ## [1.0.1] - 2025-10-19
 

@@ -133,11 +133,11 @@ PR Insights Labeler runs successfully but labels are not applied to the PR.
 
 ### Cause
 
-Labels must exist in the repository before PR Insights Labeler can apply them. GitHub does not automatically create labels.
+Labels are automatically created by PR Insights Labeler by default (`labels.create_missing` is `true` in the default configuration), so missing labels are not usually the cause. If label application still fails, check the workflow permissions (`pull-requests: write` and `issues: write`) and the checklist at the bottom of this page. Pre-creating labels manually is optional.
 
 ### Solutions
 
-#### Option 1: Pre-create Labels Manually
+#### Option 1: Pre-create Labels Manually (optional)
 
 Create labels manually in your repository:
 
@@ -161,6 +161,9 @@ Create labels manually in your repository:
 - `category/config`
 - `category/spec`
 - `category/dependencies`
+- `category/feature`
+- `category/infrastructure`
+- `category/security`
 
 ### Risk Labels
 
@@ -170,6 +173,8 @@ Create labels manually in your repository:
 ### Violation Labels
 
 - `auto/large-files`
+- `auto/too-many-lines`
+- `auto/excessive-changes`
 - `auto/too-many-files`
 
 #### Option 2: Auto-Create Labels with Configuration
@@ -182,8 +187,9 @@ Enable automatic label creation in `.github/pr-labeler.yml`:
 labels:
   create_missing: true  # Auto-create missing labels
 
-# Optional: Customize label colors and descriptions
-# (currently not supported for PR Insights Labeler labels, but available for Directory-Based Labeling)
+# Note: custom label colors and descriptions are not supported.
+# Directory-Based Labeling also creates labels with fixed default
+# color and description values.
 ```
 
 #### Option 3: Auto-Create Labels with Directory-Based Labeling

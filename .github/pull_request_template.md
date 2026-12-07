@@ -7,7 +7,7 @@
 
 - 技術的なポイント:
 - ユーザーやワークフローへの影響:
-- 関連する Spec / Steering / Issue:
+- 関連する Spec / Issue:
 
 ## テスト
 
@@ -15,7 +15,7 @@
 - [ ] `pnpm type-check`
 - [ ] `pnpm test`
 - [ ] `pnpm build`
-- [ ] `mise ci`
+- [ ] `mise run ci`
 - [ ] その他 (例: `mise run docs:lint`、`mise run docs:links`)
   - 実行していない項目がある場合は理由を書く
 
@@ -28,4 +28,4 @@
 
 ## 追加メモ (任意)
 
-- レビュワーへの補足や確認してほしい点:
+- レビュアーへの補足や確認してほしい点:

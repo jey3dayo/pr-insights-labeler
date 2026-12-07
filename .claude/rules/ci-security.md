@@ -2,7 +2,6 @@
 paths:
   - ".github/workflows/**"
   - ".env*"
-  - "secrets/**"
   - "action.yml"
 ---
 

@@ -2,8 +2,6 @@
 paths:
   - "src/**/*.ts"
   - "src/**/*.tsx"
-  - "lib/**/*.ts"
-  - "lib/**/*.tsx"
   - "scripts/**/*.ts"
   - "eslint.config.js"
   - "tsconfig*.json"
@@ -36,9 +34,9 @@ paths:
 
 ## ディレクトリと命名
 
-- 構成ファイルはルートまたは`configs/`に寄せ、`*.config.{ts,js}`で命名。
-- TypeScript/React: コンポーネントはPascalCase、ユーティリティはcamelCaseファイル名、テストは`*.test.ts(x)`。
-- import順はESLint/prettierに従う。相対importは浅く保ち、パスエイリアスを優先。
+- 構成ファイルはルートまたは`src/configs/`に寄せ、`*.config.{ts,js}`で命名。
+- TypeScript: ユーティリティはkebab-caseファイル名、テストは`*.test.ts(x)`（React は未使用のためコンポーネント規約はなし）。
+- import順はESLint/prettierに従う。相対importは浅く保つ（パスエイリアスは未設定）。
 
 ## 依存管理
 

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
-![Test Coverage](https://img.shields.io/badge/Coverage-93%25-green.svg)
+![Test Coverage](https://img.shields.io/badge/Coverage-90%25-green.svg)
 
 **GitHub Actions 向けの PR 解析・自動ラベリングツール**です。プルリクエストの分類・サイズ判定・リスク評価を自動で行います。
 

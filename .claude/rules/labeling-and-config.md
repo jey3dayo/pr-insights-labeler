@@ -43,7 +43,7 @@ paths:
 
 ## YAML設定/パス依存
 
-- `.github/pr-labeler.yml`の`categories`にあるパスパターンはdocs/en/categories.mdの表と同期させる。変更時は英日両方のドキュメントを更新する。
+- `.github/pr-labeler.yml`（利用者側の任意設定ファイル。このリポジトリには存在しない）の`categories`にあるパスパターンはdocs/en/categories.mdの表と同期させる。デフォルト定義は `src/configs/categories.ts`。変更時は英語版ドキュメント（正典）を更新し、日本語版が存在する場合はそれも更新する。
 - パターン追加時は`category_enabled`がtrueであることを確認し、`categories`に追記する。
 
 ## 失敗ポリシー

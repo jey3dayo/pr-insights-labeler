@@ -6,12 +6,12 @@ GitHub Action で PR にサイズ・複雑度・カテゴリ・リスクのラ�
 
 - ソース: `src/`
 - テスト: `__tests__/`
-- ドキュメント: 利用者向けは `docs/en/`（正典）、メンテナ向けは `docs/ja/`（英語追従不要）、索引は `docs/README.md`
+- ドキュメント: 利用者向けは `docs/en/`（正典）、メンテナー向けは `docs/ja/`（英語追従不要）、索引は `docs/README.md`
 - Claude Code 設定: `.claude/`（`commands/`, `rules/`, `skills/`）
 
 ## Development Guidelines
 
-- 利用者向けドキュメント（`docs/en/`）は英語が正典、日本語版は追従。メンテナ向けドキュメント（`docs/ja/`）は日本語のみで可
+- 利用者向けドキュメント（`docs/en/`）は英語が正典、日本語版は追従。メンテナー向けドキュメント（`docs/ja/`）は日本語のみで可
 
 ## Workflow
 
@@ -48,6 +48,7 @@ pnpm build       # ビルド成功確認
    - ✅ Integration Tests (Node 24 / Node 26)
    - ✅ Documentation Quality（Markdown変更時）
    - ✅ PR Insights Labeler Self-Check
+   - ✅ Released Action Check (@v1)
    - ✅ Quality Gate
 
 CIチェックが失敗した場合は修正してから再度プッシュする。
@@ -67,7 +68,7 @@ CIチェックが失敗した場合は修正してから再度プッシュする
 - **Minor** (v1.0.0 → v1.1.0): 後方互換性のある新機能
 - **Major** (v1.0.0 → v2.0.0): 破壊的変更
 
-推奨は `/release` コマンド（自動化）。
+推奨は `/release` スキル（`.claude/skills/release/SKILL.md`、自動化）。
 
 ```bash
 /release patch            # バグフィックス

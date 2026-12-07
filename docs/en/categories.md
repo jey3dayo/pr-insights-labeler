@@ -131,13 +131,15 @@ PR Insights Labeler provides 9 default categories:
 
 #### Patterns
 
-- `**/*.config.js`, `**/*.config.ts` - Configuration files
-- `**/tsconfig.json`, `**/jsconfig.json` - TypeScript/JavaScript configs
-- `**/.eslintrc*`, `**/.prettierrc*` - Linter/formatter configs
+- `**/*.config.js`, `**/*.config.ts`, `**/*.config.mjs`, `**/*.config.cjs` - Configuration files
+- `**/tsconfig.json`, `**/jsconfig.json`, `**/tsconfig.*.json` - TypeScript/JavaScript configs
+- `**/.eslintrc*`, `**/.prettierrc*`, `**/.editorconfig`, `**/.prettierignore` - Linter/formatter configs
+- `**/prettier.config.*`, `**/eslint.config.*`, `**/.markdownlint-cli2.jsonc`, `**/.markdown-link-check.{json,jsonc}`, `**/.dependency-cruiser.*`, `**/.ncurc.*`, `**/knip.{json,jsonc}` - Tool configs
 - `**/vitest.config.*`, `**/vite.config.*` - Test/build configs
+- `**/pyproject.toml` - Python project config
 - `**/mise.toml` - Tool version manager config
 - `**/action.y?(a)ml` - GitHub Action metadata
-- `**/configs/**/*.{ts,js,json}` - Config directories
+- `**/configs/**/*.{ts,js,mjs,cjs,json}` - Config directories
 
 #### Use Cases
 

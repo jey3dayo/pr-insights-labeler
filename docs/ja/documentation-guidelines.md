@@ -22,7 +22,6 @@
 - `category/cicd` - CI/CD・GitHub Actions
 - `category/security` - セキュリティ・認証
 - `category/operations` - 運用・メンテナンス
-- `category/cc-sdd` - cc-sdd 関連ドキュメント
 
 ### 対象者タグ (`audience/`)
 
@@ -115,10 +114,10 @@ pr-insights-labeler/
 | ------------------------------------- | ----- | ------------------------------------------------------------------------- | ------------------------------------ | ---------- |
 | README.md                             | EN    | `category/documentation`, `audience/user`                                 | プロジェクト概要・使用方法           | ✅ 作成済  |
 | README.ja.md                          | JA    | `category/documentation`, `audience/user`                                 | プロジェクト概要・使用方法（日本語） | ✅ 作成済  |
-| docs/README.md                        | EN/JA | `category/documentation`, `audience/user`, `audience/developer`           | 言語別インデックス                   | ✅ 作成済  |
+| docs/README.md                        | EN/JA | `category/documentation`, `audience/user`, `audience/maintainer`          | 言語別インデックス                   | ✅ 作成済  |
 | AGENTS.md                             | JA    | `category/documentation`, `audience/developer`, `environment/development` | 開発・AI 協働ガイド                  | ✅ 作成済  |
 | docs/en/configuration.md              | EN    | `category/action`, `audience/user`, `audience/developer`                  | Action 設定ガイド                    | ✅ 作成済  |
-| docs/en/advanced-usage.md             | EN    | `category/action`, `audience/developer`                                   | 高度な使用例（英語）                 | ✅ 作成済  |
+| docs/en/advanced-usage.md             | EN    | `category/action`, `audience/developer`, `audience/user`                  | 高度な使用例（英語）                 | ✅ 作成済  |
 | docs/en/labeling-rules.md             | EN    | `category/documentation`, `audience/developer`, `audience/contributor`    | ラベル判定サマリ（英語）             | ✅ 作成済  |
 | docs/en/categories.md                 | EN    | `category/documentation`, `audience/developer`, `audience/maintainer`     | カテゴリラベル詳細                   | ✅ 作成済  |
 | docs/en/troubleshooting.md            | EN    | `category/operations`, `audience/user`, `audience/developer`              | トラブルシューティング（英語）       | ✅ 作成済  |
@@ -133,8 +132,6 @@ pr-insights-labeler/
 ### ステータス凡例
 
 - ✅ 作成済 - 整備・運用中です
-- 📝 計画中 - 今後作成予定です
-- ⏳ 随時更新 - cc-sdd ワークフローで随時更新されます
 
 ## 🔄 更新ルール
 
@@ -163,10 +160,7 @@ pr-insights-labeler/
 
 1. `README.ja.md`（日本語）を同じ構成で更新します
 2. セクションの順序を完全に一致させます
-3. アンカー ID を同期させます
-   - 日本語: `<a id="使用方法"></a>`
-   - ハイフン付き: `<a id="-使用方法"></a>`（GitHub の絵文字付き見出しの自動スラッグ対応）
-   - 英語: `<a id="usage"></a>`
+3. 見出しアンカーは手書きしません（README には `<a id="...">` アンカーは存在せず、GitHub の自動スラッグに任せます）
 4. 言語選択リンクが正しく機能するか確認します
 5. 両ファイルの行数が大きく乖離していないか確認します（±10% 以内を推奨します）
 

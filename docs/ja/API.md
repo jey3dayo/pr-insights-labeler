@@ -3,7 +3,7 @@
 **対象**: 開発者
 **タグ**: `category/api`, `audience/developer`, `environment/development`
 
-**言語**: 日本語（英語版は未整備）
+**言語**: 日本語のみ（メンテナー向け）
 
 PR Insights Labeler の入力・出力仕様、エラー種別、およびエラーファクトリーの多言語化（i18n）仕様をまとめたリファレンスです。
 
@@ -396,7 +396,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 
   size:
     thresholds:
-      small: 100
+      small: 200
       medium: 500
       large: 1000
   ```
@@ -1108,6 +1108,7 @@ const errorJa = createFileAnalysisError('src/test.ts');
 ```typescript
 createDiffError(
   source: 'local-git' | 'github-api' | 'both',
+  details?: string,
   customMessage?: string
 ): DiffError
 ```
@@ -1184,11 +1185,15 @@ const error3 = createPatternError('**/*.test.ts');
 ```
 src/locales/
 ├── en/
+│   ├── common.json    # 共通メッセージ (英語)
 │   ├── errors.json    # エラーメッセージ (英語)
+│   ├── labels.json    # ラベルメッセージ (英語)
 │   ├── logs.json      # ログメッセージ (英語)
 │   └── summary.json   # サマリーメッセージ (英語)
 └── ja/
+    ├── common.json    # 共通メッセージ (日本語)
     ├── errors.json    # エラーメッセージ (日本語)
+    ├── labels.json    # ラベルメッセージ (日本語)
     ├── logs.json      # ログメッセージ (日本語)
     └── summary.json   # サマリーメッセージ (日本語)
 ```
@@ -1345,7 +1350,7 @@ throw createConfigurationError('field', value);
 
 #### 1. 翻訳キーの命名規則
 
-- **名前空間**: `errors`、`logs`、`summary` を使用します
+- **名前空間**: `errors`、`logs`、`summary`、`labels`、`common` を使用します
 - **カテゴリ分け**: 関連するエラーをカテゴリ単位でまとめます
   - `configuration.*` - 設定エラー
   - `github.*` - GitHub API エラー
