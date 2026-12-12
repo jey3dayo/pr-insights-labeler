@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-12
+
+### ✨ Added
+
+- optional `pr_number` input: when the action runs from `workflow_dispatch`, it resolves that pull request from the GitHub API and analyzes it. Policy files are read from the base ref and the local checkout must match the PR head, the same trust boundary as `pull_request_target`. Behavior for other events is unchanged (#224)
+
+### 🔄 Changed
+
+- performance: measure file metrics in a single pass without spawning a `wc` subprocess (#218), skip GitHub API reads whose results are unused (#215), and evaluate directory exclusions once instead of repeatedly (#214)
+- consolidate label fetching and pull request context handling into shared utilities, with no change to behavior or error messages (#213)
+- update dependencies (vitest 5.1.2 and the npm minor/patch groups) and GitHub Actions (#200, #216, #220, #226, #227), and track the Node 26 line in mise (#228)
+- documentation: align action examples with v1.15.4, config precedence and large-file handling with the implementation, complete the `llms.txt` index, and fix stale references (#197, #201, #217, #225)
+
 ## [1.15.4] - 2026-11-25
 
 ### 🐛 Fixed
@@ -642,6 +655,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 [1.0.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.0
+[1.16.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.16.0
 [1.15.4]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.15.4
 [1.15.3]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.15.3
 [1.15.2]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.15.2
