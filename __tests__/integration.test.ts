@@ -359,6 +359,24 @@ describe('Integration Tests', () => {
       expect(issues.removeLabel.mock.calls.map(([params]) => params.name).sort()).toEqual(removed);
     });
 
+    it('keeps complexity labels when the file count limit skips all eligible files', async () => {
+      inputOverrides = { pr_files_limit: '1', risk_enabled: 'false' };
+      fs.writeFileSync(path.join(fixtureDir, 'guide.md'), '# Guide\n');
+      const issues = mockOctokit.rest.issues;
+      issues.listLabelsOnIssue.mockResolvedValue({
+        data: ['complexity/high', 'complexity/medium'].map(name => ({ name })),
+      });
+      mockListFilesSinglePage([
+        { filename: 'guide.md', additions: 1, deletions: 0, changes: 1, status: 'added' },
+        { filename: 'src/file.ts', additions: 50, deletions: 0, changes: 50, status: 'modified' },
+      ]);
+
+      await run();
+
+      expect(core.setFailed).not.toHaveBeenCalled();
+      expect(issues.removeLabel).not.toHaveBeenCalled();
+    });
+
     it('removes stale configured and default violation labels while preserving unrelated auto labels', async () => {
       inputOverrides = {
         large_files_label: 'quality/large-files',

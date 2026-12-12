@@ -275737,7 +275737,9 @@ function analyzePullRequest(context) {
             logInfoI18n('analysis.complexityFilesToAnalyze', { count: complexityFiles.length });
             if (complexityFiles.length === 0) {
                 logInfoI18n('analysis.complexitySkipped');
-                complexityMetrics = analysis.metrics.filesWithErrors.some(isComplexityFile) ? undefined : null;
+                const hasUnanalyzedComplexityFiles = analysis.metrics.filesWithErrors.some(isComplexityFile) ||
+                    analysis.metrics.filesSkippedByLimit.some(isComplexityFile);
+                complexityMetrics = hasUnanalyzedComplexityFiles ? undefined : null;
             }
             else {
                 const complexityResult = await complexityAnalyzer.analyzeFiles(complexityFiles, {
