@@ -203,7 +203,7 @@ export function applyLabelsStage(
         excludedAdditions: analysis.metrics.excludedAdditions,
         files: analysis.metrics.filesAnalyzed,
         filesForClassification: analysis.metrics.filesForClassification,
-        ...(complexityMetrics && { complexity: complexityMetrics }),
+        ...(complexityMetrics !== undefined && { complexity: complexityMetrics }),
       };
 
       const octokit = github.getOctokit(token);

@@ -51,6 +51,7 @@ Enable or disable the size, category, risk, and complexity checks with `size_ena
 - `risk/high` triggers when a monitored CI check fails or when a PR changes a core file (default `src/**`) without any recognized test files, with the corresponding checks enabled.
 - `risk/medium` triggers for configuration-heavy updates (e.g., `.github/workflows/**`, `package.json`, `tsconfig.json`, or any `config_files` glob).
 - When `risk.use_ci_status` is enabled, refactoring with reported success for all four monitored CI check types takes precedence over path-based risk rules. Other changes receive no risk label when none of the rules match.
+- When risk labeling is enabled and the current evaluation selects no label, the action removes any existing `risk/high` and `risk/medium` labels. Custom risk labels stay in place during this cleanup.
 - Configure the `risk` block in `.github/pr-labeler.yml`. See [Risk Labels](configuration.md#risk-labels) for the full rules.
 
 ## Complexity Labels (`complexity/*`)
@@ -60,6 +61,7 @@ Enable or disable the size, category, risk, and complexity checks with `size_ena
 - Defaults:
   - `15-29` → `complexity/medium`
   - `>= 30` → `complexity/high`
+- When complexity labeling is enabled, the action removes existing `complexity/medium` and `complexity/high` labels if the result is below the medium threshold or there are no files to analyze. Custom complexity labels stay in place during this cleanup.
 - Customize thresholds with `complexity_thresholds` input.
 
 ## Policy Violation Labels (`auto/*`)

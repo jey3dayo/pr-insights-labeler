@@ -275732,15 +275732,14 @@ function analyzePullRequest(context) {
         if (labelerConfig.complexity.enabled) {
             logInfoI18n('analysis.complexityAnalyzing');
             const complexityAnalyzer = createComplexityAnalyzer();
-            const complexityFiles = analysis.metrics.filesAnalyzed
-                .map(file => file.path)
-                .filter(filePath => {
-                const ext = external_node_path_.extname(filePath);
-                return labelerConfig.complexity.extensions.includes(ext);
-            });
+            const isComplexityFile = (filePath) => labelerConfig.complexity.extensions.includes(external_node_path_.extname(filePath));
+            const complexityFiles = analysis.metrics.filesAnalyzed.map(file => file.path).filter(isComplexityFile);
             logInfoI18n('analysis.complexityFilesToAnalyze', { count: complexityFiles.length });
             if (complexityFiles.length === 0) {
                 logInfoI18n('analysis.complexitySkipped');
+                const hasUnanalyzedComplexityFiles = analysis.metrics.filesWithErrors.some(isComplexityFile) ||
+                    analysis.metrics.filesSkippedByLimit.some(isComplexityFile);
+                complexityMetrics = hasUnanalyzedComplexityFiles ? undefined : null;
             }
             else {
                 const complexityResult = await complexityAnalyzer.analyzeFiles(complexityFiles, {
@@ -275768,7 +275767,7 @@ function analyzePullRequest(context) {
             files,
             analysis,
             hasViolations,
-            ...(complexityMetrics ? { complexityMetrics } : {}),
+            ...(complexityMetrics !== undefined ? { complexityMetrics } : {}),
         };
         return artifacts;
     })(), toAppError);
@@ -281915,9 +281914,13 @@ function calculateLabelDiff(decisions, currentLabels, policies, managedLabels = 
             toAdd.push(label);
         }
     }
-    const managedViolationLabels = new Set([...Object.values(label_defaults_VIOLATION_LABELS), ...managedLabels]);
+    const removableLabels = new Set([
+        ...Object.values(label_defaults_VIOLATION_LABELS),
+        ...managedLabels,
+        ...(decisions.labelsToRemoveByName ?? []),
+    ]);
     for (const currentLabel of currentLabels) {
-        if (managedViolationLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
+        if (removableLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
             if (!toRemove.includes(currentLabel)) {
                 toRemove.push(currentLabel);
             }
@@ -282125,6 +282128,7 @@ function getRiskAffectedFiles(files, config) {
 function decideLabels(metrics, config, violations, prContext, violationLabels) {
     const reasoning = [];
     const labelsToAdd = [];
+    const labelsToRemoveByName = [];
     if (config.size.enabled) {
         const sizeLabel = decideSizeLabel(metrics.totalAdditions, config.size.thresholds);
         labelsToAdd.push(sizeLabel);
@@ -282135,19 +282139,23 @@ function decideLabels(metrics, config, violations, prContext, violationLabels) {
             matchedFiles: metrics.files.map(f => f.path),
         });
     }
-    if (metrics.complexity && config.complexity.enabled) {
-        const complexityLabel = decideComplexityLabel(metrics.complexity.maxComplexity, config.complexity.thresholds);
-        if (complexityLabel) {
+    const complexity = metrics.complexity;
+    if (config.complexity.enabled && complexity !== undefined) {
+        const complexityLabel = complexity && decideComplexityLabel(complexity.maxComplexity, config.complexity.thresholds);
+        if (complexity && complexityLabel) {
             labelsToAdd.push(complexityLabel);
             const level = complexityLabel.split('/')[1];
             reasoning.push({
                 label: complexityLabel,
-                reason: i18n_t('labels', 'reasoning.complexity', { maxComplexity: metrics.complexity.maxComplexity, level }),
+                reason: i18n_t('labels', 'reasoning.complexity', { maxComplexity: complexity.maxComplexity, level }),
                 category: 'complexity',
-                matchedFiles: metrics.complexity.files
+                matchedFiles: complexity.files
                     .filter(f => f.complexity >= config.complexity.thresholds.medium)
                     .map(f => f.path),
             });
+        }
+        else {
+            labelsToRemoveByName.push(...Object.values(COMPLEXITY_LABELS));
         }
     }
     if (config.categoryLabeling.enabled) {
@@ -282175,6 +282183,9 @@ function decideLabels(metrics, config, violations, prContext, violationLabels) {
                 matchedFiles: riskFiles,
             });
         }
+        else {
+            labelsToRemoveByName.push(...Object.values(RISK_LABELS));
+        }
     }
     const violationLabelsResult = decideViolationLabels(violations, violationLabels);
     labelsToAdd.push(...violationLabelsResult.labels);
@@ -282183,6 +282194,7 @@ function decideLabels(metrics, config, violations, prContext, violationLabels) {
     return (0,index_cjs.ok)({
         labelsToAdd,
         labelsToRemove,
+        labelsToRemoveByName,
         reasoning,
     });
 }
@@ -282437,7 +282449,7 @@ function applyLabelsStage(context, artifacts) {
             excludedAdditions: analysis.metrics.excludedAdditions,
             files: analysis.metrics.filesAnalyzed,
             filesForClassification: analysis.metrics.filesForClassification,
-            ...(complexityMetrics && { complexity: complexityMetrics }),
+            ...(complexityMetrics !== undefined && { complexity: complexityMetrics }),
         };
         const octokit = getOctokit(token);
         const extendedPRContext = {

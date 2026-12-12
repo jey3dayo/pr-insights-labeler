@@ -20,7 +20,7 @@ export interface AnalysisArtifacts {
   files: DiffFile[];
   analysis: AnalysisResult;
   hasViolations: boolean;
-  complexityMetrics?: ComplexityMetrics;
+  complexityMetrics?: ComplexityMetrics | null;
   labelDecisions?: LabelDecisions;
   directoryDecisions?: LabelDecision[];
 }

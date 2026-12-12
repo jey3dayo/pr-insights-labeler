@@ -236,9 +236,12 @@ describe('Integration Tests', () => {
         fs.writeFileSync(path.join(fixtureDir, 'src/auth.ts'), 'export const value = 1;');
         mockListFilesSinglePage([
           { filename: 'src/auth.ts', additions: 50, deletions: 0, changes: 50, status: 'modified' },
+          { filename: 'src/auth.test.ts', additions: 10, deletions: 0, changes: 10, status: 'modified' },
         ]);
         const issues = mockOctokit.rest.issues;
-        issues.listLabelsOnIssue.mockResolvedValue({ data: [{ name: 'area:old' }, { name: 'size/large' }] });
+        issues.listLabelsOnIssue.mockResolvedValue({
+          data: ['area:old', 'size/large', 'risk/high', 'complexity/high'].map(name => ({ name })),
+        });
         issues.addLabels.mockRejectedValue({ status: 422 });
         const botComment = { id: 7, body: COMMENT_SIGNATURE, user: { type: 'Bot' } };
         mockOctokit.paginate.iterator.mockReturnValue([{ data: existing ? [botComment] : [] }]);
@@ -301,6 +304,79 @@ describe('Integration Tests', () => {
   });
 
   describe('Label Management', () => {
+    it.each([
+      {
+        name: 'both evaluations return no label',
+        risk: true,
+        complexity: true,
+        filename: 'src/file.ts',
+        removed: ['complexity/high', 'complexity/medium', 'risk/high', 'risk/medium'],
+      },
+      {
+        name: 'only risk is enabled',
+        risk: true,
+        complexity: false,
+        filename: 'src/file.ts',
+        removed: ['risk/high', 'risk/medium'],
+      },
+      {
+        name: 'only complexity is enabled and no files qualify',
+        risk: false,
+        complexity: true,
+        filename: 'docs/guide.md',
+        removed: ['complexity/high', 'complexity/medium'],
+      },
+      {
+        name: 'the only file eligible for complexity analysis could not be read',
+        risk: false,
+        complexity: true,
+        filename: 'src/missing.ts',
+        removed: [],
+      },
+    ])('removes only the expected stale labels when $name', async ({ risk, complexity, filename, removed }) => {
+      inputOverrides = { risk_enabled: String(risk), complexity_enabled: String(complexity) };
+      const issues = mockOctokit.rest.issues;
+      issues.listLabelsOnIssue.mockResolvedValue({
+        data: [
+          'complexity/high',
+          'complexity/medium',
+          'risk/high',
+          'risk/medium',
+          'complexity/high-priority',
+          'risk/high-priority',
+          'category/feature',
+          'size/small',
+        ].map(name => ({ name })),
+      });
+      mockListFilesSinglePage([
+        { filename, additions: 50, deletions: 0, changes: 50, status: 'modified' },
+        { filename: 'src/file.test.ts', additions: 10, deletions: 0, changes: 10, status: 'modified' },
+      ]);
+
+      await run();
+
+      expect(core.setFailed).not.toHaveBeenCalled();
+      expect(issues.removeLabel.mock.calls.map(([params]) => params.name).sort()).toEqual(removed);
+    });
+
+    it('keeps complexity labels when the file count limit skips all eligible files', async () => {
+      inputOverrides = { pr_files_limit: '1', risk_enabled: 'false' };
+      fs.writeFileSync(path.join(fixtureDir, 'guide.md'), '# Guide\n');
+      const issues = mockOctokit.rest.issues;
+      issues.listLabelsOnIssue.mockResolvedValue({
+        data: ['complexity/high', 'complexity/medium'].map(name => ({ name })),
+      });
+      mockListFilesSinglePage([
+        { filename: 'guide.md', additions: 1, deletions: 0, changes: 1, status: 'added' },
+        { filename: 'src/file.ts', additions: 50, deletions: 0, changes: 50, status: 'modified' },
+      ]);
+
+      await run();
+
+      expect(core.setFailed).not.toHaveBeenCalled();
+      expect(issues.removeLabel).not.toHaveBeenCalled();
+    });
+
     it('removes stale configured and default violation labels while preserving unrelated auto labels', async () => {
       inputOverrides = {
         large_files_label: 'quality/large-files',

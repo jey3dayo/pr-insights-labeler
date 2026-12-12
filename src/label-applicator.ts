@@ -77,9 +77,13 @@ function calculateLabelDiff(
     }
   }
 
-  const managedViolationLabels = new Set([...Object.values(VIOLATION_LABELS), ...managedLabels]);
+  const removableLabels = new Set([
+    ...Object.values(VIOLATION_LABELS),
+    ...managedLabels,
+    ...(decisions.labelsToRemoveByName ?? []),
+  ]);
   for (const currentLabel of currentLabels) {
-    if (managedViolationLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
+    if (removableLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
       if (!toRemove.includes(currentLabel)) {
         toRemove.push(currentLabel);
       }
