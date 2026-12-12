@@ -275,7 +275,68 @@ describe('Integration Tests', () => {
   });
 
   describe('Violation Detection', () => {
-    it('should complete successfully even with large PR', async () => {
+    beforeEach(() => {
+      vi.spyOn(core.summary, 'addRaw');
+      mockOctokit.paginate.iterator.mockReturnValue([{ data: [] }]);
+      mockOctokit.rest.issues.listLabelsOnIssue.mockResolvedValue({ data: [] });
+      mockOctokit.rest.issues.addLabels.mockResolvedValue({ data: [] });
+      mockOctokit.rest.issues.createComment.mockResolvedValue({ data: { id: 7 } });
+    });
+
+    afterEach(() => {
+      vi.mocked(core.summary.addRaw).mockRestore();
+      mockOctokit.paginate.iterator.mockReset();
+      mockOctokit.rest.issues.createComment.mockReset();
+    });
+
+    it.each([
+      { threshold: 'medium', dryRun: false, language: 'en', failed: true },
+      { threshold: 'large', dryRun: false, language: 'en', failed: false },
+      { threshold: 'medium', dryRun: true, language: 'ja', failed: true },
+    ])(
+      'reports a PR size gate only when it fails ($threshold, dry run: $dryRun)',
+      async ({ threshold, dryRun, language, failed }) => {
+        inputOverrides = { fail_on_pr_size: threshold, language, comment_on_pr: dryRun ? 'always' : 'auto' };
+        if (dryRun) {
+          mockOctokit.rest.repos.getContent.mockResolvedValueOnce({
+            data: { content: Buffer.from('runtime:\n  dry_run: true').toString('base64') },
+          });
+        }
+        mockListFilesSinglePage([
+          { filename: 'src/small.ts', additions: 200, deletions: 0, changes: 200, status: 'modified' },
+        ]);
+        const issues = mockOctokit.rest.issues;
+
+        await run();
+
+        expect(core.setOutput).toHaveBeenCalledWith('has_violations', 'false');
+        const markdown = vi.mocked(core.summary.addRaw).mock.calls.flat().join('');
+        const reason =
+          language === 'ja'
+            ? '`fail_on_pr_size` — PRサイズカテゴリは medium（失敗の閾値は medium 以上）です。'
+            : '`fail_on_pr_size` — PR size category is medium (failure threshold: medium or larger).';
+        if (failed) {
+          expect(core.setFailed).toHaveBeenCalled();
+          expect(markdown).toContain(reason);
+        } else {
+          expect(core.setFailed).not.toHaveBeenCalled();
+          expect(markdown).not.toContain('`fail_on_pr_size`');
+        }
+
+        if (dryRun || !failed) {
+          expect(issues.createComment).not.toHaveBeenCalled();
+          expect(issues.updateComment).not.toHaveBeenCalled();
+          expect(issues.deleteComment).not.toHaveBeenCalled();
+        } else {
+          expect(issues.createComment).toHaveBeenCalledWith(
+            expect.objectContaining({ body: expect.stringContaining(reason) }),
+          );
+        }
+      },
+    );
+
+    it('reports analysis violations without a failure reason when the gate is disabled', async () => {
+      inputOverrides = { pr_additions_limit: '500', language: 'en' };
       mockListFilesSinglePage([
         {
           filename: 'src/large.ts',
@@ -286,20 +347,48 @@ describe('Integration Tests', () => {
         },
       ]);
 
-      mockOctokit.rest.issues.listLabelsOnIssue.mockResolvedValue({
-        data: [],
-      });
-
-      mockOctokit.rest.issues.listComments.mockResolvedValue({
-        data: [],
-      });
-
-      mockOctokit.rest.issues.addLabels.mockResolvedValue({ data: [] });
-      mockOctokit.rest.issues.createComment.mockResolvedValue({ data: {} });
-
       await run();
 
       expect(core.setFailed).not.toHaveBeenCalled();
+      expect(core.setOutput).toHaveBeenCalledWith('has_violations', 'true');
+      expect(mockOctokit.rest.issues.createComment).toHaveBeenCalledWith(
+        expect.objectContaining({ body: expect.not.stringContaining('Quality Gate Failures') }),
+      );
+      expect(vi.mocked(core.summary.addRaw).mock.calls.flat().join('')).not.toContain('Quality Gate Failures');
+    });
+
+    it('reports measured values and limits for failed gates', async () => {
+      inputOverrides = {
+        language: 'en',
+        fail_on_large_files: 'true',
+        fail_on_too_many_files: 'true',
+        fail_on_pr_size: 'large',
+        file_size_limit: '20B',
+        file_lines_limit: '1',
+        pr_files_limit: '1',
+        pr_additions_limit: '100',
+      };
+      mockListFilesSinglePage([
+        { filename: 'src/small.ts', additions: 75, deletions: 0, changes: 75, status: 'modified' },
+        { filename: 'src/large.ts', additions: 75, deletions: 0, changes: 75, status: 'modified' },
+      ]);
+
+      await run();
+
+      expect(core.setFailed).toHaveBeenCalled();
+      expect(core.setOutput).toHaveBeenCalledWith('has_violations', 'true');
+      const markdown = vi.mocked(core.summary.addRaw).mock.calls.flat().join('');
+      for (const reason of [
+        '`fail_on_large_files` — A file measures 49 bytes (limit: 20).',
+        '`fail_on_large_files` — A file has at least 2 lines (limit: 1).',
+        '`fail_on_too_many_files` — Changed file count is 2 (limit: 1).',
+        '`fail_on_pr_size` — Added line count is 150 (limit: 100).',
+      ]) {
+        expect(markdown).toContain(reason);
+        expect(mockOctokit.rest.issues.createComment).toHaveBeenCalledWith(
+          expect.objectContaining({ body: expect.stringContaining(reason) }),
+        );
+      }
     });
   });
 

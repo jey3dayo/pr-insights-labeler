@@ -1,7 +1,7 @@
-import type { FailureEvaluationInput } from '../../failure-evaluator.js';
+import type { FailureEvaluationInput, GateFailure } from '../../failure-evaluator.js';
 import { evaluateFailureConditions } from '../../failure-evaluator.js';
 
-export function evaluatePRFailures(input: FailureEvaluationInput): string[] {
+export function evaluatePRFailures(input: FailureEvaluationInput): GateFailure[] {
   return evaluateFailureConditions(input);
 }
 

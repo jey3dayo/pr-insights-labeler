@@ -4,6 +4,7 @@ import { errAsync, okAsync, Result, ResultAsync } from 'neverthrow';
 import { logDebug, logInfo, logWarning } from '../actions-io';
 import type { LabelDecision } from '../directory-labeler/decision-engine';
 import { ensureError } from '../errors/index.js';
+import type { GateFailure } from '../failure-evaluator.js';
 import { t } from '../i18n.js';
 import type { ComplexityConfig, ComplexityMetrics } from '../labeler-types';
 import {
@@ -12,6 +13,7 @@ import {
   formatBestPractices,
   formatExcludedFiles,
   formatFileDetails,
+  formatGateFailures,
   formatImprovementActions,
   formatLabelFileGroups,
   formatSummaryBasicMetrics,
@@ -34,6 +36,7 @@ export interface SummaryWriteResult {
 }
 
 export interface SummaryWriteOptions {
+  gateFailures?: readonly GateFailure[];
   dryRun?: { directoryLabels: LabelDecision[] };
   disabledFeatures?: string[];
   title?: string;
@@ -56,6 +59,7 @@ function buildSummaryMarkdown(
       if (options?.dryRun) {
         markdown += `> **${t('summary', 'dryRun.notice')}**\n\n`;
       }
+      markdown += formatGateFailures(options?.gateFailures ?? []);
       markdown += formatSummaryBasicMetrics(analysis.metrics);
 
       if (options?.dryRun) {

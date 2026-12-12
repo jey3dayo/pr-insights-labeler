@@ -2,9 +2,19 @@
   "comment": {
     "headerViolation": "PRサイズチェック - 大規模なPRを検出",
     "headerPassed": "PRサイズチェック合格",
+    "headerFailed": "PR品質チェック失敗",
     "analysisErrors": "分析エラー",
     "filesNotAnalyzed": "一部のファイルを分析できませんでした:",
     "andMore": "...他{{count}}件",
     "footer": "[PR Insights Labeler](https://github.com/jey3dayo/pr-insights-labeler)により生成"
+  },
+  "gateFailures": {
+    "title": "品質ゲートの失敗理由",
+    "fileSize": "ファイルのサイズは {{actual}} バイト（上限は {{limit}} バイト）です。",
+    "fileLines": "ファイルの行数は少なくとも {{actual}} 行（上限は {{limit}} 行）です。",
+    "fileCount": "PRで変更されたファイルは {{actual}} 件（上限は {{limit}} 件）です。",
+    "additions": "PRの追加行数は {{actual}} 行（上限は {{limit}} 行）です。",
+    "prSize": "PRサイズカテゴリは {{size}}（失敗の閾値は {{threshold}} 以上）です。",
+    "labelPresent": "PRに設定済みのラベル「{{label}}」が付いています。"
   }
 }
