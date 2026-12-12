@@ -36,18 +36,3 @@ export function hasProperty<TKey extends PropertyKey>(
 ): value is Record<TKey, unknown> & Record<PropertyKey, unknown> {
   return isObject(value) && key in value;
 }
-
-export function isConfigurationError(
-  value: unknown,
-): value is { type: 'ConfigurationError'; field: string; value: unknown; message: string } {
-  return (
-    isObject(value) &&
-    hasProperty(value, 'type') &&
-    value.type === 'ConfigurationError' &&
-    hasProperty(value, 'field') &&
-    isString(value.field) &&
-    hasProperty(value, 'value') &&
-    hasProperty(value, 'message') &&
-    isString(value.message)
-  );
-}

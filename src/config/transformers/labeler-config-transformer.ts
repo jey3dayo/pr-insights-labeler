@@ -1,84 +1,68 @@
-import { err, ok, type Result } from 'neverthrow';
+import { Result } from 'neverthrow';
 
 import { type ConfigurationError } from '../../errors/index.js';
 import type { LabelerConfig } from '../../labeler-types.js';
+import { DEFAULT_LABELER_CONFIG } from '../../labeler-types.js';
 import { collectUnknownKeys, validateObjectInput } from '../../utils/config-transformer-utils.js';
 import {
-  assignIfDefined,
-  getOptionalField,
-  KNOWN_FIELD_NAMES,
+  createFieldReader,
   parseCategoriesField,
   parseComplexityField,
+  parseLabelsField,
   parseLanguageField,
   parseRiskField,
+  parseRuntimeField,
   parseSizeField,
-  parseSummaryField,
 } from './labeler-config-parsers.js';
 
-const KNOWN_KEYS = Object.values(KNOWN_FIELD_NAMES);
+const KNOWN_KEYS = [...Object.keys(DEFAULT_LABELER_CONFIG), 'language', 'summary'];
 
-export interface LabelerConfigTransformResult {
+interface LabelerConfigTransformResult {
   config: Partial<LabelerConfig>;
   warnings: string[];
 }
 
-export function parseLabelerConfig(config: unknown): Result<LabelerConfigTransformResult, ConfigurationError> {
-  const objectValidation = validateObjectInput(config, 'root');
-  if (objectValidation.isErr()) {
-    return err(objectValidation.error);
-  }
+export interface LabelerConfigValidationError extends ConfigurationError {
+  warnings?: string[];
+  dryRun?: boolean;
+}
 
-  const source = objectValidation.value;
-  const normalized: Partial<LabelerConfig> = {};
-  const warnings: string[] = [];
+export function parseLabelerConfig(
+  config: unknown,
+): Result<LabelerConfigTransformResult, LabelerConfigValidationError> {
+  return validateObjectInput(config, 'root').andThen(source => {
+    const fields = createFieldReader();
+    const runtime = parseRuntimeField(source['runtime'], fields);
+    const summary = fields.record(source['summary'], 'summary');
+    const title = fields.string(summary?.['title'], 'summary.title');
+    const categoryLabeling = fields.record(source['categoryLabeling'], 'categoryLabeling');
+    const categoryEnabled = fields.boolean(categoryLabeling?.['enabled'], 'categoryLabeling.enabled');
+    const exclude = fields.record(source['exclude'], 'exclude');
+    const additional = fields.strings(exclude?.['additional'], 'exclude.additional');
+    const risk = parseRiskField(source['risk'], fields);
+    const labels = parseLabelsField(source['labels'], fields);
 
-  const languageResult = parseLanguageField(source[KNOWN_FIELD_NAMES.LANGUAGE]);
-  if (languageResult.isErr()) {
-    return err(languageResult.error);
-  }
-  assignIfDefined(normalized, 'language', languageResult.value);
-
-  const summaryResult = parseSummaryField(source[KNOWN_FIELD_NAMES.SUMMARY]);
-  if (summaryResult.isErr()) {
-    return err(summaryResult.error);
-  }
-  assignIfDefined(normalized, 'summary', summaryResult.value);
-
-  const sizeResult = parseSizeField(source[KNOWN_FIELD_NAMES.SIZE]);
-  if (sizeResult.isErr()) {
-    return err(sizeResult.error);
-  }
-  assignIfDefined(normalized, 'size', sizeResult.value);
-
-  const complexityResult = parseComplexityField(source[KNOWN_FIELD_NAMES.COMPLEXITY]);
-  if (complexityResult.isErr()) {
-    return err(complexityResult.error);
-  }
-  assignIfDefined(normalized, 'complexity', complexityResult.value);
-
-  const categoriesResult = parseCategoriesField(source[KNOWN_FIELD_NAMES.CATEGORIES]);
-  if (categoriesResult.isErr()) {
-    return err(categoriesResult.error);
-  }
-  assignIfDefined(normalized, 'categories', categoriesResult.value);
-
-  const riskResult = parseRiskField(source[KNOWN_FIELD_NAMES.RISK]);
-  if (riskResult.isErr()) {
-    return err(riskResult.error);
-  }
-  assignIfDefined(normalized, 'risk', riskResult.value);
-
-  assignIfDefined(
-    normalized,
-    'categoryLabeling',
-    getOptionalField<LabelerConfig['categoryLabeling']>(source, KNOWN_FIELD_NAMES.CATEGORY_LABELING),
-  );
-  assignIfDefined(normalized, 'exclude', getOptionalField<LabelerConfig['exclude']>(source, KNOWN_FIELD_NAMES.EXCLUDE));
-  assignIfDefined(normalized, 'labels', getOptionalField<LabelerConfig['labels']>(source, KNOWN_FIELD_NAMES.LABELS));
-  assignIfDefined(normalized, 'runtime', getOptionalField<LabelerConfig['runtime']>(source, KNOWN_FIELD_NAMES.RUNTIME));
-
-  const unknownKeyWarnings = collectUnknownKeys(source, KNOWN_KEYS);
-  warnings.push(...unknownKeyWarnings);
-
-  return ok({ config: normalized, warnings });
+    return Result.combine([
+      parseLanguageField(source['language'], fields),
+      parseSizeField(source['size'], fields),
+      parseComplexityField(source['complexity'], fields),
+      parseCategoriesField(source['categories'], fields),
+    ])
+      .map(([language, size, complexity, categories]) => ({
+        config: {
+          ...(language !== undefined && { language }),
+          ...(title !== undefined && { summary: { title } }),
+          size,
+          complexity,
+          ...(categories !== undefined && { categories }),
+          ...(categoryEnabled !== undefined && { categoryLabeling: { enabled: categoryEnabled } }),
+          ...(additional !== undefined && { exclude: { additional } }),
+          risk,
+          labels,
+          runtime,
+        },
+        warnings: [...fields.warnings, ...collectUnknownKeys(source, KNOWN_KEYS)],
+      }))
+      .mapErr(error => ({ ...error, warnings: fields.warnings, dryRun: runtime.dry_run }));
+  });
 }

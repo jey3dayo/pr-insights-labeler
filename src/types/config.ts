@@ -7,7 +7,7 @@ export interface CategoryConfig {
   label: string;
   patterns: string[];
   exclude?: string[];
-  display_name?: DisplayName;
+  display_name?: Partial<DisplayName>;
 }
 
 export interface AnalysisOptions {

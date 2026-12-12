@@ -447,6 +447,8 @@ You can customize PR Insights Labeler behavior by creating `.github/pr-labeler.y
 
 The action always uses workflow inputs for the size, complexity, category, and risk enable flags and for label thresholds. Use the [`size_thresholds` input](#size-labels-size_thresholds) and [`complexity_thresholds` input](#complexity-labels-complexity_thresholds) to change label thresholds. This file defines settings such as categories, risk paths, label policies, and the language used when the `language` input is omitted.
 
+When a YAML field has the wrong type, the action warns with the field path and expected type, uses the default for that field, and keeps other valid settings. If a threshold default conflicts with a neighboring threshold, that neighbor also uses its default to keep thresholds in ascending order. The action skips unusable category rules and uses the built-in categories if every supplied rule is malformed. An explicitly empty category list disables category rules.
+
 ### File Structure
 
 See the [Category Guide](categories.md) for detailed information about default categories and custom category creation.
@@ -515,6 +517,8 @@ runtime:
 ```
 
 Set `runtime.dry_run: true` in `.github/pr-labeler.yml` to preview label decisions without changing the repository. The action skips label creation, addition, and removal for both built-in and directory labels. It also skips creating, updating, and deleting PR comments, regardless of `comment_on_pr`. With `enable_summary: "true"`, the [Summary](advanced-usage.md#summary-only-mode) shows the planned labels and reasons. Analysis, outputs, and failure checks still run.
+
+Use the YAML booleans `true` and `false` for `runtime.dry_run`. A value of the wrong type, including `"true"` or `"false"`, triggers a warning and enables dry run. Omitting the field allows writes by default.
 
 `labels.create_missing` is parsed but has no effect on label application. See [Label Auto-Creation](labeling-rules.md#label-auto-creation) for how each labeling path handles missing labels.
 

@@ -212,12 +212,28 @@ describe('Integration Tests', () => {
     });
 
     it.each([
-      { directory: 'configured', mode: 'always', existing: false, language: 'en' },
-      { directory: 'missing', mode: 'always', existing: true, language: 'ja' },
-      { directory: 'disabled', mode: 'auto', existing: true, language: 'en' },
+      { directory: 'configured', mode: 'always', existing: false, language: 'en', dryRunYaml: 'true' },
+      { directory: 'missing', mode: 'always', existing: true, language: 'ja', dryRunYaml: 'true' },
+      { directory: 'disabled', mode: 'auto', existing: true, language: 'en', dryRunYaml: 'true' },
+      {
+        directory: 'configured',
+        mode: 'always',
+        existing: true,
+        language: 'en',
+        dryRunYaml: '"true"',
+        otherYaml: '\nrisk:\n  use_ci_status: "yes"',
+      },
+      {
+        directory: 'configured',
+        mode: 'always',
+        existing: false,
+        language: 'en',
+        dryRunYaml: '"false"',
+        otherYaml: '\nsize:\n  thresholds:\n    small: -1',
+      },
     ])(
-      'previews labels without writes ($directory, $mode, existing comment: $existing)',
-      async ({ directory, mode, existing, language }) => {
+      'previews labels without writes ($directory, $mode, existing comment: $existing, dry_run: $dryRunYaml)',
+      async ({ directory, mode, existing, language, dryRunYaml, otherYaml = '' }) => {
         vi.stubEnv('GITHUB_EVENT_NAME', 'pull_request');
         const configPath = path.join(fixtureDir, 'directory-labeler.yml');
         if (directory === 'configured') {
@@ -231,7 +247,7 @@ describe('Integration Tests', () => {
           language,
         };
         mockOctokit.rest.repos.getContent.mockResolvedValueOnce({
-          data: { content: Buffer.from('runtime:\n  dry_run: true').toString('base64') },
+          data: { content: Buffer.from(`runtime:\n  dry_run: ${dryRunYaml}${otherYaml}`).toString('base64') },
         });
         fs.writeFileSync(path.join(fixtureDir, 'src/auth.ts'), 'export const value = 1;');
         mockListFilesSinglePage([

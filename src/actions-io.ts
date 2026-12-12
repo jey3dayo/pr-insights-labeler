@@ -237,15 +237,17 @@ export function logInfoI18n(key: string, params?: Record<string, unknown>): void
   core.info(message);
 }
 
-export function logWarningI18n(key: string, params?: Record<string, unknown>): void {
+export function formatWarningI18n(key: string, params?: Record<string, unknown>): string {
   if (!isInitialized()) {
     const template = Object.entries(logsEn.initialization).find(([name]) => key === `initialization.${name}`)?.[1];
     const message = template?.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(params?.[name] ?? ''));
-    logWarning(message ?? formatFallbackMessage(key, params));
-    return;
+    return message ?? formatFallbackMessage(key, params);
   }
-  const message = t('logs', key, params);
-  core.warning(message);
+  return t('logs', key, params);
+}
+
+export function logWarningI18n(key: string, params?: Record<string, unknown>): void {
+  logWarning(formatWarningI18n(key, params));
 }
 
 export function logErrorI18n(key: string, params?: Record<string, unknown>): void {

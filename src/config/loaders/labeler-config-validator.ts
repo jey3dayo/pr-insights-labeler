@@ -1,15 +1,18 @@
+import * as core from '@actions/core';
 import { ResultAsync } from 'neverthrow';
 
-import { type ConfigurationError } from '../../errors/index.js';
 import type { LabelerConfig } from '../../labeler-types.js';
 import { DEFAULT_LABELER_CONFIG } from '../../labeler-types.js';
 import { validateConfigWithTransformerAsync } from '../../utils/config-validation-utils.js';
-import { parseLabelerConfig } from '../transformers/labeler-config-transformer.js';
+import { type LabelerConfigValidationError, parseLabelerConfig } from '../transformers/labeler-config-transformer.js';
 
-export function validateLabelerConfig(config: unknown): ResultAsync<LabelerConfig, ConfigurationError> {
-  return validateConfigWithTransformerAsync(config, parseLabelerConfig).map(normalizedConfig =>
-    mergeWithDefaults(normalizedConfig),
-  );
+export function validateLabelerConfig(config: unknown): ResultAsync<LabelerConfig, LabelerConfigValidationError> {
+  return validateConfigWithTransformerAsync(config, parseLabelerConfig)
+    .map(mergeWithDefaults)
+    .mapErr(error => {
+      error.warnings?.forEach(message => core.warning(message));
+      return error;
+    });
 }
 
 function mergeSizeThresholds(userConfig: Partial<LabelerConfig>): LabelerConfig['size']['thresholds'] {
