@@ -288,13 +288,34 @@ describe('GitHub Actions I/O (summary)', () => {
         expect(spy).toHaveBeenCalledWith(expect.stringContaining('Invalid JSON'));
       });
 
-      it('should fallback when i18n not initialized', () => {
+      it('reports the configuration load failure in English before i18n is initialized', () => {
         resetI18n();
-        const spy = vi.mocked(core.warning);
 
-        logWarningI18n('initialization.i18nFailed');
+        logWarningI18n('initialization.configLoadFailed', { message: 'Invalid size thresholds' });
 
-        expect(spy).toHaveBeenCalledWith('initialization.i18nFailed');
+        expect(core.warning).toHaveBeenCalledWith(
+          'Failed to load configuration file: Invalid size thresholds. Using default configuration.',
+        );
+      });
+
+      it('reports the missing base SHA in English before i18n is initialized', () => {
+        resetI18n();
+
+        logWarningI18n('initialization.policyConfigBaseShaMissing');
+
+        expect(core.warning).toHaveBeenCalledWith(
+          'pull_request_target / workflow_dispatch detected but base SHA is unavailable: loading labeler configuration from the default branch',
+        );
+      });
+
+      it('reports a failed i18n initialization in English', () => {
+        resetI18n();
+
+        logWarningI18n('initialization.i18nFailed', { message: 'Invalid resource' });
+
+        expect(core.warning).toHaveBeenCalledWith(
+          'Failed to initialize i18n: Invalid resource. Falling back to English.',
+        );
       });
     });
 

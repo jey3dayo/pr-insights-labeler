@@ -134,13 +134,18 @@ function parseFailureConditions(
   inputs: ActionInputStrings,
   sizeEnabled: boolean,
 ): Result<FailureConditionInputs, ConfigurationError | ParseError> {
-  const failOnLargeFilesRaw = inputs.fail_on_large_files ?? '';
-  const failOnTooManyFilesRaw = inputs.fail_on_too_many_files ?? '';
-  const failOnPrSizeRaw = inputs.fail_on_pr_size ?? '';
-
-  const failOnLargeFiles = failOnLargeFilesRaw.trim() !== '' ? parseBoolean(failOnLargeFilesRaw) === true : false;
-  const failOnTooManyFiles = failOnTooManyFilesRaw.trim() !== '' ? parseBoolean(failOnTooManyFilesRaw) === true : false;
-  const failOnPrSize = failOnPrSizeRaw.trim() !== '' ? failOnPrSizeRaw.trim() : '';
+  const failOnLargeFiles = parseBooleanStrict(inputs.fail_on_large_files?.trim() || 'false', 'fail_on_large_files');
+  if (failOnLargeFiles.isErr()) {
+    return err(failOnLargeFiles.error);
+  }
+  const failOnTooManyFiles = parseBooleanStrict(
+    inputs.fail_on_too_many_files?.trim() || 'false',
+    'fail_on_too_many_files',
+  );
+  if (failOnTooManyFiles.isErr()) {
+    return err(failOnTooManyFiles.error);
+  }
+  const failOnPrSize = inputs.fail_on_pr_size?.trim() ?? '';
 
   const validSizes = ['', 'small', 'medium', 'large', 'xlarge', 'xxlarge'];
   if (!validSizes.includes(failOnPrSize)) {
@@ -159,7 +164,7 @@ function parseFailureConditions(
     );
   }
 
-  return ok({ failOnLargeFiles, failOnTooManyFiles, failOnPrSize });
+  return ok({ failOnLargeFiles: failOnLargeFiles.value, failOnTooManyFiles: failOnTooManyFiles.value, failOnPrSize });
 }
 
 export function normalizeActionInputStrings(

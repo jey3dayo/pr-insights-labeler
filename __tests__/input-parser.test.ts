@@ -79,6 +79,9 @@ describe('parseActionInputs', () => {
       expect(parsed.fileLinesLimit).toBe(1000);
       expect(parsed.fileLinesLimitEnabled).toBe(true);
       expect(parsed.prAdditionsLimitEnabled).toBe(true);
+      expect(parsed.failOnLargeFiles).toBe(false);
+      expect(parsed.failOnTooManyFiles).toBe(false);
+      expect(parsed.failOnPrSize).toBe('');
       expect(parsed.prFilesLimitEnabled).toBe(true);
       expect(parsed.sizeEnabled).toBe(true);
       expect(parsed.complexityEnabled).toBe(false);
@@ -224,6 +227,38 @@ describe('parseActionInputs', () => {
         return;
       }
       expect(result.value.language).toBe('ja');
+    });
+  });
+
+  describe('failure conditions', () => {
+    it.each([
+      [' True ', true],
+      ['1', true],
+      ['Yes', true],
+      ['ON', true],
+      [' False ', false],
+      ['0', false],
+      ['No', false],
+      ['OFF', false],
+      [' ', false],
+    ])('parses %j for both boolean failure conditions', (value, expected) => {
+      mockGetInput.mockImplementation(buildInputs({ fail_on_large_files: value, fail_on_too_many_files: value }));
+
+      expect(parseActionInputs()).toMatchObject({
+        value: { failOnLargeFiles: expected, failOnTooManyFiles: expected },
+      });
+    });
+
+    it.each(['fail_on_large_files', 'fail_on_too_many_files', 'fail_on_pr_size'])('rejects invalid %s', field => {
+      mockGetInput.mockImplementation(buildInputs({ [field]: 'ture' }));
+
+      expect(parseActionInputs()).toMatchObject({ error: { type: 'ConfigurationError', field, value: 'ture' } });
+    });
+
+    it('parses a size threshold with surrounding whitespace', () => {
+      mockGetInput.mockImplementation(buildInputs({ fail_on_pr_size: ' xxlarge ' }));
+
+      expect(parseActionInputs()).toMatchObject({ value: { failOnPrSize: 'xxlarge' } });
     });
   });
 

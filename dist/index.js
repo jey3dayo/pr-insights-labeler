@@ -270132,6 +270132,7 @@ function resolvePolicyConfigRef(eventName, prContext) {
 
 
 
+
 function getEnvVar(key) {
     return process.env[key];
 }
@@ -270276,7 +270277,9 @@ function logInfoI18n(key, params) {
 }
 function logWarningI18n(key, params) {
     if (!isInitialized()) {
-        actions_io_logWarning(formatFallbackMessage(key, params));
+        const template = Object.entries(logs_namespaceObject.initialization).find(([name]) => key === `initialization.${name}`)?.[1];
+        const message = template?.replace(/\{\{(\w+)\}\}/g, (_, name) => String(params?.[name] ?? ''));
+        actions_io_logWarning(message ?? formatFallbackMessage(key, params));
         return;
     }
     const message = i18n_t('logs', key, params);
@@ -280721,7 +280724,7 @@ function parseBoolean(value) {
     const normalized = value.trim().toLowerCase();
     return ['true', '1', 'yes', 'on'].includes(normalized);
 }
-function parseBooleanStrict(value) {
+function parseBooleanStrict(value, field = 'boolean') {
     const normalized = value.trim().toLowerCase();
     if (['true', '1', 'yes', 'on'].includes(normalized)) {
         return (0,index_cjs.ok)(true);
@@ -280729,7 +280732,7 @@ function parseBooleanStrict(value) {
     if (['false', '0', 'no', 'off'].includes(normalized)) {
         return (0,index_cjs.ok)(false);
     }
-    return (0,index_cjs/* err */._q)(factories_createConfigurationError('boolean', value, `Invalid boolean value: "${value}". Allowed values: true/false/1/0/yes/no/on/off`));
+    return (0,index_cjs/* err */._q)(factories_createConfigurationError(field, value, `Invalid boolean value: "${value}". Allowed values: true/false/1/0/yes/no/on/off`));
 }
 function parseCommentMode(value) {
     const normalized = value.trim().toLowerCase();
@@ -280885,12 +280888,15 @@ function parseFeatureFlags(inputs) {
     });
 }
 function parseFailureConditions(inputs, sizeEnabled) {
-    const failOnLargeFilesRaw = inputs.fail_on_large_files ?? '';
-    const failOnTooManyFilesRaw = inputs.fail_on_too_many_files ?? '';
-    const failOnPrSizeRaw = inputs.fail_on_pr_size ?? '';
-    const failOnLargeFiles = failOnLargeFilesRaw.trim() !== '' ? parseBoolean(failOnLargeFilesRaw) === true : false;
-    const failOnTooManyFiles = failOnTooManyFilesRaw.trim() !== '' ? parseBoolean(failOnTooManyFilesRaw) === true : false;
-    const failOnPrSize = failOnPrSizeRaw.trim() !== '' ? failOnPrSizeRaw.trim() : '';
+    const failOnLargeFiles = parseBooleanStrict(inputs.fail_on_large_files?.trim() || 'false', 'fail_on_large_files');
+    if (failOnLargeFiles.isErr()) {
+        return (0,index_cjs/* err */._q)(failOnLargeFiles.error);
+    }
+    const failOnTooManyFiles = parseBooleanStrict(inputs.fail_on_too_many_files?.trim() || 'false', 'fail_on_too_many_files');
+    if (failOnTooManyFiles.isErr()) {
+        return (0,index_cjs/* err */._q)(failOnTooManyFiles.error);
+    }
+    const failOnPrSize = inputs.fail_on_pr_size?.trim() ?? '';
     const validSizes = ['', 'small', 'medium', 'large', 'xlarge', 'xxlarge'];
     if (!validSizes.includes(failOnPrSize)) {
         return (0,index_cjs/* err */._q)(factories_createConfigurationError('fail_on_pr_size', failOnPrSize, `Invalid fail_on_pr_size value. Valid values: ${validSizes.join(', ')}`));
@@ -280898,7 +280904,7 @@ function parseFailureConditions(inputs, sizeEnabled) {
     if (failOnPrSize !== '' && !sizeEnabled) {
         return (0,index_cjs/* err */._q)(factories_createConfigurationError('fail_on_pr_size', failOnPrSize, 'fail_on_pr_size requires size_enabled to be true'));
     }
-    return (0,index_cjs.ok)({ failOnLargeFiles, failOnTooManyFiles, failOnPrSize });
+    return (0,index_cjs.ok)({ failOnLargeFiles: failOnLargeFiles.value, failOnTooManyFiles: failOnTooManyFiles.value, failOnPrSize });
 }
 function normalizeActionInputStrings(inputs) {
     const fileLimitsResult = parseFileLimits(inputs);
