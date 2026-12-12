@@ -38,7 +38,8 @@ function handleDraft(context: InitializationArtifacts): ResultAsync<void, AppErr
       if (context.config.enableSummary) {
         const title = t('summary', 'draftPr.title');
         const message = t('summary', 'draftPr.message');
-        const summaryResult = await writeSummary(`## ⏭️ ${title}\n\n${message}`);
+        const notice = context.labelerConfig.runtime.dry_run ? `> **${t('summary', 'dryRun.notice')}**\n\n` : '';
+        const summaryResult = await writeSummary(`## ⏭️ ${title}\n\n${notice}${message}`);
         if (summaryResult.isErr()) {
           logWarningI18n('draft.summaryWriteFailed', { message: summaryResult.error.message });
         } else {

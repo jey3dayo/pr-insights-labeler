@@ -19,7 +19,8 @@ export function finalizeAction(
       const { token, prContext, config, labelerConfig } = context;
       const { analysis, hasViolations, complexityMetrics, labelDecisions } = artifacts;
 
-      if (config.commentOnPr !== 'never') {
+      const dryRun = labelerConfig.runtime.dry_run;
+      if (!dryRun && config.commentOnPr !== 'never') {
         logInfoI18n('comment.managing');
         const commentResult = await manageComment(
           analysis,
@@ -45,7 +46,7 @@ export function finalizeAction(
         (config.failOnLargeFiles && (config.fileSizeLimitEnabled || config.fileLinesLimitEnabled)) ||
         (config.failOnTooManyFiles && config.prFilesLimitEnabled) ||
         config.failOnPrSize !== '' ||
-        (config.enableSummary && !labelDecisions?.reasoning?.length);
+        (config.enableSummary && !dryRun && !labelDecisions?.reasoning?.length);
       const appliedLabels = needsLabels
         ? await getCurrentPRLabels(token, {
             owner: prContext.owner,
@@ -90,6 +91,7 @@ export function finalizeAction(
           {
             disabledFeatures,
             appliedLabels,
+            ...(dryRun ? { dryRun: { directoryLabels: artifacts.directoryDecisions ?? [] } } : {}),
             ...(labelDecisions?.reasoning ? { reasoning: labelDecisions.reasoning } : {}),
             ...(labelerConfig.summary?.title ? { title: labelerConfig.summary.title } : {}),
           },

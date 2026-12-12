@@ -7,6 +7,7 @@ import * as github from '@actions/github';
 import { okAsync } from 'neverthrow';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { COMMENT_SIGNATURE } from '../src/comment-manager';
 import { run } from '../src/index';
 import type { ComplexityMetrics } from '../src/labeler-types';
 
@@ -29,6 +30,7 @@ vi.mock('../src/complexity-analyzer', () => ({
 }));
 
 const mockOctokit = {
+  paginate: { iterator: vi.fn() },
   rest: {
     pulls: {
       listFiles: vi.fn(),
@@ -37,9 +39,11 @@ const mockOctokit = {
     issues: {
       addLabels: vi.fn(),
       removeLabel: vi.fn(),
+      createLabel: vi.fn(),
       listLabelsOnIssue: vi.fn(),
       createComment: vi.fn(),
       updateComment: vi.fn(),
+      deleteComment: vi.fn(),
       listComments: vi.fn(),
     },
     repos: {
@@ -75,9 +79,11 @@ const FIXTURE_FILENAMES = ['small.ts', 'large.ts', 'file.ts', 'feature.ts'];
 describe('Integration Tests', () => {
   let summaryFile: string;
   let fixtureDir: string;
+  let inputOverrides: Record<string, string>;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    inputOverrides = {};
 
     fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-insights-labeler-integration-'));
     fs.mkdirSync(path.join(fixtureDir, 'src'), { recursive: true });
@@ -134,7 +140,7 @@ describe('Integration Tests', () => {
         additional_exclude_patterns: '',
         enable_summary: 'true',
       };
-      return inputs[name] || '';
+      return inputOverrides[name] ?? inputs[name] ?? '';
     });
 
     vi.spyOn(core, 'setOutput').mockImplementation(() => {});
@@ -169,15 +175,16 @@ describe('Integration Tests', () => {
         data: [],
       });
 
-      mockOctokit.rest.issues.listComments.mockResolvedValue({
-        data: [],
-      });
+      inputOverrides = { comment_on_pr: 'always' };
+      mockOctokit.paginate.iterator.mockReturnValueOnce([{ data: [] }]);
+      mockOctokit.rest.issues.createComment.mockResolvedValueOnce({ data: { id: 7 } });
 
       await run();
 
       expect(core.setFailed).not.toHaveBeenCalled();
 
       expect(mockOctokit.rest.issues.addLabels).toHaveBeenCalled();
+      expect(mockOctokit.rest.issues.createComment).toHaveBeenCalled();
     }, 30000);
 
     it('should handle Draft PR correctly', async () => {
@@ -194,6 +201,75 @@ describe('Integration Tests', () => {
 
       expect(core.setFailed).not.toHaveBeenCalled();
     });
+  });
+
+  describe('Dry run', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+      mockOctokit.rest.issues.addLabels.mockReset();
+      mockOctokit.paginate.iterator.mockReset();
+    });
+
+    it.each([
+      { directory: 'configured', mode: 'always', existing: false, language: 'en' },
+      { directory: 'missing', mode: 'always', existing: true, language: 'ja' },
+      { directory: 'disabled', mode: 'auto', existing: true, language: 'en' },
+    ])(
+      'previews labels without writes ($directory, $mode, existing comment: $existing)',
+      async ({ directory, mode, existing, language }) => {
+        vi.stubEnv('GITHUB_EVENT_NAME', 'pull_request');
+        const configPath = path.join(fixtureDir, 'directory-labeler.yml');
+        if (directory === 'configured') {
+          fs.writeFileSync(configPath, 'version: 1\nrules:\n  - label: area:auth\n    include: ["src/**"]\n');
+        }
+        inputOverrides = {
+          comment_on_pr: mode,
+          directory_labeler_config_path: configPath,
+          enable_directory_labeling: String(directory !== 'disabled'),
+          category_enabled: 'false',
+          language,
+        };
+        mockOctokit.rest.repos.getContent.mockResolvedValueOnce({
+          data: { content: Buffer.from('runtime:\n  dry_run: true').toString('base64') },
+        });
+        fs.writeFileSync(path.join(fixtureDir, 'src/auth.ts'), 'export const value = 1;');
+        mockListFilesSinglePage([
+          { filename: 'src/auth.ts', additions: 50, deletions: 0, changes: 50, status: 'modified' },
+        ]);
+        const issues = mockOctokit.rest.issues;
+        issues.listLabelsOnIssue.mockResolvedValue({ data: [{ name: 'area:old' }, { name: 'size/large' }] });
+        issues.addLabels.mockRejectedValue({ status: 422 });
+        const botComment = { id: 7, body: COMMENT_SIGNATURE, user: { type: 'Bot' } };
+        mockOctokit.paginate.iterator.mockReturnValue([{ data: existing ? [botComment] : [] }]);
+        const summary = vi.spyOn(core.summary, 'addRaw');
+
+        await run();
+
+        expect(core.setFailed).not.toHaveBeenCalled();
+        for (const write of [
+          issues.addLabels,
+          issues.removeLabel,
+          issues.createLabel,
+          issues.createComment,
+          issues.updateComment,
+          issues.deleteComment,
+        ]) {
+          expect.soft(write).not.toHaveBeenCalled();
+        }
+        const markdown = summary.mock.calls.flat().join('');
+        expect(markdown).toContain(language === 'ja' ? 'ドライラン' : 'Dry run');
+        expect(markdown).not.toContain('Applied Labels');
+        expect(markdown).toContain('size/small');
+        expect(markdown).toContain(language === 'ja' ? '追加行数 (50)' : 'additions (50)');
+        if (directory === 'configured') {
+          expect(markdown).toContain('area:auth');
+          expect(markdown).toContain('src/**');
+        } else if (directory === 'missing') {
+          expect(markdown).toContain('category/security');
+        }
+      },
+    );
   });
 
   describe('Violation Detection', () => {

@@ -281,14 +281,14 @@ Use GitHub Actions Summary to review the analysis while skipping updates to PR l
 
 ### Example: Read-Only Analysis
 
-Add this setting to `.github/pr-labeler.yml` on the PR's head ref. Every run that reads this file skips applying and removing built-in labels, including violation labels.
+For a `pull_request` workflow, add this setting to `.github/pr-labeler.yml` on the PR's head ref. For `pull_request_target` and `workflow_dispatch`, the action reads the configuration from the PR's base commit, or from the default branch if the base SHA is unavailable.
 
 ```yaml
 runtime:
   dry_run: true
 ```
 
-Use read-only workflow permissions and turn off directory labeling and PR comments. The directory-labeling and comment steps run independently of `runtime.dry_run`.
+The Summary shows which labels the action selected and why, including directory labels. A dry run leaves existing labels and comments untouched, even with `comment_on_pr: "always"`. Keep workflow permissions read-only so the token cannot write to the PR if the configuration file is missing or invalid.
 
 ```yaml
 name: PR Analysis (Summary Only)
@@ -312,8 +312,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
-          enable_directory_labeling: "false"
-          comment_on_pr: "never"
+          enable_directory_labeling: "true"
           enable_summary: "true"
 ```
 
