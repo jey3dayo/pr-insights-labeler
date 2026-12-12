@@ -126,6 +126,8 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 | `fail_on_too_many_files` | ❌ | `""` | Fail workflow if too many files are detected (labeled with `too_many_files_label`) |
 | `fail_on_pr_size` | ❌ | `""` | Fail workflow if PR size exceeds threshold (`small`/`medium`/`large`/`xlarge`/`xxlarge`, empty string to disable) |
 
+`fail_on_large_files` and `fail_on_too_many_files` accept `true`, `1`, `yes`, and `on` to enable failure, or `false`, `0`, `no`, and `off` to disable it. Values are case-insensitive and surrounding whitespace is ignored. An omitted or blank value disables the check. Any other value causes a configuration error at startup.
+
 ### Label-Based Workflow Failure Control
 
 These parameters control workflow failures based on applied labels or actual violations.

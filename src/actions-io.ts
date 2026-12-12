@@ -6,6 +6,7 @@ import { VIOLATION_LABELS } from './configs/label-defaults.js';
 import type { ConfigurationError } from './errors/index.js';
 import { createConfigurationError } from './errors/index.js';
 import { isInitialized, t } from './i18n.js';
+import logsEn from './locales/en/logs.json';
 import { WORKFLOW_DISPATCH_EVENT } from './workflow/policy/policy-config-ref.js';
 
 export interface ActionInputs {
@@ -238,7 +239,9 @@ export function logInfoI18n(key: string, params?: Record<string, unknown>): void
 
 export function logWarningI18n(key: string, params?: Record<string, unknown>): void {
   if (!isInitialized()) {
-    logWarning(formatFallbackMessage(key, params));
+    const template = Object.entries(logsEn.initialization).find(([name]) => key === `initialization.${name}`)?.[1];
+    const message = template?.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(params?.[name] ?? ''));
+    logWarning(message ?? formatFallbackMessage(key, params));
     return;
   }
   const message = t('logs', key, params);

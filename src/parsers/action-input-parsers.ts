@@ -15,7 +15,7 @@ export function parseBoolean(value: string): boolean {
   return ['true', '1', 'yes', 'on'].includes(normalized);
 }
 
-export function parseBooleanStrict(value: string): Result<boolean, ConfigurationError> {
+export function parseBooleanStrict(value: string, field = 'boolean'): Result<boolean, ConfigurationError> {
   const normalized = value.trim().toLowerCase();
 
   if (['true', '1', 'yes', 'on'].includes(normalized)) {
@@ -28,7 +28,7 @@ export function parseBooleanStrict(value: string): Result<boolean, Configuration
 
   return err(
     createConfigurationError(
-      'boolean',
+      field,
       value,
       `Invalid boolean value: "${value}". Allowed values: true/false/1/0/yes/no/on/off`,
     ),
