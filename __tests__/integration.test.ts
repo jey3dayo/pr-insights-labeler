@@ -326,7 +326,14 @@ describe('Integration Tests', () => {
         filename: 'docs/guide.md',
         removed: ['complexity/high', 'complexity/medium'],
       },
-    ])('cleans up only stale built-in labels when $name', async ({ risk, complexity, filename, removed }) => {
+      {
+        name: 'the only file eligible for complexity analysis could not be read',
+        risk: false,
+        complexity: true,
+        filename: 'src/missing.ts',
+        removed: [],
+      },
+    ])('removes only the expected stale labels when $name', async ({ risk, complexity, filename, removed }) => {
       inputOverrides = { risk_enabled: String(risk), complexity_enabled: String(complexity) };
       const issues = mockOctokit.rest.issues;
       issues.listLabelsOnIssue.mockResolvedValue({

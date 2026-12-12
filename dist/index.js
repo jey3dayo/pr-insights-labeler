@@ -275732,16 +275732,12 @@ function analyzePullRequest(context) {
         if (labelerConfig.complexity.enabled) {
             logInfoI18n('analysis.complexityAnalyzing');
             const complexityAnalyzer = createComplexityAnalyzer();
-            const complexityFiles = analysis.metrics.filesAnalyzed
-                .map(file => file.path)
-                .filter(filePath => {
-                const ext = external_node_path_.extname(filePath);
-                return labelerConfig.complexity.extensions.includes(ext);
-            });
+            const isComplexityFile = (filePath) => labelerConfig.complexity.extensions.includes(external_node_path_.extname(filePath));
+            const complexityFiles = analysis.metrics.filesAnalyzed.map(file => file.path).filter(isComplexityFile);
             logInfoI18n('analysis.complexityFilesToAnalyze', { count: complexityFiles.length });
             if (complexityFiles.length === 0) {
                 logInfoI18n('analysis.complexitySkipped');
-                complexityMetrics = null;
+                complexityMetrics = analysis.metrics.filesWithErrors.some(isComplexityFile) ? undefined : null;
             }
             else {
                 const complexityResult = await complexityAnalyzer.analyzeFiles(complexityFiles, {

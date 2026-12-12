@@ -137,17 +137,14 @@ export function analyzePullRequest(context: InitializationArtifacts): ResultAsyn
       if (labelerConfig.complexity.enabled) {
         logInfoI18n('analysis.complexityAnalyzing');
         const complexityAnalyzer = createComplexityAnalyzer();
-        const complexityFiles = analysis.metrics.filesAnalyzed
-          .map(file => file.path)
-          .filter(filePath => {
-            const ext = path.extname(filePath);
-            return labelerConfig.complexity.extensions.includes(ext);
-          });
+        const isComplexityFile = (filePath: string): boolean =>
+          labelerConfig.complexity.extensions.includes(path.extname(filePath));
+        const complexityFiles = analysis.metrics.filesAnalyzed.map(file => file.path).filter(isComplexityFile);
 
         logInfoI18n('analysis.complexityFilesToAnalyze', { count: complexityFiles.length });
         if (complexityFiles.length === 0) {
           logInfoI18n('analysis.complexitySkipped');
-          complexityMetrics = null;
+          complexityMetrics = analysis.metrics.filesWithErrors.some(isComplexityFile) ? undefined : null;
         } else {
           const complexityResult = await complexityAnalyzer.analyzeFiles(complexityFiles, {
             extensions: labelerConfig.complexity.extensions,
