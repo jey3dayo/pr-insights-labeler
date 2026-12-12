@@ -4,8 +4,6 @@ import { ResultAsync } from 'neverthrow';
 
 import { getEnvVar, logDebugI18n, logErrorI18n, logInfoI18n, logWarning, logWarningI18n } from '../../actions-io';
 import { anyCIFailed, getCIStatus } from '../../ci-status.js';
-import { DEFAULT_CATEGORIES } from '../../configs/categories.js';
-import { convertCategoriesToDirectoryConfig } from '../../directory-labeler/category-to-directory-config.js';
 import type { LoadConfigError } from '../../directory-labeler/config-loader.js';
 import {
   loadDirectoryLabelerConfig,
@@ -111,20 +109,17 @@ async function processDirectoryLabeling(
       ? loadDirectoryLabelerConfig(config.directoryLabelerConfigPath)
       : await loadDirectoryConfigFromTrustedRef(context, resolution);
 
-  let dirConfig: DirectoryLabelerConfig;
   if (dirConfigResult.isErr()) {
-    if (dirConfigResult.error.type === 'FileSystemError') {
-      logInfoI18n('directoryLabeling.configNotFound', { path: config.directoryLabelerConfigPath });
-      logInfoI18n('directoryLabeling.usingDefaultCategories');
-      dirConfig = convertCategoriesToDirectoryConfig(DEFAULT_CATEGORIES);
+    const error = dirConfigResult.error;
+    if (error.type === 'FileSystemError') {
+      logInfoI18n('directoryLabeling.configLoadFailed', { message: error.message });
     } else {
-      logWarningI18n('directoryLabeling.configLoadFailed', { message: dirConfigResult.error.message });
-      logInfoI18n('directoryLabeling.skipped');
-      return artifacts;
+      logWarningI18n('directoryLabeling.configLoadFailed', { message: error.message });
     }
-  } else {
-    dirConfig = dirConfigResult.value;
+    logInfoI18n('directoryLabeling.skipped');
+    return artifacts;
   }
+  const dirConfig = dirConfigResult.value;
   dirConfig.useDefaultExcludes = config.useDefaultExcludes;
 
   const fileList = files.map(file => file.filename);

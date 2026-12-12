@@ -424,7 +424,7 @@ Automatically apply labels based on changed file paths using glob patterns.
 - **Path-Based Mapping**: Automatically determine labels from directory patterns (glob)
 - **Priority Control**: Flexible control via priority, longest match, definition order
 - **Namespace Policy**: Conflict resolution with exclusive (replace) / additive (add)
-- **Default-On**: Enabled by default; opt out with `enable_directory_labeling: "false"`
+- **Default-On**: Enabled by default and requires a directory-labeler configuration file. To opt out, set `enable_directory_labeling: "false"`.
 - **Label Creation**: The action can create missing directory labels during application. [Label Auto-Creation](labeling-rules.md#label-auto-creation)
 
 ### Configuring the Feature
@@ -456,7 +456,7 @@ jobs:
 
 ### Configuration File
 
-Create `.github/directory-labeler.yml`:
+Create `.github/directory-labeler.yml` to define directory rules. If the file is absent, the action skips directory labels and still applies [category labels](categories.md) when enabled.
 
 ```yaml
 version: 1

@@ -7,6 +7,7 @@ import { getCIStatus } from '../../src/ci-status.js';
 import { loadDirectoryLabelerConfig } from '../../src/directory-labeler/config-loader.js';
 import { decideLabelsForFiles, filterByMaxLabels } from '../../src/directory-labeler/decision-engine.js';
 import { applyDirectoryLabels } from '../../src/directory-labeler/label-applicator.js';
+import { createFileSystemError } from '../../src/errors/index.js';
 import { applyLabels } from '../../src/label-applicator';
 import { decideLabels } from '../../src/label-decision-engine';
 import { applyLabelsStage } from '../../src/workflow/stages/labeling';
@@ -304,26 +305,15 @@ describe('workflow/stages/labeling', () => {
     expect(result.isErr()).toBe(true);
   });
 
-  it('handles FileSystemError when loading directory config and uses DEFAULT_CATEGORIES fallback', async () => {
-    vi.mocked(decideLabels).mockReturnValue(ok({ labelsToAdd: [], labelsToRemove: [], reasoning: [] }));
-    vi.mocked(loadDirectoryLabelerConfig).mockReturnValue(err({ type: 'FileSystemError', message: 'missing' } as any));
-    vi.mocked(decideLabelsForFiles).mockReturnValue(ok([{ label: 'category/tests', reason: 'match', priority: 1 }]));
-    vi.mocked(filterByMaxLabels).mockReturnValue({
-      selected: [{ label: 'category/tests', reason: 'match', priority: 1 }],
-      rejected: [],
-    });
-    vi.mocked(applyDirectoryLabels).mockResolvedValue(
-      ok({ applied: ['category/tests'], skipped: [], removed: [], failed: [] }),
+  it.each(['notFound', 'read'] as const)('skips local directory labeling on a %s error', async operation => {
+    vi.mocked(loadDirectoryLabelerConfig).mockReturnValue(
+      err(createFileSystemError(context.config.directoryLabelerConfigPath, operation)),
     );
 
-    await applyLabelsStage(context, artifacts);
+    const result = await applyLabelsStage(context, artifacts);
 
-    expect(logInfoI18n).toHaveBeenCalledWith('directoryLabeling.configNotFound', {
-      path: context.config.directoryLabelerConfigPath,
-    });
-    expect(logInfoI18n).toHaveBeenCalledWith('directoryLabeling.usingDefaultCategories');
-    expect(decideLabelsForFiles).toHaveBeenCalled();
-    expect(applyDirectoryLabels).toHaveBeenCalled();
+    expect(result.isOk()).toBe(true);
+    expect(applyDirectoryLabels).not.toHaveBeenCalled();
   });
 
   it('handles validation errors when loading directory config', async () => {

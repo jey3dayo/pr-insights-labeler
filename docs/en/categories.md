@@ -325,7 +325,7 @@ Test files within feature or component directories can receive `category/tests` 
 
 ## Custom Categories
 
-You can define custom categories in your `.github/pr-labeler.yml` configuration file:
+Define `categories` in `.github/pr-labeler.yml` to replace the default category rules. Use `categories: []` to leave the rule list empty. [Directory-based labeling](advanced-usage.md#directory-based-labeling) uses its own configuration file.
 
 ```yaml
 categories:
