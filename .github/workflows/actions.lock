@@ -43,7 +43,7 @@ dependencies:
         repo_id: 738284564
     'jey3dayo/pr-insights-labeler@v1':
         ref: 'v1'
-        commit: 'sha1-5f6795bae87ca7411e668a6d99db1822b621f751'
+        commit: 'sha1-b290cd2811d29930ecd47f5e83dad3a7e17a6888'
         owner_id: 16203828
         repo_id: 1076550331
     'pnpm/action-setup@v6.1.1':
