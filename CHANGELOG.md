@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0] - 2026-12-13
+
+### ✨ Added
+
+- the failure reason is now shown in the PR comment and the Job Summary when a quality gate fails: which `fail_on_*` gate failed, with the threshold and measured value (or the label that triggered it), in English and Japanese. `has_violations` keeps its meaning, nothing extra is shown when no gate fails, and with `comment_on_pr: auto` the comment is now also posted when only the size-category gate fails so the reason is visible (#237)
+- in dry run, the Job Summary now states that nothing was applied and lists the labels that would have been applied with their reasons (#232)
+
+### 🔄 Changed
+
+- dry run now stops every repository write: label additions, removals and creation, and comment creation, update and deletion, including with `comment_on_pr: always`. Previously some writes could still happen (#232)
+- the directory-labeling fallback was removed: without `.github/directory-labeler.yml` the action no longer synthesizes directory rules from the default categories, so custom `categories` are no longer overridden. Pull requests that previously got a `category/*` label only through that fallback no longer receive it; labels already applied are not removed automatically and need to be removed by hand (#233)
+- invalid `fail_on_large_files` and `fail_on_too_many_files` values (for example `ture`) now stop the action with a configuration error that names the input, matching how `*_enabled` inputs are validated. Valid values are unchanged. Configuration warnings emitted before i18n initialization are now readable sentences and include the load-failure reason (#235)
+- stale `risk/*` and `complexity/*` labels are removed when the feature is enabled and the current result has no such label. The action only removes the built-in label names, never `category/*`, size labels or your own labels, and it keeps existing labels when the analysis could not run or complete (#236)
+- violation-label cleanup removes only the four configured violation label names and the four default names instead of everything under `auto/`, so your own `auto/*` labels are preserved. An explicit `labels.namespace_policies` entry of `"auto/*": replace` is still honored (#234)
+- YAML configuration is validated field by field: a field with the wrong type produces a warning naming the field and the expected type and falls back to its default, while the other fields stay active. A non-boolean `runtime.dry_run` is not coerced and falls back to `true`, so no writes happen. A YAML syntax error elsewhere in the file, or a wrongly shaped `runtime` block, still makes the action use the defaults, including `dry_run: false` (#238)
+- documentation: add `ready_for_review` to the Quick Start workflows, remove YAML threshold examples that had no effect, align the Summary Only, `create_missing` and `checks: read` notes with the implementation, add a `workflow_dispatch` example, and fix entry-point and hook descriptions (#229, #231)
+- release tooling: document how to push when the pre-push test times out under load, and raise the release-script test setup timeout to 60 seconds (#230)
+
 ## [1.16.0] - 2026-12-12
 
 ### ✨ Added
@@ -655,6 +673,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 [1.0.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.0
+[1.17.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.17.0
 [1.16.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.16.0
 [1.15.4]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.15.4
 [1.15.3]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.15.3
