@@ -185,7 +185,7 @@ The quality gates (`fail_on_*`) are disabled by default. The sample below enable
     complexity_enabled: "false"   # Complexity labels (off by default)
 
     # Quality Gates (disabled by default; the values below enable them)
-    fail_on_pr_size: "xlarge"     # Fail if PR too large
+    fail_on_pr_size: "xlarge"     # Fail if PR size is xlarge or larger
     fail_on_large_files: "true"   # Fail if files exceed limits
     fail_on_too_many_files: "true" # Fail if too many files are changed
     enable_summary: "true"        # Publish GitHub Actions Summary
@@ -232,7 +232,7 @@ Use the automated release script:
 
 ```bash
 # Interactive release with version selection
-mise release
+mise run release
 
 # Or directly
 bash scripts/release.sh

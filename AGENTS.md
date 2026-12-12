@@ -20,7 +20,7 @@ GitHub Action で PR にサイズ・複雑度・カテゴリ・リスクのラ�
 実装完了後、必ず以下を実行してすべて成功することを確認：
 
 ```bash
-pnpm lint        # コードスタイルチェック
+pnpm lint        # コード品質チェック（ESLint + 型 + Prettier + knip）
 pnpm type-check  # TypeScript型チェック
 pnpm test        # 自動テスト実行
 pnpm build       # ビルド成功確認

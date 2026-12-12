@@ -18,7 +18,7 @@
     "generate:i18n-types": "tsx scripts/generate-i18n-types.ts",
     "postinstall": "pnpm generate:i18n-types",
     "prepare": "if command -v lefthook >/dev/null 2>&1; then lefthook install; else echo 'lefthook not found: git hooks NOT installed (run: mise install)'; fi",
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch src/main.ts",
     "clean": "rimraf dist",
     "build": "run-s clean build:compile",
     "build:compile": "ncc build src/main.ts -o dist --source-map --license licenses.txt --quiet",
