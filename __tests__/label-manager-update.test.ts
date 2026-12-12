@@ -87,7 +87,7 @@ describe('LabelManager (updateLabels)', () => {
       };
 
       mockListLabels.mockResolvedValue({
-        data: [{ name: 'bug' }, { name: 'size/small' }, { name: 'auto/old-violation' }],
+        data: [{ name: 'bug' }, { name: 'size/small' }, { name: 'auto/too-many-files' }],
       });
 
       mockAddLabels.mockResolvedValue({
@@ -106,7 +106,7 @@ describe('LabelManager (updateLabels)', () => {
       if (result.isOk()) {
         expect(result.value.added).toContain('size/large');
         expect(result.value.removed).toContain('size/small');
-        expect(result.value.removed).toContain('auto/old-violation');
+        expect(result.value.removed).toContain('auto/too-many-files');
         expect(result.value.current).toContain('bug');
         expect(result.value.current).toContain('size/large');
       }
@@ -220,7 +220,7 @@ describe('LabelManager (updateLabels)', () => {
       expect(mockRemoveLabel).not.toHaveBeenCalled();
     });
 
-    it('should remove all auto labels when no violations', async () => {
+    it('should remove managed violation labels when violations are resolved', async () => {
       const config: LabelConfig = {
         sizeLabelThresholds: {
           small: 10,
@@ -228,6 +228,7 @@ describe('LabelManager (updateLabels)', () => {
           large: 500,
           xlarge: 1000,
         },
+        largeFilesLabel: 'quality/large-files',
       };
 
       const analysisResult: AnalysisResult = {
@@ -254,6 +255,8 @@ describe('LabelManager (updateLabels)', () => {
           { name: 'size/large' },
           { name: 'auto/large-files' },
           { name: 'auto/excessive-changes' },
+          { name: 'quality/large-files' },
+          { name: 'auto/my-label' },
           { name: 'feature' },
         ],
       });
@@ -270,11 +273,13 @@ describe('LabelManager (updateLabels)', () => {
       expect(result.isOk()).toBe(true);
       if (result.isOk()) {
         expect(result.value.added).toContain('size/small');
-        expect(result.value.removed).toContain('size/large');
-        expect(result.value.removed).toContain('auto/large-files');
-        expect(result.value.removed).toContain('auto/excessive-changes');
-        expect(result.value.current).toContain('feature');
-        expect(result.value.current).not.toContain('auto/large-files');
+        expect(result.value.removed).toEqual([
+          'size/large',
+          'auto/large-files',
+          'auto/excessive-changes',
+          'quality/large-files',
+        ]);
+        expect(result.value.current).toEqual(['auto/my-label', 'feature', 'size/small']);
       }
     });
 

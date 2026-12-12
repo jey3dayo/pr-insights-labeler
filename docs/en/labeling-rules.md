@@ -69,6 +69,7 @@ Enable or disable the size, category, risk, and complexity checks with `size_ena
   - `auto/too-many-files` – changed file count exceeds `pr_files_limit` (set `pr_files_limit_enabled: "false"` to skip).
   - `auto/too-many-lines` – a file breaks `file_lines_limit` (set `file_lines_limit_enabled: "false"` to skip).
   - `auto/excessive-changes` – total additions exceed `pr_additions_limit` (set `pr_additions_limit_enabled: "false"` to skip).
+- Violation cleanup removes stale labels by exact name, using the four defaults and the names configured for the current run. Other labels such as `auto/my-label` stay in place unless an explicit namespace policy such as `"auto/*": replace` replaces them.
 - Combine with `fail_on_*` inputs to stop workflows when these labels appear.
 
 ## Label Auto-Creation

@@ -2,7 +2,7 @@ import * as core from '@actions/core';
 import * as github from '@actions/github';
 import { ResultAsync } from 'neverthrow';
 
-import { AUTO_LABEL_PREFIX } from './configs/label-defaults.js';
+import { VIOLATION_LABELS } from './configs/label-defaults.js';
 import { createGitHubAPIError, ensureError, extractErrorStatus, GitHubAPIError } from './errors/index.js';
 import type { LabelDecisions, LabelPolicyConfig, LabelUpdate } from './labeler-types.js';
 import type { PRContext } from './types.js';
@@ -77,9 +77,9 @@ function calculateLabelDiff(
     }
   }
 
+  const managedViolationLabels = new Set([...Object.values(VIOLATION_LABELS), ...managedLabels]);
   for (const currentLabel of currentLabels) {
-    const isManaged = currentLabel.startsWith(AUTO_LABEL_PREFIX) || managedLabels.includes(currentLabel);
-    if (isManaged && !decisions.labelsToAdd.includes(currentLabel)) {
+    if (managedViolationLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
       if (!toRemove.includes(currentLabel)) {
         toRemove.push(currentLabel);
       }

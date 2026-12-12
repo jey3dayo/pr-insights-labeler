@@ -1,5 +1,3 @@
-export const AUTO_LABEL_PREFIX = 'auto/';
-
 export const VIOLATION_LABELS = {
   largeFiles: 'auto/large-files',
   tooManyLines: 'auto/too-many-lines',
