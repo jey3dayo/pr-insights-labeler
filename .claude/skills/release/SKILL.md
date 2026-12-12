@@ -197,6 +197,10 @@ gh release create v1.8.1 \
 
 If push fails, the commit and tag remain local. Either push manually (`git push origin main && git push origin v1.8.1 && git push origin v1 --force`) or roll back (`git reset --hard HEAD~1 && git tag -d v1.8.1 v1`).
 
+Under concurrent load, the `beforeAll` setup in `__tests__/release-script.test.ts` can exceed its former 20-second limit. If pre-push fails because that setup hits its current 60-second timeout, retry with `LEFTHOOK_EXCLUDE=test git push origin main`. Let all other applicable hooks run, including Prettier, ESLint, type checking, and build. Do not use `--no-verify`.
+
+Use CI to determine the full-suite result. Before reporting the release complete, confirm that all CI checks passed on both the release commit and the actions-lock relock commit from Step 8.
+
 ### Step 6: Major Version Release Update (required, not optional)
 
 Update the major-version tag's (v1, v2, ...) GitHub Release so it reflects the version it now points to:

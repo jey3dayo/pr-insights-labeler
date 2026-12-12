@@ -58,7 +58,7 @@ function sectionLines(output: string, heading: string): string[] {
   return result;
 }
 
-const SHELL_SETUP_TIMEOUT_MS = 20000;
+const SHELL_SETUP_TIMEOUT_MS = 60000;
 
 describe('scripts/release.sh commit classification', () => {
   let repoDir: string;
