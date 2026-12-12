@@ -147,6 +147,7 @@ export function analyzePullRequest(context: InitializationArtifacts): ResultAsyn
         logInfoI18n('analysis.complexityFilesToAnalyze', { count: complexityFiles.length });
         if (complexityFiles.length === 0) {
           logInfoI18n('analysis.complexitySkipped');
+          complexityMetrics = null;
         } else {
           const complexityResult = await complexityAnalyzer.analyzeFiles(complexityFiles, {
             extensions: labelerConfig.complexity.extensions,
@@ -173,7 +174,7 @@ export function analyzePullRequest(context: InitializationArtifacts): ResultAsyn
         files,
         analysis,
         hasViolations,
-        ...(complexityMetrics ? { complexityMetrics } : {}),
+        ...(complexityMetrics !== undefined ? { complexityMetrics } : {}),
       };
 
       return artifacts;

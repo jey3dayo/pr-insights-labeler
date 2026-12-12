@@ -1,7 +1,7 @@
 import { minimatch } from 'minimatch';
 import { ok, Result } from 'neverthrow';
 
-import { COMPLEXITY_LABELS, VIOLATION_LABELS } from './configs/label-defaults.js';
+import { COMPLEXITY_LABELS, RISK_LABELS, VIOLATION_LABELS } from './configs/label-defaults.js';
 import type { Violations } from './errors/types.js';
 import { t } from './i18n.js';
 import { decideRiskLabel, getRiskAffectedFiles, getRiskReason } from './label-decisions/risk-evaluator.js';
@@ -19,6 +19,7 @@ export function decideLabels(
 ): Result<LabelDecisions, never> {
   const reasoning: LabelReasoning[] = [];
   const labelsToAdd: string[] = [];
+  const labelsToRemoveByName: string[] = [];
 
   if (config.size.enabled) {
     const sizeLabel = decideSizeLabel(metrics.totalAdditions, config.size.thresholds);
@@ -31,19 +32,22 @@ export function decideLabels(
     });
   }
 
-  if (metrics.complexity && config.complexity.enabled) {
-    const complexityLabel = decideComplexityLabel(metrics.complexity.maxComplexity, config.complexity.thresholds);
-    if (complexityLabel) {
+  const complexity = metrics.complexity;
+  if (config.complexity.enabled && complexity !== undefined) {
+    const complexityLabel = complexity && decideComplexityLabel(complexity.maxComplexity, config.complexity.thresholds);
+    if (complexity && complexityLabel) {
       labelsToAdd.push(complexityLabel);
       const level = complexityLabel.split('/')[1];
       reasoning.push({
         label: complexityLabel,
-        reason: t('labels', 'reasoning.complexity', { maxComplexity: metrics.complexity.maxComplexity, level }),
+        reason: t('labels', 'reasoning.complexity', { maxComplexity: complexity.maxComplexity, level }),
         category: 'complexity',
-        matchedFiles: metrics.complexity.files
+        matchedFiles: complexity.files
           .filter(f => f.complexity >= config.complexity.thresholds.medium)
           .map(f => f.path),
       });
+    } else {
+      labelsToRemoveByName.push(...Object.values(COMPLEXITY_LABELS));
     }
   }
 
@@ -72,6 +76,8 @@ export function decideLabels(
         category: 'risk',
         matchedFiles: riskFiles,
       });
+    } else {
+      labelsToRemoveByName.push(...Object.values(RISK_LABELS));
     }
   }
 
@@ -84,6 +90,7 @@ export function decideLabels(
   return ok({
     labelsToAdd,
     labelsToRemove,
+    labelsToRemoveByName,
     reasoning,
   });
 }

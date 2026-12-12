@@ -54,12 +54,13 @@ export interface PRMetrics {
   excludedAdditions: number;
   files: FileMetrics[];
   filesForClassification: string[];
-  complexity?: ComplexityMetrics;
+  complexity?: ComplexityMetrics | null;
 }
 
 export interface LabelDecisions {
   labelsToAdd: string[];
   labelsToRemove: string[];
+  labelsToRemoveByName?: readonly string[];
   reasoning: LabelReasoning[];
 }
 
