@@ -507,7 +507,10 @@ labels:
 # Runtime settings
 runtime:
   fail_on_error: false  # Continue workflow on error
+  dry_run: false
 ```
+
+Set `runtime.dry_run: true` in `.github/pr-labeler.yml` to preview label decisions without changing the repository. The action skips label creation, addition, and removal for both built-in and directory labels. It also skips creating, updating, and deleting PR comments, regardless of `comment_on_pr`. With `enable_summary: "true"`, the [Summary](advanced-usage.md#summary-only-mode) shows the planned labels and reasons. Analysis, outputs, and failure checks still run.
 
 `labels.create_missing` is parsed but has no effect on label application. See [Label Auto-Creation](labeling-rules.md#label-auto-creation) for how each labeling path handles missing labels.
 

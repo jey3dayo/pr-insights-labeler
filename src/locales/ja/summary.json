@@ -3,6 +3,12 @@
     "title": "PRメトリクス概要",
     "subtitle": "プルリクエストメトリクスの自動分析"
   },
+  "dryRun": {
+    "notice": "ドライランのため、ラベルとPRコメントは変更していません。",
+    "title": "適用予定のラベルと理由",
+    "directoryMatch": "変更ファイルが `{{pattern}}` に一致",
+    "noLabels": "適用予定のラベルはありません。"
+  },
   "draftPr": {
     "title": "ドラフトPRをスキップ",
     "message": "Draft PRのため分析をスキップしました。"

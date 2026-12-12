@@ -154,6 +154,11 @@ async function processDirectoryLabeling(
     }
   }
 
+  if (context.labelerConfig.runtime.dry_run) {
+    artifacts.directoryDecisions = selected;
+    return artifacts;
+  }
+
   const applyDirectoryResult = await applyDirectoryLabels(
     octokit,
     { repo: { owner: prContext.owner, repo: prContext.repo }, issue: { number: prContext.pullNumber } },

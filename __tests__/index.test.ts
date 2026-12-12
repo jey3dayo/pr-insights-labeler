@@ -202,7 +202,7 @@ describe('PR Insights Labeler', () => {
         isDraft: true,
       },
       config: { enableSummary: true },
-      labelerConfig: {} as any,
+      labelerConfig: { runtime: { dry_run: false } },
       skipDraft: true,
     } as any;
 

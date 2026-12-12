@@ -3,6 +3,12 @@
     "title": "PR Metrics Overview",
     "subtitle": "Automated analysis of pull request metrics"
   },
+  "dryRun": {
+    "notice": "Dry run — no labels or PR comments were changed.",
+    "title": "Planned Labels and Reasons",
+    "directoryMatch": "A changed file matched `{{pattern}}`",
+    "noLabels": "No labels are planned."
+  },
   "draftPr": {
     "title": "Draft PR Skipped",
     "message": "Analysis skipped as this PR is in draft status."

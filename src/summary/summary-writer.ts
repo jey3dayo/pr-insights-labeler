@@ -2,10 +2,12 @@ import * as core from '@actions/core';
 import { errAsync, okAsync, Result, ResultAsync } from 'neverthrow';
 
 import { logDebug, logInfo, logWarning } from '../actions-io';
+import type { LabelDecision } from '../directory-labeler/decision-engine';
 import { ensureError } from '../errors/index.js';
 import { t } from '../i18n.js';
 import type { ComplexityConfig, ComplexityMetrics } from '../labeler-types';
 import {
+  escapeMarkdown,
   formatAppliedLabels,
   formatBestPractices,
   formatExcludedFiles,
@@ -32,6 +34,7 @@ export interface SummaryWriteResult {
 }
 
 export interface SummaryWriteOptions {
+  dryRun?: { directoryLabels: LabelDecision[] };
   disabledFeatures?: string[];
   title?: string;
   appliedLabels?: string[] | undefined;
@@ -50,9 +53,25 @@ function buildSummaryMarkdown(
 
       let markdown = '';
       markdown += `# 📊 ${summaryTitle}\n\n`;
+      if (options?.dryRun) {
+        markdown += `> **${t('summary', 'dryRun.notice')}**\n\n`;
+      }
       markdown += formatSummaryBasicMetrics(analysis.metrics);
 
-      if (options?.reasoning && options.reasoning.length > 0) {
+      if (options?.dryRun) {
+        markdown += `### 🏷️ ${t('summary', 'dryRun.title')}\n\n`;
+        for (const { label, reason } of options.reasoning ?? []) {
+          markdown += `- **${escapeMarkdown(label)}** — ${escapeMarkdown(reason)}\n`;
+        }
+        for (const { label, matchedPattern } of options.dryRun.directoryLabels) {
+          const reason = t('summary', 'dryRun.directoryMatch', { pattern: matchedPattern });
+          markdown += `- **${escapeMarkdown(label)}** — ${reason}\n`;
+        }
+        if (!options.reasoning?.length && !options.dryRun.directoryLabels.length) {
+          markdown += t('summary', 'dryRun.noLabels');
+        }
+        markdown += '\n\n';
+      } else if (options?.reasoning && options.reasoning.length > 0) {
         const labelFileGroupsSection = formatLabelFileGroups(
           options.reasoning,
           analysis.metrics.filesAnalyzed,
