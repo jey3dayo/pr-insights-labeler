@@ -10,6 +10,7 @@ Real-world examples and advanced configurations for PR Insights Labeler.
 ## Table of Contents
 
 - [Fork PR Handling](#fork-pr-handling)
+- [Manual PR Analysis](#manual-pr-analysis)
 - [Conditional Execution](#conditional-execution)
 - [Strict Mode](#strict-mode)
 - [Summary Only Mode](#summary-only-mode)
@@ -111,6 +112,42 @@ jobs:
 - ✅ Open source projects accepting external contributions
 - ✅ Public repositories with fork PRs
 - ❌ Private repositories (use `pull_request` event instead)
+
+## Manual PR Analysis
+
+Save this workflow on the repository's default branch. In the **Actions** tab, select **Analyze a PR**, choose **Run workflow**, and enter the PR number. [GitHub workflow dispatch reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_dispatch)
+
+```yaml
+name: Analyze a PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to analyze
+        required: true
+        type: number
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ inputs.pr_number }}/head
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jey3dayo/pr-insights-labeler@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          pr_number: ${{ inputs.pr_number }}
+```
+
+The action fetches the PR by number, verifies that the checkout matches its head SHA, and loads policy files from the PR's base ref. If the PR head changes between checkout and verification, start a new manual run.
 
 ## Conditional Execution
 
@@ -240,23 +277,33 @@ jobs:
 
 ## Summary Only Mode
 
-Use GitHub Actions Summary for visibility without applying labels or comments.
+Use GitHub Actions Summary to review the analysis while skipping updates to PR labels and comments.
 
 ### Example: Read-Only Analysis
+
+Add this setting to `.github/pr-labeler.yml` on the PR's head ref. Every run that reads this file skips applying and removing built-in labels, including violation labels.
+
+```yaml
+runtime:
+  dry_run: true
+```
+
+Use read-only workflow permissions and turn off directory labeling and PR comments. The directory-labeling and comment steps run independently of `runtime.dry_run`.
 
 ```yaml
 name: PR Analysis (Summary Only)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   analyze:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: read  # Only reading required
+      contents: read
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@v7
@@ -265,16 +312,8 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
-          # Disable all labels
-          size_enabled: "false"
-          complexity_enabled: "false"
-          category_enabled: "false"
-          risk_enabled: "false"
-
-          # Disable comments
+          enable_directory_labeling: "false"
           comment_on_pr: "never"
-
-          # Only output to Summary
           enable_summary: "true"
 ```
 
@@ -351,16 +390,11 @@ By default, `size`, `category`, and `risk` labels are enabled, while `complexity
 
 ## PR Insights Labeler YAML Configuration
 
-Define repository-wide defaults in `.github/pr-labeler.yml`. The full schema and defaults are documented in the [Configuration Guide](configuration.md#yaml-config-file); below is a slim example that highlights the most common knobs without duplicating the reference.
+Define repository-wide defaults in `.github/pr-labeler.yml`. Set size label thresholds with the [`size_thresholds` workflow input](configuration.md#size-labels-size_thresholds). For the full file structure, see the [Configuration Guide](configuration.md#yaml-config-file).
 
 ```yaml
 # .github/pr-labeler.yml (example subset)
 language: ja
-
-size:
-  thresholds:
-    small: 50
-    medium: 200
 
 categories:
   - label: "category/tests"
@@ -372,7 +406,6 @@ categories:
       ja: "テストファイル"
 
 labels:
-  create_missing: true
   namespace_policies:
     "size/*": replace
     "category/*": additive
@@ -393,7 +426,7 @@ Automatically apply labels based on changed file paths using glob patterns.
 - **Priority Control**: Flexible control via priority, longest match, definition order
 - **Namespace Policy**: Conflict resolution with exclusive (replace) / additive (add)
 - **Default-On**: Enabled by default; opt out with `enable_directory_labeling: "false"`
-- **Auto-Create Labels**: Missing labels are created automatically
+- **Label Creation**: The action can create missing directory labels during application. [Label Auto-Creation](labeling-rules.md#label-auto-creation)
 
 ### Configuring the Feature
 

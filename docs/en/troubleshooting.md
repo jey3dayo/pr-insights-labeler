@@ -133,11 +133,13 @@ PR Insights Labeler runs successfully but labels are not applied to the PR.
 
 ### Cause
 
-Labels are automatically created by PR Insights Labeler by default (`labels.create_missing` is `true` in the default configuration), so missing labels are not usually the cause. If label application still fails, check the workflow permissions (`pull-requests: write` and `issues: write`) and the checklist at the bottom of this page. Pre-creating labels manually is optional.
+Missing repository labels or insufficient workflow permissions can prevent labels from being applied. The built-in labeling step passes label names directly to GitHub. [Label Auto-Creation](labeling-rules.md#label-auto-creation)
 
 ### Solutions
 
-#### Option 1: Pre-create Labels Manually (optional)
+Check that the workflow grants `pull-requests: write` and `issues: write` and verify that the labels exist in the repository.
+
+#### Create Missing Repository Labels
 
 Create labels manually in your repository:
 
@@ -177,32 +179,6 @@ Create labels manually in your repository:
 - `auto/excessive-changes`
 - `auto/too-many-files`
 
-#### Option 2: Auto-Create Labels with Configuration
-
-Enable automatic label creation in `.github/pr-labeler.yml`:
-
-```yaml
-# .github/pr-labeler.yml
-
-labels:
-  create_missing: true  # Auto-create missing labels
-
-# Note: custom label colors and descriptions are not supported.
-# Directory-Based Labeling also creates labels with fixed default
-# color and description values.
-```
-
-#### Option 3: Auto-Create Labels with Directory-Based Labeling
-
-Directory-Based Labeling automatically creates missing labels (no configuration needed):
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    enable_directory_labeling: true  # Labels are auto-created with default color (cccccc)
-```
-
 ### Verification
 
 After creating labels, check:
@@ -223,7 +199,9 @@ You added or edited `.github/pr-labeler.yml`, but the action behaves as if the f
 
 ### Cause
 
-When the configuration file cannot be loaded or fails validation, the action falls back to the built-in default configuration instead of failing. This includes:
+Set size and complexity label thresholds in the workflow's `with` block using `size_thresholds` and `complexity_thresholds`. The action uses those inputs for label thresholds even when it loads a valid configuration file. [Threshold settings](configuration.md#label-thresholds-defaults)
+
+When the configuration file cannot be loaded or fails validation, the action falls back to the built-in default configuration. This includes:
 
 - Invalid values (for example, size thresholds in the wrong order, an unsupported `language`, or malformed category patterns)
 - Fetch failures other than "file not found" (for example, GitHub API permission or rate-limit errors)
@@ -262,7 +240,9 @@ By default, `skip_draft_pr` is set to `"true"`, causing the action to skip draft
 
 ### Solution
 
-Explicitly set `skip_draft_pr` to `"false"`:
+To run analysis when the PR is marked ready for review, add `ready_for_review` to the workflow's `pull_request.types`.
+
+To analyze while the PR is still a draft, set `skip_draft_pr` to `"false"`:
 
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v1
@@ -527,7 +507,7 @@ Verify repository settings:
 ### Common Issues Checklist
 
 - [ ] Required permissions are granted (`pull-requests: write`, `issues: write`, `contents: read`)
-- [ ] Labels exist in the repository (automatically created with Directory-Based Labeling)
+- [ ] Labels exist in the repository
 - [ ] `skip_draft_pr` setting matches your intent
 - [ ] Default exclude patterns are understood
 - [ ] Workflow syntax is valid

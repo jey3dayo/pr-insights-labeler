@@ -24,7 +24,7 @@ Streamline your PR review process with intelligent automation:
 - **🧠 Complexity Insights**: Measure ESLint complexity for changed files and surface `complexity/medium` or `complexity/high` labels (opt-in)
 - **📁 Path-Based Labels**: Custom labels based on file paths using flexible glob patterns
   - Example: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
-- **🏷️ Auto Label Provisioning**: Automatically create and sync labels with default metadata—no manual setup required
+- **🏷️ Automatic Labeling**: Apply labels based on PR analysis and create missing directory labels when needed
 - **🚦 Workflow Quality Gates**: Enforce policy with `fail_on_pr_size`, `fail_on_large_files`, and `fail_on_too_many_files`
 - **📝 GitHub Actions Summary**: Publish rich PR analytics, large file tables, and improvement suggestions to the Actions Summary page
 - **🌐 Multi-language Output**: Automatically switch between English and Japanese via the `language` input, `.github/pr-labeler.yml`, or `LANGUAGE/LANG` environment
@@ -42,7 +42,7 @@ name: PR Insights Labeler
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   label:
@@ -64,6 +64,8 @@ jobs:
 
 ### 2. What You Get
 
+Draft PRs are skipped by default. The workflow runs again when a PR is marked ready for review.
+
 Once configured, each analyzed PR can receive:
 
 - **Size labels**: `size/small`, `size/medium`, `size/large`, `size/xlarge`, `size/xxlarge`
@@ -80,12 +82,13 @@ Here's how the automatically applied labels appear on a pull request (GitHub lab
 
 ### 3. Customize (Optional)
 
-Every threshold, label, and quality gate can be tuned with workflow inputs, a `.github/pr-labeler.yml` configuration file, or path-based rules in `.github/directory-labeler.yml`. Start from an example below, then see the [Configuration Guide](docs/en/configuration.md) for all options.
+Set thresholds and quality gates with workflow inputs. Customize categories in `.github/pr-labeler.yml` and path-based labels in `.github/directory-labeler.yml`. See the [Configuration Guide](docs/en/configuration.md) for all options.
 
 #### Workflow examples
 
 - [basic.yml](examples/workflows/basic.yml) - Default settings
 - [advanced.yml](examples/workflows/advanced.yml) - With optional features
+- [Manual PR Analysis](docs/en/advanced-usage.md#manual-pr-analysis) - Run for a specific PR number
 
 **Docs:** [Configuration](docs/en/configuration.md) | [Advanced Usage](docs/en/advanced-usage.md) | [Labeling Rules](docs/en/labeling-rules.md)
 
@@ -99,6 +102,8 @@ permissions:
   pull-requests: write  # Apply/remove labels
   issues: write         # Post PR comments
 ```
+
+In **private repositories**, add the optional `checks: read` permission if the token cannot read check runs. When both `risk_enabled` and `risk.use_ci_status` are true, a failed check-run lookup logs `CI status unavailable` and the action continues. [GitHub Checks API permissions](https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference)
 
 **Fork PRs**: Use `pull_request_target` event. See [Fork PR Handling](docs/en/advanced-usage.md#fork-pr-handling).
 

@@ -24,7 +24,7 @@ PR レビューの優先順位付けや確認作業を自動化して、レビ�
 - **🧠 複雑度の可視化**: 変更ファイルの ESLint 複雑度を計測し、しきい値に応じて `complexity/medium` または `complexity/high` を付与します（オプトイン）
 - **📁 パスベースのカスタムラベル**: 柔軟な glob パターンを使って、ファイルパスに応じた独自のラベルを付与できます
   - 例: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
-- **🏷️ ラベルの自動作成**: リポジトリに未作成のラベルを自動で作成し、メタデータも同期するため事前準備は不要です
+- **🏷️ ラベルの自動付与**: PR の解析結果に応じてラベルを付与します。パスベースのラベルが未作成の場合は、必要に応じて作成します
 - **🚦 品質ゲート**: `fail_on_pr_size`、`fail_on_large_files`、`fail_on_too_many_files` を使い、ポリシー違反時にワークフローを失敗させられます
 - **📝 GitHub Actions Summary**: サイズ超過ファイルの一覧や改善のヒントを Actions Summary ページにまとめて表示します
 - **🌐 多言語出力**: `language` 入力、`.github/pr-labeler.yml`、`LANGUAGE` / `LANG` 環境変数に応じて、英語と日本語の出力を自動で切り替えます
@@ -42,7 +42,7 @@ name: PR Insights Labeler
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   label:
@@ -64,6 +64,8 @@ jobs:
 
 ### 2. 自動で適用される内容
 
+ドラフト PR は既定で解析をスキップします。レビュー可能にするとワークフローが再実行されます。
+
 解析対象の PR には、設定や変更内容に応じて次のラベルやレポートが出力されます。
 
 - **サイズラベル**: `size/small`, `size/medium`, `size/large`, `size/xlarge`, `size/xxlarge`
@@ -80,12 +82,13 @@ PR に自動適用されたラベルは、GitHub 上で次のように表示さ�
 
 ### 3. カスタマイズ（任意）
 
-しきい値・ラベル・品質ゲートは、ワークフロー入力、設定ファイル（`.github/pr-labeler.yml`）、またはパスベースのルール（`.github/directory-labeler.yml`）で調整できます。まずは下のサンプルを参考にし、詳細は[設定ガイド](docs/en/configuration.md)をご覧ください。
+しきい値と品質ゲートはワークフロー入力で設定します。カテゴリは `.github/pr-labeler.yml`、パスベースのラベルは `.github/directory-labeler.yml` で設定します。詳しくは[設定ガイド](docs/en/configuration.md)をご覧ください。
 
 #### ワークフローサンプル
 
 - [basic.yml](examples/workflows/basic.yml) - デフォルト設定の例
 - [advanced.yml](examples/workflows/advanced.yml) - オプション機能を有効にした例
+- [手動実行の例（英語）](docs/en/advanced-usage.md#manual-pr-analysis) - PR 番号を指定して解析する例
 
 **ドキュメント**: [設定ガイド](docs/en/configuration.md) | [高度な使用例](docs/ja/advanced-usage.md) | [ラベルルール](docs/ja/labeling-rules.md)
 
@@ -99,6 +102,8 @@ permissions:
   pull-requests: write  # ラベル適用・削除
   issues: write         # PRコメント投稿
 ```
+
+**非公開リポジトリ**でトークンにチェック実行結果の読み取り権限がない場合は、任意で `checks: read` を追加できます。`risk_enabled` と `risk.use_ci_status` がともに有効な場合、チェック実行結果の取得に失敗すると `CI status unavailable` を警告として記録し、解析を続けます。[GitHub Checks API の権限](https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference)
 
 **フォーク PR**: `pull_request_target` イベントを使用してください。詳しくは[フォーク PR の取り扱い](docs/ja/advanced-usage.md#フォークprの取り扱い)を参照してください。
 
