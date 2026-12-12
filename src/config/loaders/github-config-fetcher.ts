@@ -47,7 +47,7 @@ export function fetchRepositoryConfig(params: FetchRepositoryConfigParams): Resu
     error => {
       const status = extractErrorStatus(error);
       if (status === 404) {
-        core.info(`Configuration file ${path} not found, using defaults`);
+        core.info(`Configuration file ${path} not found`);
         return createConfigurationError(path, CONFIG_NOT_FOUND, 'Configuration file not found');
       }
       return createConfigurationError(path, error, `Failed to fetch configuration file: ${ensureError(error).message}`);
@@ -61,7 +61,7 @@ export function fetchRepositoryConfig(params: FetchRepositoryConfigParams): Resu
     const byteLen = Buffer.byteLength(content, 'utf-8');
 
     if (byteLen > MAX_CONFIG_SIZE) {
-      core.warning(`Configuration file exceeds size limit (${byteLen} > ${MAX_CONFIG_SIZE} bytes), using defaults`);
+      core.warning(`Configuration file exceeds size limit (${byteLen} > ${MAX_CONFIG_SIZE} bytes)`);
       return errAsync(createConfigurationError(path, byteLen, 'Configuration file too large'));
     }
 

@@ -7,10 +7,10 @@ import { ok, okAsync } from 'neverthrow';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getEnvVar, logWarningI18n } from '../../src/actions-io';
+import { parseYamlConfig } from '../../src/config-loader';
 import { applyDirectoryLabels } from '../../src/directory-labeler/label-applicator.js';
 import { initializeI18n, resetI18n } from '../../src/i18n.js';
 import { applyLabels } from '../../src/label-applicator';
-import { decideLabels } from '../../src/label-decision-engine';
 import { applyLabelsStage } from '../../src/workflow/stages/labeling';
 import type { AnalysisArtifacts, InitializationArtifacts } from '../../src/workflow/types';
 
@@ -33,10 +33,6 @@ vi.mock('../../src/actions-io', () => ({
   logErrorI18n: vi.fn(),
   logInfo: vi.fn(),
   logWarning: vi.fn(),
-}));
-
-vi.mock('../../src/label-decision-engine', () => ({
-  decideLabels: vi.fn(),
 }));
 
 vi.mock('../../src/label-applicator', () => ({
@@ -161,9 +157,9 @@ describe('workflow/stages/labeling: directory labeling policy trust boundary', (
 
   const artifacts = (): AnalysisArtifacts => ({
     files: [
-      { filename: 'src/app.ts', status: 'modified' },
-      { filename: '__tests__/foo.test.ts', status: 'added' },
-    ] as AnalysisArtifacts['files'],
+      { filename: 'src/app.ts', status: 'modified', additions: 5, deletions: 0 },
+      { filename: '__tests__/foo.test.ts', status: 'added', additions: 5, deletions: 0 },
+    ],
     analysis: {
       metrics: {
         totalFiles: 2,
@@ -174,6 +170,7 @@ describe('workflow/stages/labeling: directory labeling policy trust boundary', (
         filesSkippedBinary: [],
         filesSkippedByLimit: [],
         filesWithErrors: [],
+        filesForClassification: ['src/app.ts', '__tests__/foo.test.ts'],
       },
       violations: {
         largeFiles: [],
@@ -200,7 +197,6 @@ describe('workflow/stages/labeling: directory labeling policy trust boundary', (
       paginate: vi.fn(),
     } as unknown as ReturnType<typeof getOctokit>);
 
-    vi.mocked(decideLabels).mockReturnValue(ok({ labelsToAdd: [], labelsToRemove: [], reasoning: [] }));
     vi.mocked(applyLabels).mockReturnValue(okAsync({ added: [], removed: [], apiCalls: 0 }));
     vi.mocked(applyDirectoryLabels).mockResolvedValue(ok({ applied: [], skipped: [], removed: [], failed: [] }));
   });
@@ -256,16 +252,34 @@ describe('workflow/stages/labeling: directory labeling policy trust boundary', (
     expect(getContent).not.toHaveBeenCalled();
   });
 
-  it('falls back to the default categories when the policy file is absent from the base ref', async () => {
-    vi.mocked(getEnvVar).mockReturnValue('pull_request_target');
-    getContent.mockRejectedValue(Object.assign(new Error('Not Found'), { status: 404 }));
+  it.each([
+    {
+      name: 'custom categories',
+      yaml: 'categories:\n  - label: category/qa\n    patterns: ["__tests__/**"]\n',
+      expected: ['category/qa'],
+    },
+    { name: 'an empty category list', yaml: 'categories: []\n', expected: [] },
+    { name: 'default categories', yaml: '{}\n', expected: ['category/tests'] },
+  ])(
+    'applies $name without directory labels when the policy file is absent from the base ref',
+    async ({ yaml, expected }) => {
+      vi.mocked(getEnvVar).mockReturnValue('pull_request_target');
+      getContent.mockRejectedValue(Object.assign(new Error('Not Found'), { status: 404 }));
+      const parsed = await parseYamlConfig(yaml);
+      if (parsed.isErr()) {
+        throw new Error(parsed.error.message);
+      }
+      const context = buildContext();
+      context.labelerConfig.categories = parsed.value.categories;
 
-    const result = await applyLabelsStage(buildContext(), artifacts());
+      const result = await applyLabelsStage(context, artifacts());
 
-    expect(result.isOk()).toBe(true);
-    expect(appliedLabels()).toContain('category/tests');
-    expect(appliedLabels()).not.toContain('attacker/policy');
-  });
+      expect(result.isOk()).toBe(true);
+      const labels = vi.mocked(applyLabels).mock.calls[0]?.[2].labelsToAdd;
+      expect(labels?.filter(label => label.startsWith('category/'))).toEqual(expected);
+      expect(appliedLabels()).toEqual([]);
+    },
+  );
 
   it('skips directory labeling when the base ref policy is invalid', async () => {
     vi.mocked(getEnvVar).mockReturnValue('pull_request_target');

@@ -46,8 +46,6 @@
   "directoryLabeling": {
     "starting": "Starting Directory-Based Labeling...",
     "configFromTrustedRef": "pull_request_target / workflow_dispatch detected: loading directory labeling configuration from trusted ref {{ref}}",
-    "configNotFound": "Configuration file not found: {{path}}",
-    "usingDefaultCategories": "Using default categories as fallback",
     "skipped": "Skipping directory-based labeling",
     "configLoadFailed": "Failed to load configuration: {{message}}",
     "decideFailed": "Failed to decide labels: {{message}}",

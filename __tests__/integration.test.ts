@@ -261,12 +261,11 @@ describe('Integration Tests', () => {
         expect(markdown).toContain(language === 'ja' ? 'ドライラン' : 'Dry run');
         expect(markdown).not.toContain('Applied Labels');
         expect(markdown).toContain('size/small');
+        expect(markdown).not.toContain('category/security');
         expect(markdown).toContain(language === 'ja' ? '追加行数 (50)' : 'additions (50)');
         if (directory === 'configured') {
           expect(markdown).toContain('area:auth');
           expect(markdown).toContain('src/**');
-        } else if (directory === 'missing') {
-          expect(markdown).toContain('category/security');
         }
       },
     );
