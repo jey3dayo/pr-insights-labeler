@@ -267137,7 +267137,6 @@ function getOctokit(token, options, ...additionalPlugins) {
 }
 //# sourceMappingURL=github.js.map
 ;// CONCATENATED MODULE: ./src/configs/label-defaults.ts
-const label_defaults_AUTO_LABEL_PREFIX = 'auto/';
 const label_defaults_VIOLATION_LABELS = {
     largeFiles: 'auto/large-files',
     tooManyLines: 'auto/too-many-lines',
@@ -276079,24 +276078,24 @@ function buildCustomViolationLabels(config) {
     }
     return customLabels;
 }
-function calculateLabelsToRemove(currentLabels, newSizeLabel, newViolationLabels, applySizeLabels, autoRemoveLabels) {
+function calculateLabelsToRemove(currentLabels, newSizeLabel, newViolationLabels, managedViolationLabels, applySizeLabels, autoRemoveLabels) {
     if (!autoRemoveLabels) {
         return [];
     }
-    const labelsToRemove = [];
+    const labelsToRemove = new Set();
     if (applySizeLabels) {
         for (const label of currentLabels) {
             if ((label.startsWith('size:') || label.startsWith('size/')) && label !== newSizeLabel) {
-                labelsToRemove.push(label);
+                labelsToRemove.add(label);
             }
         }
     }
     for (const label of currentLabels) {
-        if (label.startsWith(AUTO_LABEL_PREFIX) && !newViolationLabels.includes(label)) {
-            labelsToRemove.push(label);
+        if (managedViolationLabels.has(label) && !newViolationLabels.includes(label)) {
+            labelsToRemove.add(label);
         }
     }
-    return labelsToRemove;
+    return [...labelsToRemove];
 }
 function calculateLabelsToAdd(currentLabels, newSizeLabel, newViolationLabels, applySizeLabels) {
     const labelsToAdd = [];
@@ -276125,8 +276124,10 @@ async function updateLabels(analysisResult, config, token, context) {
     const newSizeLabel = applySizeLabels
         ? calculateSizeLabel(analysisResult.metrics.totalAdditions, config.sizeLabelThresholds)
         : null;
-    const newViolationLabels = getDetailLabels(analysisResult.violations, buildCustomViolationLabels(config));
-    const labelsToRemove = calculateLabelsToRemove(currentLabels, newSizeLabel, newViolationLabels, applySizeLabels, autoRemoveLabels);
+    const customViolationLabels = buildCustomViolationLabels(config);
+    const newViolationLabels = getDetailLabels(analysisResult.violations, customViolationLabels);
+    const managedViolationLabels = new Set([...Object.values(VIOLATION_LABELS), ...Object.values(customViolationLabels)]);
+    const labelsToRemove = calculateLabelsToRemove(currentLabels, newSizeLabel, newViolationLabels, managedViolationLabels, applySizeLabels, autoRemoveLabels);
     const labelsToAdd = calculateLabelsToAdd(currentLabels, newSizeLabel, newViolationLabels, applySizeLabels);
     if (labelsToRemove.length > 0) {
         const removeResult = await removeLabels(labelsToRemove, token, context);
@@ -281908,9 +281909,9 @@ function calculateLabelDiff(decisions, currentLabels, policies, managedLabels = 
             toAdd.push(label);
         }
     }
+    const managedViolationLabels = new Set([...Object.values(label_defaults_VIOLATION_LABELS), ...managedLabels]);
     for (const currentLabel of currentLabels) {
-        const isManaged = currentLabel.startsWith(label_defaults_AUTO_LABEL_PREFIX) || managedLabels.includes(currentLabel);
-        if (isManaged && !decisions.labelsToAdd.includes(currentLabel)) {
+        if (managedViolationLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
             if (!toRemove.includes(currentLabel)) {
                 toRemove.push(currentLabel);
             }

@@ -73,6 +73,7 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
   - `auto/too-many-files` – 変更ファイル数が `pr_files_limit` を超過した場合（`pr_files_limit_enabled: "false"` で無効化できます）
   - `auto/too-many-lines` – 単一ファイルの行数が `file_lines_limit` を超過した場合（`file_lines_limit_enabled: "false"` で無効化できます）
   - `auto/excessive-changes` – 追加行数が `pr_additions_limit` を超過した場合（`pr_additions_limit_enabled: "false"` で無効化できます）
+- 違反ラベルの整理では、既定の4つの名前と今回の実行で設定した名前に完全一致するラベルだけが削除対象です。`auto/my-label` などのラベルは保持されますが、`"auto/*": replace` などを明示すると、名前空間の置換で削除されることがあります。
 - `fail_on_*` 入力と組み合わせると、違反発生時にワークフローを失敗させられます。
 
 ## ラベル自動作成

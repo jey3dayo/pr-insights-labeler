@@ -301,6 +301,34 @@ describe('Integration Tests', () => {
   });
 
   describe('Label Management', () => {
+    it('removes stale configured and default violation labels while preserving unrelated auto labels', async () => {
+      inputOverrides = {
+        large_files_label: 'quality/large-files',
+        too_many_files_label: 'auto/custom-file-count',
+        too_many_lines_label: 'quality/too-many-lines',
+        excessive_changes_label: 'quality/excessive-changes',
+      };
+      const staleLabels = [
+        ...Object.values(inputOverrides),
+        'auto/large-files',
+        'auto/too-many-files',
+        'auto/too-many-lines',
+        'auto/excessive-changes',
+      ];
+      const issues = mockOctokit.rest.issues;
+      issues.listLabelsOnIssue.mockResolvedValue({
+        data: [...staleLabels, 'auto/my-label'].map(name => ({ name })),
+      });
+      mockListFilesSinglePage([
+        { filename: 'src/small.ts', additions: 50, deletions: 0, changes: 50, status: 'modified' },
+      ]);
+
+      await run();
+
+      expect(core.setFailed).not.toHaveBeenCalled();
+      expect(issues.removeLabel.mock.calls.map(([params]) => params.name).sort()).toEqual(staleLabels.sort());
+    });
+
     it('should not duplicate labels', async () => {
       mockListFilesSinglePage([
         {

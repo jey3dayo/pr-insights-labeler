@@ -2,7 +2,7 @@ import * as github from '@actions/github';
 import { err, ok, Result } from 'neverthrow';
 
 import { logDebug, logInfo, logWarning } from './actions-io';
-import { AUTO_LABEL_PREFIX, VIOLATION_LABELS } from './configs/label-defaults.js';
+import { VIOLATION_LABELS } from './configs/label-defaults.js';
 import type { ConfigurationError, GitHubAPIError, Violations } from './errors/index.js';
 import { createConfigurationError, createGitHubAPIError, ensureError } from './errors/index.js';
 import type { AnalysisResult } from './file-metrics';
@@ -207,26 +207,27 @@ function calculateLabelsToRemove(
   currentLabels: string[],
   newSizeLabel: string | null,
   newViolationLabels: string[],
+  managedViolationLabels: ReadonlySet<string>,
   applySizeLabels: boolean,
   autoRemoveLabels: boolean,
 ): string[] {
   if (!autoRemoveLabels) {
     return [];
   }
-  const labelsToRemove: string[] = [];
+  const labelsToRemove = new Set<string>();
   if (applySizeLabels) {
     for (const label of currentLabels) {
       if ((label.startsWith('size:') || label.startsWith('size/')) && label !== newSizeLabel) {
-        labelsToRemove.push(label);
+        labelsToRemove.add(label);
       }
     }
   }
   for (const label of currentLabels) {
-    if (label.startsWith(AUTO_LABEL_PREFIX) && !newViolationLabels.includes(label)) {
-      labelsToRemove.push(label);
+    if (managedViolationLabels.has(label) && !newViolationLabels.includes(label)) {
+      labelsToRemove.add(label);
     }
   }
-  return labelsToRemove;
+  return [...labelsToRemove];
 }
 
 function calculateLabelsToAdd(
@@ -271,12 +272,15 @@ export async function updateLabels(
     ? calculateSizeLabel(analysisResult.metrics.totalAdditions, config.sizeLabelThresholds)
     : null;
 
-  const newViolationLabels = getDetailLabels(analysisResult.violations, buildCustomViolationLabels(config));
+  const customViolationLabels = buildCustomViolationLabels(config);
+  const newViolationLabels = getDetailLabels(analysisResult.violations, customViolationLabels);
+  const managedViolationLabels = new Set([...Object.values(VIOLATION_LABELS), ...Object.values(customViolationLabels)]);
 
   const labelsToRemove = calculateLabelsToRemove(
     currentLabels,
     newSizeLabel,
     newViolationLabels,
+    managedViolationLabels,
     applySizeLabels,
     autoRemoveLabels,
   );
