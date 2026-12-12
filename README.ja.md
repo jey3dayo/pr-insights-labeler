@@ -221,7 +221,7 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 コントリビューションを歓迎します。変更を送る際は、次の点をご確認ください。
 
 1. 大きな変更を行う前に Issue を作成してください
-2. プッシュ前にローカルで品質チェックを実行してください（`mise run ci` または `pnpm lint && pnpm test && pnpm build`）
+2. プッシュ前にローカルで品質チェックを実行してください（`mise run ci` または `pnpm lint && pnpm test && pnpm build`）。Git フックは lefthook で管理され、`mise install` 後の `pnpm install` で導入されます
 3. 既存のコードスタイルに合わせて実装してください
 
 開発ルール・PR ワークフロー・リリース手順の詳細は [AGENTS.md](AGENTS.md) を参照してください。
@@ -232,7 +232,7 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 
 ```bash
 # 対話的リリース（バージョンを選択して実行）
-mise release
+mise run release
 
 # または直接実行
 bash scripts/release.sh

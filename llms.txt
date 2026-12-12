@@ -30,7 +30,7 @@ GitHub Action that auto-labels pull requests by size, complexity, category, and 
 
 ## Development Commands
 
-- `pnpm lint`: Code style check.
+- `pnpm lint`: Code quality check (ESLint, type check, Prettier, knip). Note `pnpm test` also runs lint.
 - `pnpm type-check`: TypeScript type check.
 - `pnpm test`: Run automated tests.
 - `pnpm build`: Build the action bundle.

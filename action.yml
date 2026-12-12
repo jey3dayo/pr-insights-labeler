@@ -69,7 +69,7 @@ inputs:
     default: '{"medium": 15, "high": 30}'
 
   category_enabled:
-    description: "Enable category labels (category/tests, category/docs, etc.)"
+    description: "Enable category labels (category/tests, category/documentation, etc.)"
     required: false
     default: "true"
 
@@ -126,7 +126,7 @@ inputs:
     default: ""
 
   fail_on_pr_size:
-    description: "Fail workflow if PR size exceeds threshold (values: '', 'small', 'medium', 'large', 'xlarge', 'xxlarge'). Empty string to disable."
+    description: "Fail workflow if PR size meets or exceeds threshold (values: '', 'small', 'medium', 'large', 'xlarge', 'xxlarge'). Empty string to disable."
     required: false
     default: ""
 

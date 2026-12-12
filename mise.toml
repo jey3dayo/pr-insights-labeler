@@ -27,7 +27,7 @@ depends = ["pnpm:format", "docs:fix"]
 run = "pnpm format"
 
 [tasks.lint]
-description = "コード品質チェック（ESLint + TypeScript + Prettier）"
+description = "コード品質チェック（ESLint + TypeScript + Prettier + knip）"
 run = "pnpm lint"
 
 [tasks.test]
@@ -41,17 +41,17 @@ run = "pnpm build"
 
 # === 開発支援 ===
 [tasks."dev:debug"]
-description = "デバッグモードで開発サーバー起動"
-run = "tsx --inspect src/index.ts"
+description = "デバッグモードでアクションを直接実行"
+run = "tsx --inspect src/main.ts"
 env = { NODE_ENV = "development" }
 
 [tasks."build:watch"]
 description = "ビルドをwatchモードで実行"
-run = "ncc build src/index.ts -o dist --watch"
+run = "ncc build src/main.ts -o dist --watch"
 
 # === CI/CD ===
 [tasks.ci]
-description = "CI/CD用の完全品質チェック"
+description = "CI/CD用の完全品質チェック（自動修正あり）"
 depends = ["format", "lint", "test", "build", "docs:check"]
 
 [tasks.quick]

@@ -1,9 +1,9 @@
 # ローカルフックの CI 相当ゲート
 # pre-commit: staged ファイルの自動整形のみ（高速）
-# pre-push:   .github/workflows/quality.yml の code-quality / docs-quality 相当（+ workflow の jactionlint）
+# pre-push:   .github/workflows/quality.yml の code-quality / docs-quality 相当（+ workflow の jactionlint / actions-lock）
 
 pre-commit:
-  parallel: true
+  piped: true
   jobs:
     - name: prettier
       glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,md,yml,yaml}"
@@ -38,6 +38,13 @@ pre-push:
         - "vitest.config.ts"
         - "package.json"
       run: pnpm type-check
+
+    - name: knip
+      glob:
+        - "{src,__tests__,scripts}/**/*.ts"
+        - "package.json"
+        - "knip.json"
+      run: pnpm knip
 
     - name: depcruise
       glob:
