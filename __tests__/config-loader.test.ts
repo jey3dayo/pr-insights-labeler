@@ -22,9 +22,21 @@ size:
     small: 100
     medium: 500
     large: 1000
+labels:
+  namespace_policies:
+    'risk/*': additive
+risk:
+  use_ci_status: false
+runtime:
+  dry_run: false
+  fail_on_error: true
 `;
       const result = await parseYamlConfig(yaml);
-      expect(result.isOk()).toBe(true);
+      const config = result._unsafeUnwrap();
+      expect(config.size.thresholds.small).toBe(100);
+      expect(config.labels.namespace_policies).toEqual({ 'risk/*': 'additive' });
+      expect(config.risk.use_ci_status).toBe(false);
+      expect(config.runtime).toEqual({ dry_run: false, fail_on_error: true });
     });
 
     it('should reject invalid YAML syntax', async () => {
@@ -182,7 +194,7 @@ size:
       }
     });
 
-    it('should reject invalid display_name structure', async () => {
+    it('should accept a display name for only one locale', async () => {
       const config = {
         categories: [
           {
@@ -196,9 +208,7 @@ size:
       };
 
       const result = await validateLabelerConfig(config);
-      expect(result.isErr()).toBe(true);
-      const error = result._unsafeUnwrapErr();
-      expect(error.field).toContain('display_name');
+      expect(result._unsafeUnwrap().categories[0]?.display_name).toEqual({ en: 'Tests' });
     });
 
     it('should reject invalid threshold ordering (medium >= large)', async () => {
@@ -264,15 +274,13 @@ size:
       expect(error.message).toContain('Invalid minimatch pattern');
     });
 
-    it('should reject non-array categories', async () => {
+    it('should use the default categories for a non-array value', async () => {
       const config = {
         categories: 'invalid',
       };
 
       const result = await validateLabelerConfig(config);
-      expect(result.isErr()).toBe(true);
-      const error = result._unsafeUnwrapErr();
-      expect(error.field).toBe('categories');
+      expect(result._unsafeUnwrap().categories).toEqual(DEFAULT_LABELER_CONFIG.categories);
     });
 
     it('should warn about unknown keys', async () => {

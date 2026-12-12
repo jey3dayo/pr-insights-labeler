@@ -9,6 +9,9 @@
     "i18nFailed": "Failed to initialize i18n: {{message}}. Falling back to English.",
     "configLoaded": "Configuration loaded from: {{path}}",
     "configLoadFailed": "Failed to load configuration file: {{message}}. Using default configuration.",
+    "invalidConfigFieldType": "Invalid configuration field {{field}}. Expected {{expected}}. Using the default for this field.",
+    "invalidDryRunType": "Invalid configuration field {{field}}. Expected {{expected}}. Using true to prevent label and comment writes.",
+    "configThresholdOrderFallback": "{{field}} is out of order after applying a default to another threshold. Using the default for this field.",
     "usingDefaultConfig": "Using default labeler configuration",
     "policyConfigFromBase": "pull_request_target / workflow_dispatch detected: loading labeler configuration from base ref {{ref}}",
     "policyConfigBaseShaMissing": "pull_request_target / workflow_dispatch detected but base SHA is unavailable: loading labeler configuration from the default branch"

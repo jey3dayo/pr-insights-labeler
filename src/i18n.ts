@@ -16,6 +16,7 @@ import errorsJa from './locales/ja/errors.json';
 import labelsJa from './locales/ja/labels.json';
 import logsJa from './locales/ja/logs.json';
 import summaryJa from './locales/ja/summary.json';
+import type { CategoryConfig } from './types/config.js';
 import type { LanguageCode, Namespace } from './types/i18n.js';
 
 let isI18nInitialized = false;
@@ -174,13 +175,13 @@ export function resetI18n(): void {
 
 export function getLabelDisplayName(
   labelName: string,
-  categories: Array<{ label: string; display_name?: { en: string; ja: string } }>,
+  categories: Array<Pick<CategoryConfig, 'label' | 'display_name'>>,
 ): string {
   const currentLang = getCurrentLanguage();
 
-  const category = categories.find(cat => cat.label === labelName);
-  if (category?.display_name) {
-    return category.display_name[currentLang];
+  const displayName = categories.find(cat => cat.label === labelName)?.display_name?.[currentLang];
+  if (displayName !== undefined) {
+    return displayName;
   }
 
   const translationKey = labelName.replace(/\//g, '.');

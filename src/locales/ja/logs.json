@@ -9,6 +9,9 @@
     "i18nFailed": "i18nの初期化に失敗しました: {{message}}。英語にフォールバックします。",
     "configLoaded": "設定を読み込みました: {{path}}",
     "configLoadFailed": "設定ファイルの読み込みに失敗しました: {{message}}。デフォルト設定を使用します。",
+    "invalidConfigFieldType": "設定項目 {{field}} が無効です。期待される型は {{expected}} です。この項目には既定値を使用します。",
+    "invalidDryRunType": "設定項目 {{field}} が無効です。期待される型は {{expected}} です。ラベルやコメントの書き込みを防ぐため true を使用します。",
+    "configThresholdOrderFallback": "別の閾値に既定値を適用した結果、{{field}} が昇順にならないため、この項目にも既定値を使用します。",
     "usingDefaultConfig": "デフォルトのラベラー設定を使用します",
     "policyConfigFromBase": "pull_request_target / workflow_dispatch のため、ラベラー設定を base の参照 {{ref}} から読み込みます",
     "policyConfigBaseShaMissing": "pull_request_target / workflow_dispatch ですが base SHA が取得できないため、ラベラー設定をデフォルトブランチから読み込みます"

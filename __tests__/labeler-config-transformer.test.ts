@@ -91,16 +91,15 @@ describe('parseLabelerConfig', () => {
     }
   });
 
-  it('fails when risk.use_ci_status is not boolean', () => {
+  it('uses the default and warns when risk.use_ci_status is not boolean', () => {
     const result = parseLabelerConfig({
       risk: {
         use_ci_status: 'true',
       },
     });
 
-    expect(result.isErr()).toBe(true);
-    if (result.isErr()) {
-      expect(result.error.field).toBe('risk.use_ci_status');
-    }
+    const { config, warnings } = result._unsafeUnwrap();
+    expect(config.risk?.use_ci_status).toBe(true);
+    expect(warnings).toEqual([expect.stringMatching(/risk\.use_ci_status.*Expected boolean/)]);
   });
 });

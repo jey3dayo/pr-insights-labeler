@@ -1,416 +1,279 @@
 import { err, ok, type Result } from 'neverthrow';
 
+import { formatWarningI18n } from '../../actions-io.js';
 import { type ConfigurationError, createConfigurationError } from '../../errors/index.js';
 import type { LabelerConfig } from '../../labeler-types.js';
 import { DEFAULT_LABELER_CONFIG } from '../../labeler-types.js';
 import { validateNumericThreshold } from '../../utils/config-transformer-utils.js';
 import { validateMinimatchPattern } from '../../utils/pattern-validator.js';
-import { isBoolean, isConfigurationError, isRecord, isString, isStringArray } from '../../utils/type-guards.js';
+import { isBoolean, isNumber, isRecord, isString, isStringArray } from '../../utils/type-guards.js';
 
-export const KNOWN_FIELD_NAMES = {
-  LANGUAGE: 'language',
-  SUMMARY: 'summary',
-  SIZE: 'size',
-  COMPLEXITY: 'complexity',
-  CATEGORY_LABELING: 'categoryLabeling',
-  CATEGORIES: 'categories',
-  RISK: 'risk',
-  EXCLUDE: 'exclude',
-  LABELS: 'labels',
-  RUNTIME: 'runtime',
-} as const;
+const defaults = DEFAULT_LABELER_CONFIG;
 
-const LANGUAGE_FIELD = KNOWN_FIELD_NAMES.LANGUAGE;
-const SUMMARY_FIELD = KNOWN_FIELD_NAMES.SUMMARY;
-const SIZE_FIELD = KNOWN_FIELD_NAMES.SIZE;
-const COMPLEXITY_FIELD = KNOWN_FIELD_NAMES.COMPLEXITY;
-const CATEGORIES_FIELD = KNOWN_FIELD_NAMES.CATEGORIES;
-const RISK_FIELD = KNOWN_FIELD_NAMES.RISK;
-
-type ThresholdKeySpec<K extends string> = {
-  key: K;
-  path: string;
-};
-
-interface ThresholdComparisonSpec<K extends string> {
-  smaller: K;
-  larger: K;
-  errorField: string;
-  createMessage: (params: { smallerValue: number; largerValue: number }) => string;
+interface FieldReader {
+  warnings: string[];
+  read<T>(value: unknown, field: string, expected: string, check: (value: unknown) => value is T): T | undefined;
+  record(value: unknown, field: string): Record<string, unknown> | undefined;
+  boolean(value: unknown, field: string): boolean | undefined;
+  string(value: unknown, field: string): string | undefined;
+  strings(value: unknown, field: string): string[] | undefined;
+  number(value: unknown, field: string): number | undefined;
+  array(value: unknown, field: string): unknown[] | undefined;
 }
 
-function ensureOptionalRecord(
-  rawValue: unknown,
-  fieldName: string,
-  errorMessage: string,
-): Result<Record<string, unknown> | undefined, ConfigurationError> {
-  if (rawValue === undefined) {
-    return ok(undefined);
-  }
+export function createFieldReader(): FieldReader {
+  const warnings: string[] = [];
+  const read: FieldReader['read'] = (value, field, expected, check) => {
+    if (check(value)) {
+      return value;
+    }
+    if (value !== undefined) {
+      const key = field === 'runtime.dry_run' ? 'invalidDryRunType' : 'invalidConfigFieldType';
+      warnings.push(formatWarningI18n(`initialization.${key}`, { field, expected }));
+    }
+    return undefined;
+  };
 
-  if (!isRecord(rawValue)) {
-    return err(createConfigurationError(fieldName, rawValue, errorMessage));
-  }
-
-  return ok(rawValue);
+  return {
+    warnings,
+    read,
+    record: (value: unknown, field: string) => read(value, field, 'object', isRecord),
+    boolean: (value: unknown, field: string) => read(value, field, 'boolean', isBoolean),
+    string: (value: unknown, field: string) => read(value, field, 'string', isString),
+    strings: (value: unknown, field: string) => read(value, field, 'array of strings', isStringArray),
+    number: (value: unknown, field: string) => read(value, field, 'number', isNumber),
+    array: (value: unknown, field: string) =>
+      read(value, field, 'array', (candidate): candidate is unknown[] => Array.isArray(candidate)),
+  };
 }
 
-function validateThresholdGroup<K extends string>(
-  thresholdsRaw: unknown,
-  options: {
-    fieldLabel: string;
-    keys: ThresholdKeySpec<K>[];
-    defaults: Record<K, number>;
-    comparisons: ThresholdComparisonSpec<K>[];
-  },
+function parseThresholds<K extends string>(
+  raw: unknown,
+  path: string,
+  fallback: Record<K, number>,
+  orderedKeys: readonly K[],
+  fields: FieldReader,
 ): Result<Record<K, number>, ConfigurationError> {
-  if (!isRecord(thresholdsRaw)) {
-    return err(createConfigurationError(options.fieldLabel, thresholdsRaw, `${options.fieldLabel} must be an object`));
+  const thresholds = fields.record(raw, path);
+  if (!thresholds) {
+    return ok(fallback);
   }
 
-  const providedValues: Partial<Record<K, number>> = {};
-
-  for (const keySpec of options.keys) {
-    const rawValue = thresholdsRaw[keySpec.key];
-    if (rawValue === undefined) {
+  const defaultedKeys = new Set<K>();
+  const resolved = { ...fallback };
+  for (const key of orderedKeys) {
+    const field = `${path}.${key}`;
+    const rawThreshold = thresholds[key];
+    const threshold = fields.number(rawThreshold, field);
+    if (threshold === undefined) {
+      if (rawThreshold !== undefined) {
+        defaultedKeys.add(key);
+      }
       continue;
     }
-
-    const validated = validateNumericThreshold(rawValue, keySpec.path, 0, Number.MAX_SAFE_INTEGER, {
-      integerOnly: true,
-    });
+    const validated = validateNumericThreshold(threshold, field, 0, Number.MAX_SAFE_INTEGER, { integerOnly: true });
     if (validated.isErr()) {
       return err(validated.error);
     }
-
-    providedValues[keySpec.key] = validated.value;
+    resolved[key] = validated.value;
   }
 
-  const finalValues: Record<K, number> = { ...options.defaults };
-  for (const keySpec of options.keys) {
-    const providedValue = providedValues[keySpec.key];
-    if (providedValue !== undefined) {
-      finalValues[keySpec.key] = providedValue;
+  let index = 1;
+  while (index < orderedKeys.length) {
+    const smaller = orderedKeys[index - 1];
+    const larger = orderedKeys[index];
+    if (smaller === undefined || larger === undefined || resolved[smaller] < resolved[larger]) {
+      index++;
+      continue;
     }
-  }
 
-  for (const comparison of options.comparisons) {
-    const smallerValue = finalValues[comparison.smaller];
-    const largerValue = finalValues[comparison.larger];
-
-    if (smallerValue >= largerValue) {
-      const context = {
-        [comparison.smaller]: smallerValue,
-        [comparison.larger]: largerValue,
-      };
-      return err(
-        createConfigurationError(
-          comparison.errorField,
-          context,
-          comparison.createMessage({ smallerValue, largerValue }),
-        ),
-      );
+    if (!defaultedKeys.has(smaller) && !defaultedKeys.has(larger)) {
+      const message = `${path}.${smaller} (${resolved[smaller]}) must be less than ${larger} (${resolved[larger]})`;
+      return err(createConfigurationError(path, { [smaller]: resolved[smaller], [larger]: resolved[larger] }, message));
     }
-  }
 
-  return ok(finalValues);
-}
-
-function parseThresholdDrivenField<TResult, K extends string>(
-  rawValue: unknown,
-  options: {
-    fieldName: string;
-    thresholds: {
-      fieldLabel: string;
-      keys: ThresholdKeySpec<K>[];
-      defaults: Record<K, number>;
-      comparisons: ThresholdComparisonSpec<K>[];
-    };
-  },
-): Result<TResult | undefined, ConfigurationError> {
-  const recordResult = ensureOptionalRecord(rawValue, options.fieldName, `${options.fieldName} must be an object`);
-  if (recordResult.isErr()) {
-    return err(recordResult.error);
-  }
-
-  const recordValue = recordResult.value;
-  if (recordValue === undefined) {
-    return ok(undefined);
-  }
-
-  const thresholdsRaw = recordValue['thresholds'];
-  if (thresholdsRaw !== undefined) {
-    const validation = validateThresholdGroup(thresholdsRaw, options.thresholds);
-    if (validation.isErr()) {
-      return err(validation.error);
-    }
-  }
-
-  return ok(recordValue as unknown as TResult);
-}
-
-export function parseLanguageField(
-  rawLanguage: unknown,
-): Result<LabelerConfig['language'] | undefined, ConfigurationError> {
-  if (rawLanguage === undefined) {
-    return ok(undefined);
-  }
-
-  if (!isString(rawLanguage)) {
-    return err(createConfigurationError(LANGUAGE_FIELD, rawLanguage, 'language must be a string'));
-  }
-
-  const lang = rawLanguage.toLowerCase();
-  const isEn = /^en(?:[-_].+)?$/.test(lang);
-  const isJa = /^ja(?:[-_].+)?$/.test(lang);
-
-  if (!isEn && !isJa) {
-    return err(
-      createConfigurationError(
-        LANGUAGE_FIELD,
-        rawLanguage,
-        "language must start with 'en' or 'ja' (e.g., 'en', 'en-US', 'ja', 'ja-JP')",
-      ),
+    const conflictingKey = defaultedKeys.has(smaller) ? larger : smaller;
+    resolved[conflictingKey] = fallback[conflictingKey];
+    defaultedKeys.add(conflictingKey);
+    fields.warnings.push(
+      formatWarningI18n('initialization.configThresholdOrderFallback', { field: `${path}.${conflictingKey}` }),
     );
+    index = Math.max(1, index - 1);
   }
 
-  return ok(rawLanguage);
+  return ok(resolved);
 }
 
-export function parseSummaryField(
-  rawSummary: unknown,
-): Result<LabelerConfig['summary'] | undefined, ConfigurationError> {
-  const summaryResult = ensureOptionalRecord(rawSummary, SUMMARY_FIELD, 'summary must be an object');
-  if (summaryResult.isErr()) {
-    return err(summaryResult.error);
+export function parseLanguageField(raw: unknown, fields: FieldReader): Result<string | undefined, ConfigurationError> {
+  const language = fields.string(raw, 'language');
+  if (language === undefined || /^(?:en|ja)(?:[-_].+)?$/i.test(language)) {
+    return ok(language);
   }
 
-  const summaryRecord = summaryResult.value;
-  if (summaryRecord === undefined) {
-    return ok(undefined);
-  }
-
-  const title = summaryRecord['title'];
-  if (title === undefined) {
-    return ok(undefined);
-  }
-
-  if (!isString(title)) {
-    return err(createConfigurationError('summary.title', title, 'summary.title must be a string'));
-  }
-
-  return ok({ title });
+  return err(
+    createConfigurationError(
+      'language',
+      language,
+      "language must start with 'en' or 'ja' (e.g., 'en', 'en-US', 'ja', 'ja-JP')",
+    ),
+  );
 }
 
-export function parseSizeField(rawSize: unknown): Result<LabelerConfig['size'] | undefined, ConfigurationError> {
-  return parseThresholdDrivenField<LabelerConfig['size'], 'small' | 'medium' | 'large' | 'xlarge'>(rawSize, {
-    fieldName: SIZE_FIELD,
-    thresholds: {
-      fieldLabel: 'size.thresholds',
-      keys: [
-        { key: 'small', path: 'size.thresholds.small' },
-        { key: 'medium', path: 'size.thresholds.medium' },
-        { key: 'large', path: 'size.thresholds.large' },
-        { key: 'xlarge', path: 'size.thresholds.xlarge' },
-      ],
-      defaults: DEFAULT_LABELER_CONFIG.size.thresholds,
-      comparisons: [
-        {
-          smaller: 'small',
-          larger: 'medium',
-          errorField: 'size.thresholds',
-          createMessage: ({ smallerValue, largerValue }) =>
-            `size.thresholds.small (${smallerValue}) must be less than medium (${largerValue})`,
-        },
-        {
-          smaller: 'medium',
-          larger: 'large',
-          errorField: 'size.thresholds',
-          createMessage: ({ smallerValue, largerValue }) =>
-            `size.thresholds.medium (${smallerValue}) must be less than large (${largerValue})`,
-        },
-        {
-          smaller: 'large',
-          larger: 'xlarge',
-          errorField: 'size.thresholds',
-          createMessage: ({ smallerValue, largerValue }) =>
-            `size.thresholds.large (${smallerValue}) must be less than xlarge (${largerValue})`,
-        },
-      ],
-    },
-  });
+export function parseSizeField(raw: unknown, fields: FieldReader): Result<LabelerConfig['size'], ConfigurationError> {
+  const size = fields.record(raw, 'size');
+  const enabled = fields.boolean(size?.['enabled'], 'size.enabled') ?? defaults.size.enabled;
+  return parseThresholds(
+    size?.['thresholds'],
+    'size.thresholds',
+    defaults.size.thresholds,
+    ['small', 'medium', 'large', 'xlarge'],
+    fields,
+  ).map(thresholds => ({ enabled, thresholds }));
 }
 
 export function parseComplexityField(
-  rawComplexity: unknown,
-): Result<LabelerConfig['complexity'] | undefined, ConfigurationError> {
-  return parseThresholdDrivenField<LabelerConfig['complexity'], 'medium' | 'high'>(rawComplexity, {
-    fieldName: COMPLEXITY_FIELD,
-    thresholds: {
-      fieldLabel: 'complexity.thresholds',
-      keys: [
-        { key: 'medium', path: 'complexity.thresholds.medium' },
-        { key: 'high', path: 'complexity.thresholds.high' },
-      ],
-      defaults: DEFAULT_LABELER_CONFIG.complexity.thresholds,
-      comparisons: [
-        {
-          smaller: 'medium',
-          larger: 'high',
-          errorField: 'complexity.thresholds',
-          createMessage: ({ smallerValue, largerValue }) =>
-            `complexity.thresholds.medium (${smallerValue}) must be less than high (${largerValue})`,
-        },
-      ],
-    },
-  });
+  raw: unknown,
+  fields: FieldReader,
+): Result<LabelerConfig['complexity'], ConfigurationError> {
+  const complexity = fields.record(raw, 'complexity');
+  const enabled = fields.boolean(complexity?.['enabled'], 'complexity.enabled') ?? defaults.complexity.enabled;
+  const metric =
+    fields.read(
+      complexity?.['metric'],
+      'complexity.metric',
+      '"cyclomatic"',
+      (value): value is 'cyclomatic' => value === 'cyclomatic',
+    ) ?? defaults.complexity.metric;
+  const extensions =
+    fields.strings(complexity?.['extensions'], 'complexity.extensions') ?? defaults.complexity.extensions;
+  const exclude = fields.strings(complexity?.['exclude'], 'complexity.exclude') ?? defaults.complexity.exclude;
+  return parseThresholds(
+    complexity?.['thresholds'],
+    'complexity.thresholds',
+    defaults.complexity.thresholds,
+    ['medium', 'high'],
+    fields,
+  ).map(thresholds => ({ enabled, metric, thresholds, extensions, exclude }));
 }
 
 export function parseCategoriesField(
-  rawCategories: unknown,
+  raw: unknown,
+  fields: FieldReader,
 ): Result<LabelerConfig['categories'] | undefined, ConfigurationError> {
-  if (rawCategories === undefined) {
+  const categories = fields.array(raw, 'categories');
+  if (!categories) {
     return ok(undefined);
   }
 
-  if (!Array.isArray(rawCategories)) {
-    return err(createConfigurationError(CATEGORIES_FIELD, rawCategories, 'categories must be an array'));
-  }
+  const parsed: LabelerConfig['categories'] = [];
+  for (const [index, rawCategory] of categories.entries()) {
+    const path = `categories[${index}]`;
+    const category = fields.record(rawCategory, path);
+    if (!category) {
+      continue;
+    }
 
-  try {
-    const normalizedCategories = rawCategories.map((category, index) => {
-      if (!isRecord(category)) {
-        throw createConfigurationError(`categories[${index}]`, category, 'Category config must be an object');
+    const label = fields.string(category['label'] ?? null, `${path}.label`);
+    const rawPatterns = fields.array(category['patterns'] ?? null, `${path}.patterns`);
+    const displayName = fields.record(category['display_name'], `${path}.display_name`);
+    const en = fields.string(displayName?.['en'], `${path}.display_name.en`);
+    const ja = fields.string(displayName?.['ja'], `${path}.display_name.ja`);
+    const exclude = fields.strings(category['exclude'], `${path}.exclude`);
+
+    const patterns: string[] = [];
+    for (const [patternIndex, rawPattern] of (rawPatterns ?? []).entries()) {
+      const field = `${path}.patterns[${patternIndex}]`;
+      const pattern = fields.string(rawPattern, field);
+      if (pattern === undefined) {
+        continue;
       }
-
-      const label = category['label'];
-      const patterns = category['patterns'];
-      const displayName = category['display_name'];
-
-      if (!isString(label)) {
-        throw createConfigurationError(`categories[${index}].label`, label, 'Category label must be a string');
-      }
-
-      if (!Array.isArray(patterns)) {
-        throw createConfigurationError(`categories[${index}].patterns`, patterns, 'Category patterns must be an array');
-      }
-
-      const validatedPatterns: string[] = [];
-      for (let j = 0; j < patterns.length; j++) {
-        const pattern = patterns[j];
-        if (!isString(pattern)) {
-          throw createConfigurationError(`categories[${index}].patterns[${j}]`, pattern, 'Pattern must be a string');
-        }
-
-        const patternValidation = validateMinimatchPattern(pattern);
-        if (patternValidation.isErr()) {
-          const { reason, details } = patternValidation.error;
-          throw createConfigurationError(
-            `categories[${index}].patterns[${j}]`,
+      const validated = validateMinimatchPattern(pattern);
+      if (validated.isErr()) {
+        const { reason, details } = validated.error;
+        return err(
+          createConfigurationError(
+            field,
             pattern,
             `Invalid minimatch pattern: ${reason}${details ? ` - ${details}` : ''}`,
-          );
-        }
-
-        validatedPatterns.push(patternValidation.value);
+          ),
+        );
       }
-
-      const normalizedCategory: LabelerConfig['categories'][number] = {
-        label,
-        patterns: validatedPatterns,
-      };
-
-      if (displayName !== undefined) {
-        if (!isRecord(displayName)) {
-          throw createConfigurationError(
-            `categories[${index}].display_name`,
-            displayName,
-            'display_name must be an object',
-          );
-        }
-
-        const en = displayName['en'];
-        const ja = displayName['ja'];
-
-        if (!isString(en)) {
-          throw createConfigurationError(
-            `categories[${index}].display_name.en`,
-            en,
-            'display_name.en must be a string',
-          );
-        }
-
-        if (!isString(ja)) {
-          throw createConfigurationError(
-            `categories[${index}].display_name.ja`,
-            ja,
-            'display_name.ja must be a string',
-          );
-        }
-
-        normalizedCategory.display_name = { en, ja };
-      }
-
-      if ('exclude' in category) {
-        const exclude = category['exclude'];
-        if (exclude !== undefined) {
-          if (!isStringArray(exclude)) {
-            throw createConfigurationError(
-              `categories[${index}].exclude`,
-              exclude,
-              'categories.exclude must be an array of strings',
-            );
-          }
-          normalizedCategory.exclude = [...exclude];
-        }
-      }
-
-      return normalizedCategory;
-    });
-
-    return ok(normalizedCategories);
-  } catch (error) {
-    if (isConfigurationError(error)) {
-      return err(error);
+      patterns.push(validated.value);
     }
-    return err(createConfigurationError('categories', error, 'Unexpected error during category validation'));
+
+    if (label !== undefined && rawPatterns !== undefined && (patterns.length > 0 || rawPatterns.length === 0)) {
+      parsed.push({
+        label,
+        patterns,
+        ...(exclude !== undefined && { exclude: [...exclude] }),
+        ...((en !== undefined || ja !== undefined) && {
+          display_name: { ...(en !== undefined && { en }), ...(ja !== undefined && { ja }) },
+        }),
+      });
+    }
   }
+
+  return ok(parsed.length > 0 || categories.length === 0 ? parsed : undefined);
 }
 
-export function parseRiskField(rawRisk: unknown): Result<LabelerConfig['risk'] | undefined, ConfigurationError> {
-  const riskResult = ensureOptionalRecord(rawRisk, RISK_FIELD, 'risk must be an object');
-  if (riskResult.isErr()) {
-    return err(riskResult.error);
+export function parseRiskField(raw: unknown, fields: FieldReader): LabelerConfig['risk'] {
+  const risk = fields.record(raw, 'risk');
+  if (raw !== undefined && risk === undefined) {
+    return defaults.risk;
   }
-
-  const riskRecord = riskResult.value;
-  if (riskRecord === undefined) {
-    return ok(undefined);
-  }
-
-  const useCiStatus = riskRecord['use_ci_status'];
-  if (useCiStatus !== undefined && !isBoolean(useCiStatus)) {
-    return err(createConfigurationError('risk.use_ci_status', useCiStatus, 'risk.use_ci_status must be a boolean'));
-  }
-
-  return ok(riskRecord as unknown as LabelerConfig['risk']);
+  const coverage = fields.number(risk?.['coverage_threshold'], 'risk.coverage_threshold');
+  const rawUseCi = risk?.['use_ci_status'];
+  const useCi = fields.boolean(rawUseCi, 'risk.use_ci_status') ?? defaults.risk.use_ci_status;
+  return {
+    enabled: fields.boolean(risk?.['enabled'], 'risk.enabled') ?? defaults.risk.enabled,
+    high_if_no_tests_for_core:
+      fields.boolean(risk?.['high_if_no_tests_for_core'], 'risk.high_if_no_tests_for_core') ??
+      defaults.risk.high_if_no_tests_for_core,
+    core_paths: fields.strings(risk?.['core_paths'], 'risk.core_paths') ?? defaults.risk.core_paths,
+    config_files: fields.strings(risk?.['config_files'], 'risk.config_files') ?? defaults.risk.config_files,
+    ...(coverage !== undefined && { coverage_threshold: coverage }),
+    ...(rawUseCi !== undefined && useCi !== undefined && { use_ci_status: useCi }),
+  };
 }
 
-export function getOptionalField<T>(source: Record<string, unknown>, fieldName: string): T | undefined {
-  if (!(fieldName in source)) {
-    return undefined;
+function parseNamespacePolicies(raw: unknown, fields: FieldReader): LabelerConfig['labels']['namespace_policies'] {
+  const policies = fields.record(raw, 'labels.namespace_policies');
+  if (!policies) {
+    return defaults.labels.namespace_policies;
   }
 
-  const value = source[fieldName];
-  return value === undefined ? undefined : (value as T);
+  const parsed = Object.entries(policies).flatMap(([namespace, value]) => {
+    const policy = fields.read(
+      value,
+      `labels.namespace_policies.${namespace}`,
+      '"replace" or "additive"',
+      (candidate): candidate is 'replace' | 'additive' => candidate === 'replace' || candidate === 'additive',
+    );
+    const fallback = Object.hasOwn(defaults.labels.namespace_policies, namespace)
+      ? defaults.labels.namespace_policies[namespace]
+      : undefined;
+    const resolved = policy ?? fallback;
+    return resolved === undefined ? [] : [[namespace, resolved] as const];
+  });
+  return Object.fromEntries(parsed);
 }
 
-export function assignIfDefined<K extends keyof LabelerConfig>(
-  target: Partial<LabelerConfig>,
-  key: K,
-  value: LabelerConfig[K] | undefined,
-): void {
-  if (value !== undefined) {
-    target[key] = value;
-  }
+export function parseLabelsField(raw: unknown, fields: FieldReader): LabelerConfig['labels'] {
+  const labels = fields.record(raw, 'labels');
+  return {
+    create_missing:
+      fields.boolean(labels?.['create_missing'], 'labels.create_missing') ?? defaults.labels.create_missing,
+    namespace_policies: parseNamespacePolicies(labels?.['namespace_policies'], fields),
+  };
+}
+
+export function parseRuntimeField(raw: unknown, fields: FieldReader): LabelerConfig['runtime'] {
+  const runtime = fields.record(raw, 'runtime');
+  const rawDryRun = runtime?.['dry_run'];
+  const dryRun = fields.boolean(rawDryRun, 'runtime.dry_run');
+  return {
+    dry_run: rawDryRun === undefined ? defaults.runtime.dry_run : (dryRun ?? true),
+    fail_on_error:
+      fields.boolean(runtime?.['fail_on_error'], 'runtime.fail_on_error') ?? defaults.runtime.fail_on_error,
+  };
 }

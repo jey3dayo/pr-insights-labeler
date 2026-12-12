@@ -54,7 +54,11 @@ export function initializeAction(): ResultAsync<InitializationArtifacts, AppErro
           if (!isConfigNotFoundError(error)) {
             logWarningI18n('initialization.configLoadFailed', { message: error.message });
           }
-          return getDefaultLabelerConfig();
+          const defaults = getDefaultLabelerConfig();
+          if ('dryRun' in error && error.dryRun === true) {
+            defaults.runtime.dry_run = true;
+          }
+          return defaults;
         },
       );
 
