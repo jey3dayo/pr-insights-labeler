@@ -118,7 +118,7 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 
 | Parameter | Required | Default | Description |
 | ------------------------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| `pr_number` | ❌ | `""` | PR number to analyze on a manual `workflow_dispatch` run. Ignored on every other event, where the PR comes from the event payload. The workflow must check out that PR's head first; like `pull_request_target`, the action then verifies the checkout against the PR head and reads policy files from the base ref |
+| `pr_number` | ❌ | `""` | PR number to analyze on a manual `workflow_dispatch` run. Other events take the PR number from the event payload. The workflow must check out that PR's head before running the action. See the [manual workflow example](advanced-usage.md#manual-pr-analysis) |
 | `skip_draft_pr` | ❌ | `true` | Skip check for draft PRs |
 | `comment_on_pr` | ❌ | `auto` | Comment on PR (`auto`/`always`/`never`) |
 | `enable_summary` | ❌ | `true` | Write PR metrics to GitHub Actions Summary |
@@ -441,7 +441,7 @@ The following files are automatically excluded from analysis:
 
 You can customize PR Insights Labeler behavior by creating `.github/pr-labeler.yml`.
 
-Action inputs take precedence over this file for settings that exist in both. The enable flags for size, complexity, category, and risk, and the size and complexity thresholds, are always taken from the Action inputs; this file mainly defines categories, directory labeling, and the language used when the `language` input is omitted.
+The action always uses workflow inputs for the size, complexity, category, and risk enable flags and for label thresholds. Use the [`size_thresholds` input](#size-labels-size_thresholds) and [`complexity_thresholds` input](#complexity-labels-complexity_thresholds) to change label thresholds. This file defines settings such as categories, risk paths, label policies, and the language used when the `language` input is omitted.
 
 ### File Structure
 
@@ -452,14 +452,6 @@ See the [Category Guide](categories.md) for detailed information about default c
 
 # Language setting (optional)
 language: ja  # 'en' or 'ja'. Applies when workflow input is omitted; still falls back to env/default
-
-# Size label settings
-size:
-  thresholds:
-    small: 50      # Small PR threshold (default: 200)
-    medium: 200    # Medium PR threshold (default: 500)
-    large: 500     # Large PR threshold (default: 1000)
-    xlarge: 1500   # Extra large PR threshold (default: 3000)
 
 # Category label settings
 categories:
@@ -507,7 +499,6 @@ risk:
 
 # Label operation settings
 labels:
-  create_missing: true  # Auto-create missing labels
   namespace_policies:
     "size/*": replace      # Size labels are exclusive (uniqueness guaranteed)
     "category/*": additive # Category labels are additive (multiple allowed)
@@ -517,6 +508,8 @@ labels:
 runtime:
   fail_on_error: false  # Continue workflow on error
 ```
+
+`labels.create_missing` is parsed but has no effect on label application. See [Label Auto-Creation](labeling-rules.md#label-auto-creation) for how each labeling path handles missing labels.
 
 ### Display Name Priority
 

@@ -73,8 +73,8 @@ Enable or disable the size, category, risk, and complexity checks with `size_ena
 
 ## Label Auto-Creation
 
-- Labels are automatically created/synchronized (`always-auto-create-labels` spec). Manual color/description inputs were removed; defaults are managed for you.
-- Ensure the workflow has `pull-requests: write` permission so label creation succeeds.
+- The built-in labeling step passes label names directly to GitHub's add-labels API. Create the repository labels in GitHub if they are missing.
+- The directory-labeling step tries to create a missing label with the default color and description when GitHub returns a validation error (HTTP 422) for that label. Existing label colors and descriptions are preserved.
 
 ## Where to Go Next
 
