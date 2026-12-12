@@ -187,7 +187,9 @@ describe('workflow/stages/finalization', () => {
     vi.mocked(manageComment).mockResolvedValue(ok({ action: 'updated' }));
     vi.mocked(writeSummaryWithAnalysis).mockReturnValue(errAsync(new Error('summary failed')));
     vi.mocked(getCurrentPRLabels).mockResolvedValue(['risk/high']);
-    vi.mocked(evaluatePRFailures).mockReturnValue(['too risky']);
+    vi.mocked(evaluatePRFailures).mockReturnValue([
+      { gate: 'fail_on_pr_size', logMessage: 'PR size exceeds threshold', reason: 'PR size is large' },
+    ]);
 
     const result = await finalizeAction(context, artifacts);
 
@@ -195,6 +197,6 @@ describe('workflow/stages/finalization', () => {
     expect(result.isErr()).toBe(true);
     const error = result._unsafeUnwrapErr();
     expect(error.type).toBe('ViolationError');
-    expect(error.message).toContain('too risky');
+    expect(error.message).toContain('PR size exceeds threshold');
   });
 });

@@ -60,14 +60,14 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 600 },
+          metrics: { totalAdditions: 600, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(1);
-        expect(failures[0]).toContain('large');
-        expect(failures[0]).toContain('medium');
+        expect(failures[0]?.logMessage).toContain('large');
+        expect(failures[0]?.logMessage).toContain('medium');
       });
 
       it('should calculate PR size from metrics when no label', () => {
@@ -83,13 +83,13 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 600 },
+          metrics: { totalAdditions: 600, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(1);
-        expect(failures[0]).toContain('large');
+        expect(failures[0]?.logMessage).toContain('large');
       });
 
       it('should detect excessive changes from label', () => {
@@ -105,13 +105,13 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(1);
-        expect(failures[0]).toContain('PR additions exceed limit');
+        expect(failures[0]?.logMessage).toContain('PR additions exceed limit');
       });
 
       it('should ignore excessive changes when additions limit is disabled', () => {
@@ -128,7 +128,7 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: true,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
@@ -149,14 +149,14 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: true,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 6000 },
+          metrics: { totalAdditions: 6000, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(2);
-        expect(failures.some(f => f.includes('PR additions exceed limit'))).toBe(true);
-        expect(failures.some(f => f.includes('xxlarge'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('PR additions exceed limit'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('xxlarge'))).toBe(true);
       });
 
       it('should not fail when threshold not met', () => {
@@ -172,7 +172,7 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
@@ -193,7 +193,7 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: true,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 10000 },
+          metrics: { totalAdditions: 10000, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
@@ -216,26 +216,25 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             largeFiles: [
               {
                 file: 'large-file.ts',
-                reason: 'size',
-                size: 200000,
-                lines: 300,
-                additions: 100,
-                deletions: 50,
+                violationType: 'size',
+                severity: 'critical',
+                actualValue: 200000,
+                limit: config.fileSizeLimit,
               },
             ],
             exceedsFileLines: [],
             exceedsAdditions: false,
             exceedsFileCount: true,
           },
-          metrics: { totalAdditions: 800 },
+          metrics: { totalAdditions: 800, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(3);
-        expect(failures.some(f => f.includes('Large files detected'))).toBe(true);
-        expect(failures.some(f => f.includes('Too many files in PR'))).toBe(true);
-        expect(failures.some(f => f.includes('large'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Large files detected'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Too many files in PR'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('large'))).toBe(true);
       });
 
       it('should handle largeFiles and tooManyFiles simultaneously without duplication', () => {
@@ -250,11 +249,10 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             largeFiles: [
               {
                 file: 'large-file.ts',
-                reason: 'size',
-                size: 200000,
-                lines: 300,
-                additions: 100,
-                deletions: 50,
+                violationType: 'size',
+                severity: 'critical',
+                actualValue: 200000,
+                limit: config.fileSizeLimit,
               },
             ],
             exceedsFileLines: [
@@ -270,15 +268,15 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: true,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(3);
-        expect(failures.some(f => f.includes('Large files detected'))).toBe(true);
-        expect(failures.some(f => f.includes('Files with too many lines detected'))).toBe(true);
-        expect(failures.some(f => f.includes('Too many files in PR'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Large files detected'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Files with too many lines detected'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Too many files in PR'))).toBe(true);
       });
 
       it('should handle all conditions disabled', () => {
@@ -294,18 +292,17 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             largeFiles: [
               {
                 file: 'large-file.ts',
-                reason: 'size',
-                size: 200000,
-                lines: 300,
-                additions: 100,
-                deletions: 50,
+                violationType: 'size',
+                severity: 'critical',
+                actualValue: 200000,
+                limit: config.fileSizeLimit,
               },
             ],
             exceedsFileLines: [],
             exceedsAdditions: true,
             exceedsFileCount: true,
           },
-          metrics: { totalAdditions: 10000 },
+          metrics: { totalAdditions: 10000, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
@@ -327,25 +324,24 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             largeFiles: [
               {
                 file: 'large-file.ts',
-                reason: 'size',
-                size: 200000,
-                lines: 300,
-                additions: 100,
-                deletions: 50,
+                violationType: 'size',
+                severity: 'critical',
+                actualValue: 200000,
+                limit: config.fileSizeLimit,
               },
             ],
             exceedsFileLines: [],
             exceedsAdditions: false,
             exceedsFileCount: true,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(2);
-        expect(failures.some(f => f.includes('Large files detected'))).toBe(true);
-        expect(failures.some(f => f.includes('Too many files in PR'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Large files detected'))).toBe(true);
+        expect(failures.some(f => f.logMessage.includes('Too many files in PR'))).toBe(true);
       });
 
       it('should calculate PR size from metrics when labels unavailable', () => {
@@ -361,13 +357,13 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 1500 },
+          metrics: { totalAdditions: 1500, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
         const failures = evaluateFailureConditions(input);
         expect(failures).toHaveLength(1);
-        expect(failures[0]).toContain('size/xlarge');
+        expect(failures[0]?.logMessage).toContain('size/xlarge');
       });
     });
 
@@ -385,7 +381,7 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
@@ -408,7 +404,7 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 100 },
+          metrics: { totalAdditions: 100, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 
@@ -429,7 +425,7 @@ describe('FailureEvaluator (pr size and combinations)', () => {
             exceedsAdditions: false,
             exceedsFileCount: false,
           },
-          metrics: { totalAdditions: 500 },
+          metrics: { totalAdditions: 500, totalFiles: 1 },
           sizeThresholds: config.sizeThresholds,
         };
 

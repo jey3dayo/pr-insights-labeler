@@ -4,19 +4,23 @@ import { err, ok, Result } from 'neverthrow';
 import { logDebug, logInfo } from './actions-io';
 import type { GitHubAPIError } from './errors/index.js';
 import { createGitHubAPIError, ensureError } from './errors/index.js';
+import type { GateFailure } from './failure-evaluator.js';
 import type { AnalysisResult } from './file-metrics';
 import { t } from './i18n';
 import {
   formatBasicMetrics,
   formatBestPractices,
   formatFileAnalysis,
+  formatGateFailures,
   formatImprovementActions,
   formatViolations,
+  hasViolations,
 } from './report-formatter';
 import type { PRContext } from './types';
 
 export interface CommentConfig {
   commentMode: 'always' | 'auto' | 'never';
+  gateFailures?: readonly GateFailure[];
 }
 
 export interface CommentResult {
@@ -26,26 +30,20 @@ export interface CommentResult {
 
 export const COMMENT_SIGNATURE = '<!-- pr-labeler -->';
 
-function hasViolations(analysisResult: AnalysisResult): boolean {
-  return (
-    analysisResult.violations.largeFiles.length > 0 ||
-    analysisResult.violations.exceedsFileLines.length > 0 ||
-    analysisResult.violations.exceedsAdditions ||
-    analysisResult.violations.exceedsFileCount
-  );
-}
-
-export function generateCommentBody(analysisResult: AnalysisResult): string {
+export function generateCommentBody(analysisResult: AnalysisResult, gateFailures: readonly GateFailure[] = []): string {
   const { metrics, violations } = analysisResult;
-  const hasViolationsFlag = hasViolations(analysisResult);
 
   let body = '';
 
-  if (hasViolationsFlag) {
+  if (gateFailures.length > 0) {
+    body += `## 🚫 ${t('common', 'comment.headerFailed')}\n\n`;
+  } else if (hasViolations(violations)) {
     body += `## 📊 ${t('common', 'comment.headerViolation')}\n\n`;
   } else {
     body += `## ✅ ${t('common', 'comment.headerPassed')}\n\n`;
   }
+
+  body += formatGateFailures(gateFailures);
 
   const metricsSection = formatBasicMetrics(metrics, { includeTimestamp: false });
   body += metricsSection;
@@ -191,7 +189,7 @@ export async function manageComment(
   token: string,
   context: PRContext,
 ): Promise<Result<CommentResult, GitHubAPIError>> {
-  const hasViolationsFlag = hasViolations(analysisResult);
+  const { commentMode, gateFailures = [] } = config;
 
   const existingCommentResult = await findExistingComment(token, context);
   if (existingCommentResult.isErr()) {
@@ -199,17 +197,15 @@ export async function manageComment(
   }
   const existingCommentId = existingCommentResult.value;
 
-  if (config.commentMode === 'never') {
+  if (commentMode === 'never') {
     return handleSkipOrDelete(existingCommentId, token, context);
   }
 
-  if (config.commentMode === 'auto') {
-    if (!hasViolationsFlag) {
-      return handleSkipOrDelete(existingCommentId, token, context);
-    }
+  if (commentMode === 'auto' && gateFailures.length === 0 && !hasViolations(analysisResult.violations)) {
+    return handleSkipOrDelete(existingCommentId, token, context);
   }
 
-  const commentBody = generateCommentBody(analysisResult);
+  const commentBody = generateCommentBody(analysisResult, gateFailures);
 
   if (existingCommentId) {
     const updateResult = await updateComment(existingCommentId, commentBody, token, context);

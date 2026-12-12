@@ -1,5 +1,7 @@
 import type { Violations } from '../../errors/index.js';
+import type { GateFailure } from '../../failure-evaluator.js';
 import { t } from '../../i18n.js';
+import { escapeMarkdown } from './common.js';
 
 export interface FormatViolationsOptions {
   includeHeader?: boolean;
@@ -12,6 +14,18 @@ export function hasViolations(violations: Violations): boolean {
     violations.exceedsAdditions ||
     violations.exceedsFileCount
   );
+}
+
+export function formatGateFailures(failures: readonly GateFailure[]): string {
+  if (failures.length === 0) {
+    return '';
+  }
+
+  const lines = failures.map(({ gate, reason }) => {
+    const text = reason.replace(/[\r\n]+/g, ' ').replace(/[&<>\\]/g, char => `&#${char.charCodeAt(0)};`);
+    return `- \`${gate}\` — ${escapeMarkdown(text)}`;
+  });
+  return `### 🚫 ${t('common', 'gateFailures.title')}\n\n${lines.join('\n')}\n\n`;
 }
 
 export function formatViolations(violations: Violations, options?: FormatViolationsOptions): string {

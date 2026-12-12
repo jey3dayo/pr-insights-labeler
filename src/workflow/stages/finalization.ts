@@ -20,12 +20,33 @@ export function finalizeAction(
       const { analysis, hasViolations, complexityMetrics, labelDecisions } = artifacts;
 
       const dryRun = labelerConfig.runtime.dry_run;
+      const needsLabels =
+        (config.failOnLargeFiles && (config.fileSizeLimitEnabled || config.fileLinesLimitEnabled)) ||
+        (config.failOnTooManyFiles && config.prFilesLimitEnabled) ||
+        config.failOnPrSize !== '' ||
+        (config.enableSummary && !dryRun && !labelDecisions?.reasoning?.length);
+      const appliedLabels = needsLabels
+        ? await getCurrentPRLabels(token, {
+            owner: prContext.owner,
+            repo: prContext.repo,
+            pullNumber: prContext.pullNumber,
+          })
+        : undefined;
+      const failures = evaluatePRFailures({
+        config,
+        appliedLabels,
+        violations: analysis.violations,
+        metrics: analysis.metrics,
+        sizeThresholds: config.sizeThresholds,
+      });
+
       if (!dryRun && config.commentOnPr !== 'never') {
         logInfoI18n('comment.managing');
         const commentResult = await manageComment(
           analysis,
           {
             commentMode: config.commentOnPr,
+            gateFailures: failures,
           },
           token,
           {
@@ -41,19 +62,6 @@ export function finalizeAction(
           logInfoI18n('comment.action', { action });
         }
       }
-
-      const needsLabels =
-        (config.failOnLargeFiles && (config.fileSizeLimitEnabled || config.fileLinesLimitEnabled)) ||
-        (config.failOnTooManyFiles && config.prFilesLimitEnabled) ||
-        config.failOnPrSize !== '' ||
-        (config.enableSummary && !dryRun && !labelDecisions?.reasoning?.length);
-      const appliedLabels = needsLabels
-        ? await getCurrentPRLabels(token, {
-            owner: prContext.owner,
-            repo: prContext.repo,
-            pullNumber: prContext.pullNumber,
-          })
-        : undefined;
 
       if (config.enableSummary) {
         logInfoI18n('summary.writing');
@@ -89,6 +97,7 @@ export function finalizeAction(
               }
             : undefined,
           {
+            gateFailures: failures,
             disabledFeatures,
             appliedLabels,
             ...(dryRun ? { dryRun: { directoryLabels: artifacts.directoryDecisions ?? [] } } : {}),
@@ -115,19 +124,8 @@ export function finalizeAction(
         has_violations: hasViolations.toString(),
       });
 
-      const failures = evaluatePRFailures({
-        config,
-        appliedLabels,
-        violations: analysis.violations,
-        metrics: {
-          totalAdditions: analysis.metrics.totalAdditions,
-          excludedAdditions: analysis.metrics.excludedAdditions,
-        },
-        sizeThresholds: config.sizeThresholds,
-      });
-
       if (failures.length > 0) {
-        const failMessage = `🚫 ${failures.join(', ')}`;
+        const failMessage = `🚫 ${failures.map(failure => failure.logMessage).join(', ')}`;
         throw createViolationError(analysis.violations, failMessage);
       }
 

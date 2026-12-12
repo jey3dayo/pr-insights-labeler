@@ -12,4 +12,9 @@ export { escapeMarkdown, formatFileAnalysis, formatFileDetails } from './summary
 export { formatImprovementActions } from './summary/formatters/improvement-actions.js';
 export { formatLabelFileGroups } from './summary/formatters/label-file-groups.js';
 export { formatAppliedLabels } from './summary/formatters/labels.js';
-export { formatViolations, type FormatViolationsOptions, hasViolations } from './summary/formatters/violations.js';
+export {
+  formatGateFailures,
+  formatViolations,
+  type FormatViolationsOptions,
+  hasViolations,
+} from './summary/formatters/violations.js';

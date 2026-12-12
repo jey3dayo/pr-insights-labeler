@@ -124,13 +124,15 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 | `enable_summary` | ❌ | `true` | Write PR metrics to GitHub Actions Summary |
 | `fail_on_large_files` | ❌ | `""` | Fail workflow if large files are detected (labeled with `large_files_label` or `too_many_lines_label`) |
 | `fail_on_too_many_files` | ❌ | `""` | Fail workflow if too many files are detected (labeled with `too_many_files_label`) |
-| `fail_on_pr_size` | ❌ | `""` | Fail workflow if PR size exceeds threshold (`small`/`medium`/`large`/`xlarge`/`xxlarge`, empty string to disable) |
+| `fail_on_pr_size` | ❌ | `""` | Fail workflow if the PR size category meets or exceeds this threshold (`small`/`medium`/`large`/`xlarge`/`xxlarge`, empty string to disable) |
 
 `fail_on_large_files` and `fail_on_too_many_files` accept `true`, `1`, `yes`, and `on` to enable failure, or `false`, `0`, `no`, and `off` to disable it. Values are case-insensitive and surrounding whitespace is ignored. An omitted or blank value disables the check. Any other value causes a configuration error at startup.
 
 ### Label-Based Workflow Failure Control
 
 These parameters control workflow failures based on applied labels or actual violations.
+
+When a quality gate fails, the PR comment and GitHub Actions Job Summary show which `fail_on_*` setting triggered the failure, along with the measured value and threshold or the matching label. `comment_on_pr: "auto"` posts the reason even when no analysis violations were detected. `comment_on_pr: "never"` suppresses the comment, and `enable_summary: "false"` suppresses the Summary. In a dry run, only the enabled Summary shows the reason.
 
 ```yaml
 # Pattern 1: Strict file size checking
@@ -399,7 +401,7 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 | `exceeds_file_lines` | string | Whether any file exceeds line limit | `"true"` / `"false"` |
 | `exceeds_additions` | string | Whether PR exceeds total additions limit | `"true"` / `"false"` |
 | `exceeds_file_count` | string | Whether PR exceeds file count limit | `"true"` / `"false"` |
-| `has_violations` | string | Whether any violation exists | `"true"` / `"false"` |
+| `has_violations` | string | Whether analysis detected a file size, file line count, PR additions, or PR file count violation | `"true"` / `"false"` |
 
 ### Usage Example
 
