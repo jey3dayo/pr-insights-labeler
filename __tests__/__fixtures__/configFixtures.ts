@@ -16,11 +16,9 @@ export const defaultParsedInputs: ParsedInputs = {
   prAdditionsLimit: 5000,
   prFilesLimit: 50,
   sizeEnabled: true,
-  complexityEnabled: false,
   categoryEnabled: true,
   riskEnabled: true,
   sizeThresholds: { small: 200, medium: 500, large: 1000, xlarge: 3000 },
-  complexityThresholdsV2: { medium: 10, high: 20 },
   largeFilesLabel: 'large-files',
   tooManyFilesLabel: 'too-many-files',
   tooManyLinesLabel: 'too-many-lines',
@@ -43,11 +41,9 @@ export const defaultLabelerConfig: LabelerConfig = { ...DEFAULT_LABELER_CONFIG }
 export const defaultEnvironmentConfig: EnvironmentConfig = {
   language: undefined,
   enableSize: undefined,
-  enableComplexity: undefined,
   enableCategory: undefined,
   enableRisk: undefined,
   sizeThresholds: undefined,
-  complexityThresholds: undefined,
 };
 
 export const defaultConfig: Config = {

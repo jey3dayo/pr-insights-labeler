@@ -17,7 +17,7 @@ export function finalizeAction(
   return ResultAsync.fromPromise(
     (async () => {
       const { token, prContext, config, labelerConfig } = context;
-      const { analysis, hasViolations, complexityMetrics, labelDecisions } = artifacts;
+      const { analysis, hasViolations, labelDecisions } = artifacts;
 
       const dryRun = labelerConfig.runtime.dry_run;
       const needsLabels =
@@ -70,9 +70,6 @@ export function finalizeAction(
         if (!labelerConfig.size.enabled) {
           disabledFeatures.push('size');
         }
-        if (!labelerConfig.complexity.enabled) {
-          disabledFeatures.push('complexity');
-        }
         if (!labelerConfig.categoryLabeling.enabled) {
           disabledFeatures.push('category');
         }
@@ -85,17 +82,6 @@ export function finalizeAction(
           {
             enableSummary: config.enableSummary,
           },
-          complexityMetrics
-            ? {
-                metrics: complexityMetrics,
-                config: labelerConfig.complexity,
-                context: {
-                  owner: prContext.owner,
-                  repo: prContext.repo,
-                  sha: prContext.headSha,
-                },
-              }
-            : undefined,
           {
             gateFailures: failures,
             disabledFeatures,

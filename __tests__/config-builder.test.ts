@@ -28,11 +28,9 @@ describe('buildCompleteConfig', () => {
       prAdditionsLimit: 5000,
       prFilesLimit: 100,
       sizeEnabled: true,
-      complexityEnabled: false,
       categoryEnabled: true,
       riskEnabled: true,
       sizeThresholds: { small: 100, medium: 500, large: 1000, xlarge: 2000 },
-      complexityThresholdsV2: { medium: 10, high: 20 },
       largeFilesLabel: 'auto/large-files',
       tooManyFilesLabel: 'auto/too-many-files',
       tooManyLinesLabel: 'auto/too-many-lines',
@@ -118,7 +116,6 @@ describe('buildCompleteConfig', () => {
       expect(config.fileSizeLimit).toBe(102400);
       expect(config.fileSizeLimitEnabled).toBe(true);
       expect(config.sizeEnabled).toBe(true);
-      expect(config.complexityEnabled).toBe(false);
       expect(config.sizeThresholds).toEqual({ small: 100, medium: 500, large: 1000, xlarge: 2000 });
       expect(config.prAdditionsLimitEnabled).toBe(true);
       expect(config.skipDraftPr).toBe(true);
@@ -127,13 +124,11 @@ describe('buildCompleteConfig', () => {
 
     it('should preserve all input fields in complete config', () => {
       parsedInputs.sizeEnabled = false;
-      parsedInputs.complexityEnabled = true;
       parsedInputs.categoryEnabled = false;
 
       const config = buildCompleteConfig(parsedInputs, labelerConfig, envConfig);
 
       expect(config.sizeEnabled).toBe(false);
-      expect(config.complexityEnabled).toBe(true);
       expect(config.categoryEnabled).toBe(false);
     });
   });

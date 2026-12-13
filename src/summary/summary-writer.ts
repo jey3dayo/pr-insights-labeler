@@ -6,7 +6,6 @@ import type { LabelDecision } from '../directory-labeler/decision-engine';
 import { ensureError } from '../errors/index.js';
 import type { GateFailure } from '../failure-evaluator.js';
 import { t } from '../i18n.js';
-import type { ComplexityConfig, ComplexityMetrics } from '../labeler-types';
 import {
   escapeMarkdown,
   formatAppliedLabels,
@@ -18,8 +17,6 @@ import {
   formatLabelFileGroups,
   formatSummaryBasicMetrics,
   formatViolations,
-  generateComplexitySummary,
-  type SummaryContext,
 } from '../report-formatter';
 import type { AnalysisResult } from '../types/analysis.js';
 
@@ -44,11 +41,7 @@ export interface SummaryWriteOptions {
   reasoning?: import('../labeler-types').LabelReasoning[];
 }
 
-function buildSummaryMarkdown(
-  analysis: AnalysisResult,
-  complexity?: { metrics: ComplexityMetrics; config: ComplexityConfig; context: SummaryContext },
-  options?: SummaryWriteOptions,
-): Result<string, Error> {
+function buildSummaryMarkdown(analysis: AnalysisResult, options?: SummaryWriteOptions): Result<string, Error> {
   return Result.fromThrowable(
     () => {
       const trimmedTitle = options?.title?.trim();
@@ -80,7 +73,6 @@ function buildSummaryMarkdown(
           options.reasoning,
           analysis.metrics.filesAnalyzed,
           analysis.metrics.excludedAdditions,
-          complexity?.metrics,
         );
         if (labelFileGroupsSection) {
           markdown += labelFileGroupsSection;
@@ -117,10 +109,6 @@ function buildSummaryMarkdown(
         markdown += '\n';
       }
 
-      if (complexity) {
-        markdown += generateComplexitySummary(complexity.metrics, complexity.config, complexity.context);
-      }
-
       if (options?.disabledFeatures && options.disabledFeatures.length > 0) {
         markdown += '\n---\n\n';
         markdown += `> **ℹ️ Disabled label types:** ${options.disabledFeatures.join(', ')}\n`;
@@ -138,7 +126,6 @@ function buildSummaryMarkdown(
 export function writeSummaryWithAnalysis(
   analysis: AnalysisResult,
   config: { enableSummary: boolean },
-  complexity?: { metrics: ComplexityMetrics; config: ComplexityConfig; context: SummaryContext },
   options?: SummaryWriteOptions,
 ): ResultAsync<SummaryWriteResult, Error> {
   if (!config.enableSummary) {
@@ -148,7 +135,7 @@ export function writeSummaryWithAnalysis(
 
   logDebug('Generating GitHub Actions Summary...');
 
-  const markdownResult = buildSummaryMarkdown(analysis, complexity, options);
+  const markdownResult = buildSummaryMarkdown(analysis, options);
   if (markdownResult.isErr()) {
     const message = markdownResult.error.message;
     logWarning(`Failed to build summary content: ${message}`);

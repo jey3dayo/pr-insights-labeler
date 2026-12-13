@@ -92,30 +92,3 @@ export function parseSizeThresholds(
     return err(createParseError(value, 'Invalid JSON for size thresholds'));
   }
 }
-
-export function parseComplexityThresholdsV2(value: string): Result<{ medium: number; high: number }, ParseError> {
-  try {
-    const parsed = JSON.parse(value);
-
-    if (typeof parsed.medium !== 'number' || typeof parsed.high !== 'number') {
-      return err(createParseError(value, 'Missing or invalid required complexity thresholds (medium, high)'));
-    }
-
-    if (parsed.medium < 0 || parsed.high < 0) {
-      return err(createParseError(value, 'Complexity threshold values must be non-negative'));
-    }
-
-    if (parsed.medium >= parsed.high) {
-      return err(
-        createParseError(
-          value,
-          `complexity.thresholds.medium (${parsed.medium}) must be less than high (${parsed.high})`,
-        ),
-      );
-    }
-
-    return ok({ medium: parsed.medium, high: parsed.high });
-  } catch (_error) {
-    return err(createParseError(value, 'Invalid JSON for complexity thresholds'));
-  }
-}

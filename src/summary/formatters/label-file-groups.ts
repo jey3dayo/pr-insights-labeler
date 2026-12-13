@@ -1,5 +1,5 @@
 import { t } from '../../i18n.js';
-import type { ComplexityMetrics, LabelReasoning } from '../../labeler-types';
+import type { LabelReasoning } from '../../labeler-types';
 import type { FileMetrics } from '../../types/analysis.js';
 import { escapeMarkdown } from './common.js';
 
@@ -7,7 +7,6 @@ export function formatLabelFileGroups(
   reasoning: LabelReasoning[],
   fileMetrics: FileMetrics[],
   excludedAdditions: number,
-  complexityMetrics?: ComplexityMetrics,
 ): string {
   if (reasoning.length === 0) {
     return '';
@@ -29,12 +28,6 @@ export function formatLabelFileGroups(
     }
   }
 
-  if (categoryGroups.complexity.length > 0) {
-    for (const item of categoryGroups.complexity) {
-      output += formatComplexityLabel(item, complexityMetrics);
-    }
-  }
-
   if (categoryGroups.size.length > 0) {
     for (const item of categoryGroups.size) {
       output += formatSizeLabel(item, fileMetrics, excludedAdditions);
@@ -47,13 +40,11 @@ export function formatLabelFileGroups(
 function groupByCategory(reasoning: LabelReasoning[]): {
   category: LabelReasoning[];
   risk: LabelReasoning[];
-  complexity: LabelReasoning[];
   size: LabelReasoning[];
 } {
   const groups = {
     category: [] as LabelReasoning[],
     risk: [] as LabelReasoning[],
-    complexity: [] as LabelReasoning[],
     size: [] as LabelReasoning[],
   };
 
@@ -62,8 +53,6 @@ function groupByCategory(reasoning: LabelReasoning[]): {
       groups.category.push(item);
     } else if (item.category === 'risk') {
       groups.risk.push(item);
-    } else if (item.category === 'complexity') {
-      groups.complexity.push(item);
     } else if (item.category === 'size') {
       groups.size.push(item);
     }
@@ -93,38 +82,16 @@ function formatCategoryLabel(item: LabelReasoning): string {
 function formatRiskLabel(item: LabelReasoning): string {
   const files = item.matchedFiles || [];
 
-  return formatReasonSection(item, files, (list: string[]) => {
-    if (list.length === 0) {
-      return '';
-    }
+  let output = openDetails(`<strong>${escapeMarkdown(item.label)}</strong>`);
+  output += `**${t('summary', 'labelFileGroups.reason')}:** ${escapeMarkdown(item.reason)}\n\n`;
 
-    let body = `**${t('summary', 'labelFileGroups.affectedFiles')}:**\n`;
-    for (const file of list) {
-      body += `- \`${file}\`\n`;
+  if (files.length > 0) {
+    output += `**${t('summary', 'labelFileGroups.affectedFiles')}:**\n`;
+    for (const file of files) {
+      output += `- \`${file}\`\n`;
     }
-    return body;
-  });
-}
-
-function formatComplexityLabel(item: LabelReasoning, complexityMetrics?: ComplexityMetrics): string {
-  const files = item.matchedFiles || [];
-
-  return formatReasonSection(item, files, (list: string[]) => {
-    if (list.length === 0 || !complexityMetrics) {
-      return '';
-    }
-
-    let body = `**${t('summary', 'labelFileGroups.highComplexityFiles')}:**\n`;
-    for (const file of list) {
-      const fileComplexity = complexityMetrics.files.find(f => f.path === file);
-      if (fileComplexity) {
-        body += `- \`${file}\` (complexity: ${fileComplexity.complexity})\n`;
-      } else {
-        body += `- \`${file}\`\n`;
-      }
-    }
-    return body;
-  });
+  }
+  return output + closeDetails();
 }
 
 function formatSizeLabel(item: LabelReasoning, fileMetrics: FileMetrics[], excludedAdditions: number): string {
@@ -166,14 +133,4 @@ function openDetails(summary: string): string {
 
 function closeDetails(): string {
   return '\n</details>\n\n';
-}
-
-function formatReasonSection(item: LabelReasoning, files: string[], renderFiles: (files: string[]) => string): string {
-  let output = openDetails(`<strong>${escapeMarkdown(item.label)}</strong>`);
-
-  output += `**${t('summary', 'labelFileGroups.reason')}:** ${escapeMarkdown(item.reason)}\n\n`;
-  output += renderFiles(files);
-  output += closeDetails();
-
-  return output;
 }

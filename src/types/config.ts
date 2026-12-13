@@ -10,15 +10,6 @@ export interface CategoryConfig {
   display_name?: Partial<DisplayName>;
 }
 
-export interface AnalysisOptions {
-  concurrency?: number;
-  timeout?: number;
-  fileTimeout?: number;
-  maxFileSize?: number;
-  extensions?: string[];
-  exclude?: string[];
-}
-
 export interface CategoryLabelingConfig {
   enabled: boolean;
 }
@@ -31,17 +22,6 @@ export interface SizeConfig {
     large: number;
     xlarge: number;
   };
-}
-
-export interface ComplexityConfig {
-  enabled: boolean;
-  metric: 'cyclomatic';
-  thresholds: {
-    medium: number;
-    high: number;
-  };
-  extensions: string[];
-  exclude: string[];
 }
 
 export interface RiskConfig {
@@ -75,7 +55,6 @@ export interface LabelerConfig {
   language?: string;
   summary?: SummaryConfig;
   size: SizeConfig;
-  complexity: ComplexityConfig;
   categoryLabeling: CategoryLabelingConfig;
   categories: CategoryConfig[];
   risk: RiskConfig;

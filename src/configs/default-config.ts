@@ -1,31 +1,5 @@
-import type { AnalysisOptions, LabelerConfig } from '../types/config.js';
+import type { LabelerConfig } from '../types/config.js';
 import { DEFAULT_CATEGORIES } from './categories.js';
-
-export const DEFAULT_ANALYSIS_OPTIONS: Required<AnalysisOptions> = {
-  concurrency: 8,
-  timeout: 60,
-  fileTimeout: 5,
-  maxFileSize: 1024 * 1024,
-  extensions: ['.ts', '.tsx', '.js', '.jsx'],
-  exclude: [
-    '**/dist/**',
-    '**/build/**',
-    '**/node_modules/**',
-    '**/vendor/**',
-    '**/__tests__/**',
-    '**/*.test.ts',
-    '**/*.test.tsx',
-    '**/*.test.js',
-    '**/*.test.jsx',
-    '**/*.spec.ts',
-    '**/*.spec.tsx',
-    '**/*.spec.js',
-    '**/*.spec.jsx',
-    '**/*.generated.ts',
-    '**/*.generated.js',
-    '**/__generated__/**',
-  ],
-};
 
 export const DEFAULT_LABELER_CONFIG: LabelerConfig = {
   size: {
@@ -36,16 +10,6 @@ export const DEFAULT_LABELER_CONFIG: LabelerConfig = {
       large: 1000,
       xlarge: 3000,
     },
-  },
-  complexity: {
-    enabled: true,
-    metric: 'cyclomatic',
-    thresholds: {
-      medium: 10,
-      high: 20,
-    },
-    extensions: DEFAULT_ANALYSIS_OPTIONS.extensions,
-    exclude: DEFAULT_ANALYSIS_OPTIONS.exclude,
   },
   categoryLabeling: {
     enabled: true,
@@ -66,7 +30,6 @@ export const DEFAULT_LABELER_CONFIG: LabelerConfig = {
     namespace_policies: {
       'size/*': 'replace',
       'category/*': 'additive',
-      'complexity/*': 'replace',
       'risk/*': 'replace',
     },
   },

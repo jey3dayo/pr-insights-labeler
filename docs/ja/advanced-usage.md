@@ -27,7 +27,7 @@ PR Insights Labeler の実践的な活用例と、高度な設定方法をまと
 ⚠️ **重要**: `pull_request_target` はベースリポジトリのコンテキストで実行されるため、書き込み権限が付与されます。セキュリティへの影響を十分に理解したうえで、必要な場合にのみ使用してください。
 
 - **リスク**: フォーク PR に含まれる悪意あるコードが実行されると、シークレットへアクセスされる可能性があります
-- **緩和策**: このアクションは PR head をデータとして読み取ってメトリクスを計算するだけです。ファイルサイズは `fs.stat`、行数は `node:fs` の `createReadStream` によるストリーミング読み取り（外部の `wc` コマンドは不使用）、複雑度は `overrideConfigFile: true` とアクション内蔵のパーサー・ルールを用いた ESLint 実行で計算し、対象リポジトリ側の ESLint 設定は読み込みません。また、サンプルワークフローのどのステップでも、PR 内のスクリプトやパッケージフック、PR 側の設定ファイルは実行しません
+- **緩和策**: このアクションは PR head をデータとして読み取ってメトリクスを計算するだけです。ファイルサイズは `fs.stat`、行数は `node:fs` の `createReadStream` によるストリーミング読み取りで計算します（外部の `wc` コマンドは不使用）。また、サンプルワークフローのどのステップでも、PR 内のスクリプトやパッケージフック、PR 側の設定ファイルは実行しません
 - **ベストプラクティス**: ワークフローの実行を承認する前に、フォーク PR の変更内容をレビューしてください
 
 #### ベースリポジトリをチェックアウトしたうえで、解析用に PR head をチェックアウトする
@@ -58,7 +58,7 @@ PR Insights Labeler の実践的な活用例と、高度な設定方法をまと
 
 また、このステップが解析対象とするのは、`pull_request_target` イベントのペイロードに記録された head SHA のみであり、可変の ref そのものではありません。`refs/pull/${PR_NUMBER}/head` は可変のため、ワークフローがキューに入ってから PR が更新されると、fetch したコミットは `HEAD_SHA` と一致しなくなります。その場合、このステップは別のリビジョンをチェックアウトせずに意図的に失敗します。PR の更新によって新たに起動される `synchronize` イベントの実行が最新の head を解析するため、そのまま自然に回復します。
 
-**このステップには `continue-on-error` を設定しないでください。** チェックアウトが失敗してもジョブを続行してしまうと、解析が PR head ではなく base のチェックアウトに対して実行されます。GitHub API 経由の diff フォールバック自体は動きますが、行数や複雑度のようにローカルファイルの内容を読む解析は、PR の実際の変更ではなく base リビジョンを対象に計算されてしまいます。
+**このステップには `continue-on-error` を設定しないでください。** チェックアウトが失敗してもジョブを続行してしまうと、解析が PR head ではなく base のチェックアウトに対して実行されます。GitHub API 経由の diff フォールバック自体は動きますが、行数のようにローカルファイルの内容を読む解析は、PR の実際の変更ではなく base リビジョンを対象に計算されてしまいます。
 
 第二の防御として、このアクション本体でも `pull_request_target` 実行時は解析前にローカルの `HEAD` がイベントの head SHA と一致するかを検証しています。一致しない場合は、誤ったリビジョンにラベルを付けるのではなくアクションを失敗させます。
 
@@ -236,7 +236,7 @@ jobs:
 ### 厳格モードが向いているケース
 
 - ✅ 大きな変更に厳格なレビューが必要なミッションクリティカルなコードベース
-- ✅ コード品質や複雑度の基準を機械的に守らせたいプロジェクト
+- ✅ PR サイズの上限を自動でチェックしたいプロジェクト
 - ✅ 大容量ファイルの誤コミットを防ぎたいリポジトリ
 - ❌ 外部コントリビューションを募るオープンソースプロジェクト（参加のハードルが上がる場合があります）
 
@@ -277,7 +277,6 @@ jobs:
 
           # 分析ラベルとディレクトリラベルを無効化
           size_enabled: "false"
-          complexity_enabled: "false"
           category_enabled: "false"
           risk_enabled: "false"
           enable_directory_labeling: "false"
@@ -299,36 +298,16 @@ jobs:
 
 各ラベル種別の有効・無効を個別に制御できます。
 
-### デフォルト: 複雑度ラベルのみ無効
-
-デフォルトでは `size`、`category`、`risk` ラベルが有効で、`complexity` ラベルのみ無効になっています。
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    # size、category、risk ラベルはデフォルトで有効
-    # complexity ラベルはデフォルトで無効（有効化するには complexity_enabled: "true" を指定）
-```
+デフォルトでは `size`、`category`、`risk` ラベルが有効です。
 
 ### 特定のラベル種別を無効化する
 
 ```yaml
-# 例1: 複雑度ラベルを明示的に無効化（デフォルトと同じ）
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    complexity_enabled: "false"
-    # size、category、risk ラベルは有効のまま
-```
-
-```yaml
-# 例2: サイズラベルとリスクラベルのみ有効化
+# サイズラベルとリスクラベルのみ有効化
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
-    complexity_enabled: "false"
     category_enabled: "false"
     risk_enabled: "true"
 ```
@@ -344,10 +323,6 @@ jobs:
     size_enabled: "true"
     size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
 
-    # 複雑度ラベル: カスタムしきい値（明示的に有効化）
-    complexity_enabled: "true"
-    complexity_thresholds: '{"medium": 15, "high": 30}'
-
     # カテゴリラベル: 無効化
     category_enabled: "false"
 
@@ -358,7 +333,7 @@ jobs:
 ### パラメータの命名規則
 
 - `*_enabled`: 各ラベル種別の有効・無効を切り替えます
-- `*_thresholds`: サイズラベルや複雑度ラベルのしきい値をカスタマイズします
+- `size_thresholds`: サイズラベルのしきい値をカスタマイズします
 
 ## PR Insights Labeler YAML設定
 

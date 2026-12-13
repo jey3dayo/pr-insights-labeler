@@ -124,8 +124,6 @@ describe('GitHub Actions I/O', () => {
       expect(inputs.pr_files_limit).toBe('50');
       expect(inputs.size_enabled).toBe('true');
       expect(inputs.size_thresholds).toBe('{"small": 100, "medium": 500, "large": 1000}');
-      expect(inputs.complexity_enabled).toBe('false');
-      expect(inputs.complexity_thresholds).toBe('{"medium": 15, "high": 30}');
       expect(inputs.category_enabled).toBe('true');
       expect(inputs.risk_enabled).toBe('true');
       expect(inputs.large_files_label).toBe('auto/large-files');
@@ -167,7 +165,6 @@ describe('GitHub Actions I/O', () => {
       expect(inputs.pr_files_limit).toBe('100');
       expect(inputs.pr_files_limit_enabled).toBe('false');
       expect(inputs.size_enabled).toBe('true');
-      expect(inputs.complexity_enabled).toBe('false');
       expect(inputs.category_enabled).toBe('true');
       expect(inputs.risk_enabled).toBe('true');
       expect(inputs.large_files_label).toBe('custom:large');

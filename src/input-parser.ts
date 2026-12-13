@@ -34,8 +34,6 @@ export function parseActionInputs(): Result<ParsedInputs, ConfigurationError | P
     pr_files_limit_enabled: core.getInput('pr_files_limit_enabled'),
     size_enabled: core.getInput('size_enabled'),
     size_thresholds: core.getInput('size_thresholds'),
-    complexity_enabled: core.getInput('complexity_enabled'),
-    complexity_thresholds: core.getInput('complexity_thresholds'),
     category_enabled: core.getInput('category_enabled'),
     risk_enabled: core.getInput('risk_enabled'),
     large_files_label: core.getInput('large_files_label'),

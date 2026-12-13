@@ -1,18 +1,6 @@
-import * as path from 'node:path';
-
 import { ResultAsync } from 'neverthrow';
 
-import {
-  getEnvVar,
-  logDebug,
-  logError,
-  logErrorI18n,
-  logInfo,
-  logInfoI18n,
-  logWarning,
-  logWarningI18n,
-} from '../../actions-io';
-import { createComplexityAnalyzer } from '../../complexity-analyzer';
+import { getEnvVar, logDebug, logError, logInfo, logInfoI18n, logWarning, logWarningI18n } from '../../actions-io';
 import { getDiffFiles } from '../../diff-strategy';
 import type { AppError } from '../../errors/index.js';
 import { toAppError } from '../../errors/index.js';
@@ -125,59 +113,13 @@ export function analyzePullRequest(context: InitializationArtifacts): ResultAsyn
 
       labelerConfig.size.enabled = config.sizeEnabled;
       labelerConfig.size.thresholds = config.sizeThresholds;
-      labelerConfig.complexity.enabled = config.complexityEnabled;
-      labelerConfig.complexity.thresholds = config.complexityThresholdsV2;
       labelerConfig.categoryLabeling.enabled = config.categoryEnabled;
       labelerConfig.risk.enabled = config.riskEnabled;
       logDebug(
-        `  - Enabled flags: size=${config.sizeEnabled}, complexity=${config.complexityEnabled}, category=${config.categoryEnabled}, risk=${config.riskEnabled}`,
+        `  - Enabled flags: size=${config.sizeEnabled}, category=${config.categoryEnabled}, risk=${config.riskEnabled}`,
       );
 
-      let complexityMetrics = undefined;
-      if (labelerConfig.complexity.enabled) {
-        logInfoI18n('analysis.complexityAnalyzing');
-        const complexityAnalyzer = createComplexityAnalyzer();
-        const isComplexityFile = (filePath: string): boolean =>
-          labelerConfig.complexity.extensions.includes(path.extname(filePath));
-        const complexityFiles = analysis.metrics.filesAnalyzed.map(file => file.path).filter(isComplexityFile);
-
-        logInfoI18n('analysis.complexityFilesToAnalyze', { count: complexityFiles.length });
-        if (complexityFiles.length === 0) {
-          logInfoI18n('analysis.complexitySkipped');
-          const hasUnanalyzedComplexityFiles =
-            analysis.metrics.filesWithErrors.some(isComplexityFile) ||
-            analysis.metrics.filesSkippedByLimit.some(isComplexityFile);
-          complexityMetrics = hasUnanalyzedComplexityFiles ? undefined : null;
-        } else {
-          const complexityResult = await complexityAnalyzer.analyzeFiles(complexityFiles, {
-            extensions: labelerConfig.complexity.extensions,
-            exclude: labelerConfig.complexity.exclude,
-          });
-
-          if (complexityResult.isOk()) {
-            complexityMetrics = complexityResult.value;
-            logInfoI18n('analysis.complexityResults', {
-              max: complexityMetrics.maxComplexity,
-              avg: complexityMetrics.avgComplexity,
-              files: complexityMetrics.analyzedFiles,
-            });
-          } else if (labelerConfig.runtime.fail_on_error) {
-            logErrorI18n('analysis.complexityFailed', { message: complexityResult.error.message });
-            throw complexityResult.error;
-          } else {
-            logWarningI18n('analysis.complexityFailed', { message: complexityResult.error.message });
-          }
-        }
-      }
-
-      const artifacts: AnalysisArtifacts = {
-        files,
-        analysis,
-        hasViolations,
-        ...(complexityMetrics !== undefined ? { complexityMetrics } : {}),
-      };
-
-      return artifacts;
+      return { files, analysis, hasViolations };
     })(),
     toAppError,
   );

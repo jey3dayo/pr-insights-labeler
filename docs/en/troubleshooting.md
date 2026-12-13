@@ -13,7 +13,6 @@ Common issues and solutions for PR Insights Labeler.
 - [Labels Not Applied](#labels-not-applied)
 - [Configuration File Not Taking Effect](#configuration-file-not-taking-effect)
 - [Draft PR Skipped](#draft-pr-skipped)
-- [Complexity Analysis Failed](#complexity-analysis-failed)
 - [File Count Mismatch](#file-count-mismatch)
 - [Summary Output Missing](#summary-output-missing)
 - [Debug Tips](#debug-tips)
@@ -110,7 +109,7 @@ jobs:
 
 ⚠️ **Security Note**: `pull_request_target` runs in the base repository context with write permissions. Only use when necessary. Policy configuration (`.github/pr-labeler.yml`, `.github/directory-labeler.yml`) is always read from the base ref via the GitHub API under this event, regardless of the local checkout. See [Fork PR Handling](advanced-usage.md#fork-pr-handling) for why the PR head is still checked out locally for analysis.
 
-The checkout step above intentionally fails if the PR was updated after the workflow was queued — it only ever analyzes the head SHA recorded in the event payload, and a fresh `synchronize` run picks up the new head. **Do not add `continue-on-error` to this step**: skipping past a failed checkout leaves the job on the base checkout, so local-file analysis (line counts, complexity, etc.) would run against the base revision instead of the PR head. As a second line of defense, the action itself verifies the local `HEAD` against the event's head SHA before analyzing anything under `pull_request_target`, and fails outright on a mismatch. See [Fork PR Handling](advanced-usage.md#fork-pr-handling) for the full explanation.
+The checkout step above intentionally fails if the PR was updated after the workflow was queued — it only ever analyzes the head SHA recorded in the event payload, and a fresh `synchronize` run picks up the new head. **Do not add `continue-on-error` to this step**: skipping past a failed checkout leaves the job on the base checkout, so local-file analysis (such as line counts) would run against the base revision instead of the PR head. As a second line of defense, the action itself verifies the local `HEAD` against the event's head SHA before analyzing anything under `pull_request_target`, and fails outright on a mismatch. See [Fork PR Handling](advanced-usage.md#fork-pr-handling) for the full explanation.
 
 #### 3. Repository Settings
 
@@ -199,7 +198,7 @@ You added or edited `.github/pr-labeler.yml`, but the action behaves as if the f
 
 ### Cause
 
-Set size and complexity label thresholds in the workflow's `with` block using `size_thresholds` and `complexity_thresholds`. The action uses those inputs for label thresholds even when it loads a valid configuration file. [Threshold settings](configuration.md#label-thresholds-defaults)
+Set size label thresholds in the workflow's `with` block using `size_thresholds`. The action uses those inputs for label thresholds even when it loads a valid configuration file. [Threshold settings](configuration.md#label-thresholds-defaults)
 
 When the configuration file cannot be loaded or fails validation, the action falls back to the built-in default configuration. This includes:
 
@@ -274,79 +273,6 @@ To analyze while the PR is still a draft, set `skip_draft_pr` to `"false"`:
 ### Related
 
 - [Configuration Guide - Action Settings](configuration.md#action-settings)
-
-## Complexity Analysis Failed
-
-### Problem
-
-Complexity analysis fails with syntax errors or parsing issues.
-
-### Error Example
-
-```
-Error analyzing complexity for file: src/example.ts
-Parsing error: Unexpected token
-```
-
-### Cause
-
-The complexity analyzer uses ESLint's TypeScript parser, which may fail on:
-
-- Invalid syntax
-- Unsupported language features
-- Non-TypeScript/JavaScript files
-
-### Solutions
-
-#### 1. Check File Syntax
-
-Ensure the file has valid TypeScript/JavaScript syntax:
-
-```bash
-# Run TypeScript compiler
-npx tsc --noEmit
-
-# Run ESLint
-npx eslint src/
-```
-
-#### 2. Disable Complexity Labels
-
-If complexity analysis is not critical, disable it:
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    complexity_enabled: "false"  # Disable complexity analysis
-```
-
-**Note:** Complexity labels are **disabled by default** (`complexity_enabled: "false"`).
-
-#### 3. Exclude Problematic Files
-
-Add problematic files to exclusion patterns:
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    additional_exclude_patterns: |
-      **/*.generated.ts
-      **/*.min.js
-      problematic-file.ts
-```
-
-### Verification
-
-1. Check GitHub Actions Summary for complexity analysis results
-2. Look for error messages in workflow logs
-3. Verify that complexity labels (`complexity/medium`, `complexity/high`) are applied correctly
-
-### Related
-
-- [Configuration Guide - Selective Label Enabling](configuration.md#selective-label-enabling)
-- [Configuration Guide - Exclusion Settings](configuration.md#exclusion-settings)
 
 ## File Count Mismatch
 

@@ -28,7 +28,7 @@ When handling PRs from forks, permissions are restricted. Use the `pull_request_
 ⚠️ **Important**: `pull_request_target` runs in the context of the base repository, granting write permissions. Only use this event when necessary and ensure you understand the security implications.
 
 - **Risk**: Malicious code in fork PRs could access secrets
-- **Mitigation**: This action reads the PR head as data to compute metrics — file size via `fs.stat`, line count by streaming the file with `node:fs` `createReadStream` (no external `wc` command), complexity via ESLint run with `overrideConfigFile: true` and this action's own embedded parser and rules (it never loads the repository's own ESLint config) — and applies labels; no step in the example workflows executes PR scripts, package hooks, or PR-supplied configuration
+- **Mitigation**: This action reads the PR head as data to compute metrics — file size via `fs.stat`, line count by streaming the file with `node:fs` `createReadStream` (no external `wc` command) — and applies labels; no step in the example workflows executes PR scripts, package hooks, or PR-supplied configuration
 - **Best Practice**: Review fork PRs before approving workflows
 
 #### Check out the base repository, then the PR head for analysis
@@ -59,7 +59,7 @@ The head SHA is passed to `git fetch`/`git checkout`, never to `actions/checkout
 
 This step only analyzes the head SHA recorded in the `pull_request_target` event payload, never a live ref. `refs/pull/${PR_NUMBER}/head` is mutable: if the PR is updated after this run was queued, the fetched commit will no longer match `HEAD_SHA`, and the step deliberately fails rather than checking out the wrong revision. This is self-healing — the `synchronize` run triggered by that update analyzes the new head.
 
-**Do not put `continue-on-error` on this step.** If the checkout fails but the job continues anyway, analysis runs against the base checkout instead of the PR head — the GitHub API diff fallback still works, but anything that reads local file content (line counts, complexity, and other file-based analysis) is computed from the base revision, not the PR's actual changes.
+**Do not put `continue-on-error` on this step.** If the checkout fails but the job continues anyway, analysis runs against the base checkout instead of the PR head — the GitHub API diff fallback still works, but anything that reads local file content (such as line counts) is computed from the base revision, not the PR's actual changes.
 
 As a second line of defense, the action itself verifies under `pull_request_target` that the local `HEAD` matches the event's head SHA before analyzing anything; on a mismatch it fails outright instead of producing labels for the wrong revision.
 
@@ -271,7 +271,7 @@ jobs:
 ### Strict Mode Use Cases
 
 - ✅ Mission-critical codebases requiring review for large changes
-- ✅ Enforcing code style and complexity standards
+- ✅ Enforcing PR size limits
 - ✅ Preventing accidental commits of large files
 - ❌ Open source projects (may discourage contributions)
 
@@ -326,36 +326,16 @@ jobs:
 
 Control which label types are applied individually.
 
-### Default: Complexity Labels Disabled
-
-By default, `size`, `category`, and `risk` labels are enabled, while `complexity` labels are disabled:
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    # size, category, risk labels enabled by default
-    # complexity labels disabled by default (set complexity_enabled: "true" to enable)
-```
+By default, `size`, `category`, and `risk` labels are enabled.
 
 ### Disable Specific Label Types
 
 ```yaml
-# Example 1: Explicitly disable complexity labels (matches the default)
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    complexity_enabled: "false"
-    # size, category, risk labels remain enabled
-```
-
-```yaml
-# Example 2: Only size and risk labels
+# Only size and risk labels
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
-    complexity_enabled: "false"
     category_enabled: "false"
     risk_enabled: "true"
 ```
@@ -371,10 +351,6 @@ By default, `size`, `category`, and `risk` labels are enabled, while `complexity
     size_enabled: "true"
     size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
 
-    # Complexity labels: Custom thresholds (enabled explicitly)
-    complexity_enabled: "true"
-    complexity_thresholds: '{"medium": 15, "high": 30}'
-
     # Category labels: Disabled
     category_enabled: "false"
 
@@ -385,7 +361,7 @@ By default, `size`, `category`, and `risk` labels are enabled, while `complexity
 ### Naming Convention
 
 - `*_enabled`: Enable/disable each label type
-- `*_thresholds`: Customize thresholds for size and complexity labels
+- `size_thresholds`: Customize size label thresholds
 
 ## PR Insights Labeler YAML Configuration
 

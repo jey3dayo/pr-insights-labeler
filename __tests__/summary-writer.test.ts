@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { changeLanguage, initializeI18n, resetI18n, t } from '../src/i18n';
-import type { ComplexityConfig, ComplexityMetrics } from '../src/labeler-types.js';
+import { changeLanguage, initializeI18n, resetI18n } from '../src/i18n';
 import * as reportFormatter from '../src/report-formatter';
 import { writeSummary, writeSummaryWithAnalysis } from '../src/summary/summary-writer';
 import type { AnalysisResult } from '../src/types/analysis.js';
@@ -58,34 +57,6 @@ describe('summary-writer', () => {
     },
   };
 
-  const complexityMetrics: ComplexityMetrics = {
-    maxComplexity: 25,
-    avgComplexity: 12.4,
-    analyzedFiles: 3,
-    files: [
-      {
-        path: 'src/a.ts',
-        complexity: 25,
-        functions: [
-          { name: 'f1', complexity: 12, loc: { start: 10, end: 30 } },
-          { name: 'f2', complexity: 11, loc: { start: 40, end: 60 } },
-        ],
-      },
-    ],
-    skippedFiles: [],
-    syntaxErrorFiles: [],
-    truncated: false,
-    hasTsconfig: true,
-  };
-
-  const complexityConfig: ComplexityConfig = {
-    enabled: true,
-    metric: 'cyclomatic',
-    thresholds: { medium: 10, high: 20 },
-    extensions: ['.ts'],
-    exclude: [],
-  };
-
   beforeEach(() => {
     resetI18n();
     initializeI18n('en');
@@ -126,7 +97,6 @@ describe('summary-writer', () => {
     const summaryResult = await writeSummaryWithAnalysis(
       baseAnalysis,
       { enableSummary: true },
-      { metrics: complexityMetrics, config: complexityConfig, context: { owner: 'org', repo: 'repo', sha: 'abc' } },
       {
         disabledFeatures: ['risk', 'category'],
         title: 'Custom Title',
@@ -143,7 +113,6 @@ describe('summary-writer', () => {
     expect(markdown).toContain('### 🏷️');
     expect(markdown).toContain('size/large');
     expect(markdown).toContain('Disabled label types');
-    expect(markdown).toContain(t('summary', 'complexity.title'));
     const labelsIndex = markdown.indexOf('### 🏷️');
     const excludedIndex = markdown.indexOf('<details>');
     expect(labelsIndex).toBeGreaterThan(-1);

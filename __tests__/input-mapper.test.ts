@@ -151,8 +151,6 @@ describe('InputMapper', () => {
         pr_files_limit_enabled: 'true',
         size_enabled: 'true',
         size_thresholds: 'invalid-json',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": 10, "high": 20}',
         category_enabled: 'true',
         risk_enabled: 'true',
         large_files_label: 'auto/large-files',
@@ -185,8 +183,6 @@ describe('InputMapper', () => {
         pr_files_limit_enabled: 'true',
         size_enabled: 'true',
         size_thresholds: '{"small": -100, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": 10, "high": 20}',
         category_enabled: 'true',
         risk_enabled: 'true',
         large_files_label: 'auto/large-files',
@@ -219,112 +215,6 @@ describe('InputMapper', () => {
         pr_files_limit_enabled: 'true',
         size_enabled: 'true',
         size_thresholds: '{"small": 1000, "medium": 500, "large": 100, "xlarge": 3000}',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": 10, "high": 20}',
-        category_enabled: 'true',
-        risk_enabled: 'true',
-        large_files_label: 'auto/large-files',
-        too_many_files_label: 'auto/too-many-files',
-        skip_draft_pr: 'true',
-        comment_on_pr: 'auto',
-        enable_summary: 'true',
-        additional_exclude_patterns: '',
-        ...getDefaultDirectoryLabelingInputs(),
-      };
-
-      const result = mapActionInputsToConfig(inputs);
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.type).toBe('ParseError');
-        expect(result.error.message).toContain('must be less than');
-      }
-    });
-  });
-
-  describe('parseComplexityThresholdsV2', () => {
-    it('should return error for invalid JSON', () => {
-      const inputs: ActionInputs = {
-        github_token: 'test-token',
-        file_size_limit: '100KB',
-        file_size_limit_enabled: 'true',
-        file_lines_limit: '500',
-        file_lines_limit_enabled: 'true',
-        pr_additions_limit: '5000',
-        pr_additions_limit_enabled: 'true',
-        pr_files_limit: '50',
-        pr_files_limit_enabled: 'true',
-        size_enabled: 'true',
-        size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'true',
-        complexity_thresholds: 'invalid-json',
-        category_enabled: 'true',
-        risk_enabled: 'true',
-        large_files_label: 'auto/large-files',
-        too_many_files_label: 'auto/too-many-files',
-        skip_draft_pr: 'true',
-        comment_on_pr: 'auto',
-        enable_summary: 'true',
-        additional_exclude_patterns: '',
-        ...getDefaultDirectoryLabelingInputs(),
-      };
-
-      const result = mapActionInputsToConfig(inputs);
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.type).toBe('ParseError');
-        expect(result.error.message).toContain('complexity thresholds');
-      }
-    });
-
-    it('should return error for negative threshold values', () => {
-      const inputs: ActionInputs = {
-        github_token: 'test-token',
-        file_size_limit: '100KB',
-        file_size_limit_enabled: 'true',
-        file_lines_limit: '500',
-        file_lines_limit_enabled: 'true',
-        pr_additions_limit: '5000',
-        pr_additions_limit_enabled: 'true',
-        pr_files_limit: '50',
-        pr_files_limit_enabled: 'true',
-        size_enabled: 'true',
-        size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": -10, "high": 20}',
-        category_enabled: 'true',
-        risk_enabled: 'true',
-        large_files_label: 'auto/large-files',
-        too_many_files_label: 'auto/too-many-files',
-        skip_draft_pr: 'true',
-        comment_on_pr: 'auto',
-        enable_summary: 'true',
-        additional_exclude_patterns: '',
-        ...getDefaultDirectoryLabelingInputs(),
-      };
-
-      const result = mapActionInputsToConfig(inputs);
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.type).toBe('ParseError');
-        expect(result.error.message).toContain('must be non-negative');
-      }
-    });
-
-    it('should return error for incorrect threshold order', () => {
-      const inputs: ActionInputs = {
-        github_token: 'test-token',
-        file_size_limit: '100KB',
-        file_size_limit_enabled: 'true',
-        file_lines_limit: '500',
-        file_lines_limit_enabled: 'true',
-        pr_additions_limit: '5000',
-        pr_additions_limit_enabled: 'true',
-        pr_files_limit: '50',
-        pr_files_limit_enabled: 'true',
-        size_enabled: 'true',
-        size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": 20, "high": 10}',
         category_enabled: 'true',
         risk_enabled: 'true',
         large_files_label: 'auto/large-files',

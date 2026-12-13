@@ -9,15 +9,14 @@ This guide summarizes how PR Insights Labeler assigns each label family. Use it 
 
 ## Label Families
 
-| Family            | Label Prefix   | What It Explains                                      |
-| ----------------- | -------------- | ----------------------------------------------------- |
-| Size              | `size/*`       | Additions-based PR size labels                        |
-| Category          | `category/*`   | Path-based classification of changed files            |
-| Risk              | `risk/*`       | Safety assessment based on CI state and change intent |
-| Complexity        | `complexity/*` | ESLint cyclomatic complexity evaluation               |
-| Policy Violations | `auto/*`       | Workflow limit breaches (file count/size/etc.)        |
+| Family            | Label Prefix | What It Explains                                      |
+| ----------------- | ------------ | ----------------------------------------------------- |
+| Size              | `size/*`     | Additions-based PR size labels                        |
+| Category          | `category/*` | Path-based classification of changed files            |
+| Risk              | `risk/*`     | Safety assessment based on CI state and change intent |
+| Policy Violations | `auto/*`     | Workflow limit breaches (file count/size/etc.)        |
 
-Enable or disable the size, category, risk, and complexity checks with `size_enabled`, `category_enabled`, `risk_enabled`, and `complexity_enabled`. Each limit has its own `*_limit_enabled` input. Multiple label families can apply to the same PR.
+Enable or disable the size, category, and risk checks with `size_enabled`, `category_enabled`, and `risk_enabled`. Each limit has its own `*_limit_enabled` input. Multiple label families can apply to the same PR.
 
 ## Size Labels (`size/*`)
 
@@ -53,16 +52,6 @@ Enable or disable the size, category, risk, and complexity checks with `size_ena
 - When `risk.use_ci_status` is enabled, refactoring with reported success for all four monitored CI check types takes precedence over path-based risk rules. Other changes receive no risk label when none of the rules match.
 - When risk labeling is enabled and the current evaluation selects no label, the action removes any existing `risk/high` and `risk/medium` labels. Custom risk labels stay in place during this cleanup.
 - Configure the `risk` block in `.github/pr-labeler.yml`. See [Risk Labels](configuration.md#risk-labels) for the full rules.
-
-## Complexity Labels (`complexity/*`)
-
-- Disabled by default; turn on with `complexity_enabled: "true"`.
-- Powered by ESLint cyclomatic complexity analysis.
-- Defaults:
-  - `15-29` → `complexity/medium`
-  - `>= 30` → `complexity/high`
-- When complexity labeling is enabled, the action removes existing `complexity/medium` and `complexity/high` labels if the result is below the medium threshold or there are no files to analyze. Custom complexity labels stay in place during this cleanup.
-- Customize thresholds with `complexity_thresholds` input.
 
 ## Policy Violation Labels (`auto/*`)
 

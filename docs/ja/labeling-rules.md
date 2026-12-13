@@ -15,7 +15,6 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
 |サイズ|`size/*`|追加行数に基づくPRサイズ判定|
 |カテゴリ|`category/*`|変更ファイルのパスによる分類|
 |リスク|`risk/*`|CIの状態と変更内容による安全性評価|
-|複雑度|`complexity/*`|ESLintの循環的複雑度による判定|
 |ポリシー違反|`auto/*`|設定した制限値の超過検出|
 <!-- prettier-ignore-end -->
 
@@ -57,16 +56,6 @@ PR Insights Labeler が各ラベル種別をどのように判定するかを簡
 - `risk.use_ci_status` が有効で、変更種別が `refactor` かつテスト・型チェック・ビルド・lint すべての成功を確認できた場合は、リスクラベルの付与をスキップします。
 - リスク判定が有効で、今回の判定でラベルが付かない場合、既存の `risk/high` と `risk/medium` を自動で外します。この処理では独自のリスクラベルを保持します。
 - 対象パスや判定条件は、`.github/pr-labeler.yml` の `risk` ブロックで調整できます。
-
-## 複雑度ラベル (`complexity/*`)
-
-- デフォルトでは無効（`complexity_enabled: "false"`）のため、必要な場合に有効化してください。
-- ESLint の循環的複雑度（cyclomatic complexity）を用いて最大値を算出します。
-- デフォルトのしきい値は次のとおりです。
-  - `15-29` → `complexity/medium`
-  - `>= 30` → `complexity/high`
-- 複雑度判定が有効で、結果が中程度のしきい値を下回るか、解析対象のファイルがない場合、既存の `complexity/medium` と `complexity/high` を自動で外します。この処理では独自の複雑度ラベルを保持します。
-- `complexity_thresholds` 入力で任意の値に変更できます。
 
 ## ポリシー違反ラベル (`auto/*`)
 

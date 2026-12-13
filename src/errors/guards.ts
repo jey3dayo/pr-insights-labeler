@@ -1,6 +1,5 @@
 import { hasProperty, isNumber, isObject, isString } from '../utils/type-guards.js';
 export { isObject, isString } from '../utils/type-guards.js';
-import type { ComplexityAnalysisError } from './types.js';
 
 export function isError(error: unknown): error is Error {
   return error instanceof Error;
@@ -25,16 +24,4 @@ export function extractErrorStatus(error: unknown): number | undefined {
     return error.status;
   }
   return undefined;
-}
-
-export function isComplexityAnalysisError(error: unknown): error is ComplexityAnalysisError {
-  return (
-    isObject(error) &&
-    hasProperty(error, 'type') &&
-    error.type === 'ComplexityAnalysisError' &&
-    hasProperty(error, 'reason') &&
-    isString(error.reason) &&
-    hasProperty(error, 'message') &&
-    isString(error.message)
-  );
 }

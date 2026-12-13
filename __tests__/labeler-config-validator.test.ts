@@ -65,15 +65,14 @@ describe('labeler-config-validator', () => {
     }
   });
 
-  it('rejects invalid complexity threshold order', async () => {
+  it('warns about a legacy complexity section and keeps valid settings', async () => {
     const result = await validateLabelerConfig({
       complexity: { thresholds: { medium: 20, high: 10 } },
+      runtime: { dry_run: true, fail_on_error: true },
     });
 
-    expect(result.isErr()).toBe(true);
-    if (result.isErr()) {
-      expect(result.error.field).toBe('complexity.thresholds');
-    }
+    expect(result._unsafeUnwrap().runtime).toEqual({ dry_run: true, fail_on_error: true });
+    expect(core.warning).toHaveBeenCalledExactlyOnceWith('Unknown configuration keys will be ignored: complexity');
   });
 
   it('uses the default categories when the configured categories are not an array', async () => {
@@ -128,7 +127,6 @@ describe('labeler-config-validator', () => {
     expect(initializeI18n('ja').isOk()).toBe(true);
     const result = await validateLabelerConfig({
       size: { enabled: false, thresholds: { small: '50', medium: 400 } },
-      complexity: { metric: false, extensions: ['.ts'], exclude: false },
       risk: { use_ci_status: 'yes', high_if_no_tests_for_core: false, core_paths: ['app/**'] },
       labels: { create_missing: false, namespace_policies: { 'size/*': 1, 'risk/*': 'additive' } },
       runtime: { fail_on_error: 'true', dry_run: false },
@@ -138,7 +136,6 @@ describe('labeler-config-validator', () => {
 
     expect(result._unsafeUnwrap()).toMatchObject({
       size: { enabled: false, thresholds: { small: DEFAULT_LABELER_CONFIG.size.thresholds.small, medium: 400 } },
-      complexity: { metric: 'cyclomatic', extensions: ['.ts'], exclude: DEFAULT_LABELER_CONFIG.complexity.exclude },
       risk: { use_ci_status: true, high_if_no_tests_for_core: false, core_paths: ['app/**'] },
       labels: { create_missing: false, namespace_policies: { 'size/*': 'replace', 'risk/*': 'additive' } },
       runtime: { fail_on_error: false, dry_run: false },
@@ -146,7 +143,7 @@ describe('labeler-config-validator', () => {
       exclude: { additional: ['vendor/**'] },
     });
     const warnings = vi.mocked(core.warning).mock.calls.flat();
-    expect(warnings).toHaveLength(7);
+    expect(warnings).toHaveLength(5);
     expect(warnings).toEqual(
       expect.arrayContaining([
         expect.stringMatching(/設定項目 risk\.use_ci_status.*boolean/),

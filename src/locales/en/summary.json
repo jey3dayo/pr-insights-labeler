@@ -43,63 +43,9 @@
     "excessiveAdditions": "Excessive Additions",
     "noViolations": "No violations detected"
   },
-  "complexity": {
-    "title": "Code Complexity Analysis",
-    "metrics": "Metrics",
-    "value": "Value",
-    "maxComplexity": "Maximum Complexity",
-    "avgComplexity": "Average Complexity",
-    "analyzedFiles": "Analyzed Files",
-    "highFiles": "High Complexity Files (Top 10)",
-    "allBelowThreshold": "All files are below complexity threshold (medium threshold: {{threshold}})",
-    "level": {
-      "high": "high",
-      "medium": "medium"
-    },
-    "functionDetails": "Function Complexity (Top 5)",
-    "moreFunctions": "+{{count}} more functions (not shown)",
-    "moreFiles": "+{{count}} more files exceed complexity threshold (not shown)",
-    "skippedFiles": {
-      "title": "Skipped Files",
-      "reason": "The following files were excluded from complexity analysis (not counted in metrics):",
-      "syntaxErrorNote": "Note: Syntax errors should be fixed by developers and are included in PR quality assessment."
-    },
-    "syntaxErrorFiles": {
-      "title": "Syntax Error Files",
-      "reason": "The following files have syntax errors and are **counted with complexity 0 in the metrics**:",
-      "note": "Note: Syntax errors should be fixed by developers and are included in PR quality assessment."
-    },
-    "skipReasons": {
-      "too_large": "File size exceeded (1MB or more)",
-      "analysis_failed": "AST parsing failed",
-      "timeout": "Timeout",
-      "binary": "Binary file",
-      "encoding_error": "Encoding error",
-      "syntax_error": "Syntax error",
-      "general": "General error"
-    },
-    "prFilesLimit": {
-      "title": "PR File Count Limitation",
-      "reason": "Some files in this PR were excluded from analysis due to GitHub API limitations.",
-      "totalFiles": "Total PR Files",
-      "analyzedFiles": "Analyzed Files",
-      "skippedFiles": "Unanalyzed Files",
-      "note": "Note: Large PRs may not be fully analyzed due to GitHub API's 3000 file limit."
-    },
-    "tsconfigNotFound": {
-      "title": "tsconfig.json Not Found",
-      "reason": "tsconfig.json was not found, using default settings (ecmaVersion: 'latest', sourceType: 'module').",
-      "note": "Note: For TypeScript projects, having a tsconfig.json enables more accurate analysis."
-    },
-    "highComplexityFiles": "High Complexity Files",
-    "averageComplexity": "Average Complexity",
-    "totalComplexity": "Total Complexity",
-    "noComplexityData": "No complexity data available"
-  },
   "recommendations": {
     "title": "Recommendations",
     "splitPr": "Consider splitting this PR into smaller changes",
-    "reviewCarefully": "Review carefully due to high complexity",
     "goodSize": "PR size is appropriate for review"
   },
   "fileDetails": {
@@ -131,8 +77,7 @@
     "reason": "Reason",
     "affectedFiles": "Affected Files",
     "totalAdditions": "Total Additions",
-    "analyzedFiles": "Analyzed Files",
-    "highComplexityFiles": "High Complexity Files"
+    "analyzedFiles": "Analyzed Files"
   },
   "improvementActions": {
     "title": "Improvement Actions",

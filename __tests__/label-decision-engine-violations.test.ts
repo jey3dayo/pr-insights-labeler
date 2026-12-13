@@ -259,35 +259,6 @@ describe('Label Decision Engine (mutation audit survivors)', () => {
     ]);
   });
 
-  it('should include only files at or above the complexity medium threshold in matchedFiles', () => {
-    const metrics: PRMetrics = {
-      totalAdditions: 120,
-      excludedAdditions: 0,
-      files: [{ path: 'src/complex.ts', size: 5000, lines: 150, additions: 120, deletions: 10 }],
-      filesForClassification: ['src/complex.ts'],
-      complexity: {
-        maxComplexity: 15,
-        avgComplexity: 10,
-        analyzedFiles: 3,
-        files: [
-          { path: 'src/high.ts', complexity: 15, functions: [] },
-          { path: 'src/boundary.ts', complexity: 10, functions: [] },
-          { path: 'src/low.ts', complexity: 5, functions: [] },
-        ],
-        skippedFiles: [],
-        syntaxErrorFiles: [],
-        truncated: false,
-        hasTsconfig: true,
-      },
-    };
-
-    const result = decideLabels(metrics, config, emptyViolations);
-    const decisions = result._unsafeUnwrap();
-
-    const complexityReasoning = decisions.reasoning.find(r => r.category === 'complexity');
-    expect(complexityReasoning?.matchedFiles).toEqual(['src/high.ts', 'src/boundary.ts']);
-  });
-
   it('should not remove labels for additive policies or non-matching replace patterns', () => {
     const customConfig = {
       ...DEFAULT_LABELER_CONFIG,

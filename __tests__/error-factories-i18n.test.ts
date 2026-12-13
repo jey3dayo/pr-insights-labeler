@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   createCacheError,
-  createComplexityAnalysisError,
   createConfigurationError,
   createDiffError,
   createFileAnalysisError,
@@ -196,17 +195,6 @@ describe('Error Factories - i18n Integration', () => {
       expect(error.type).toBe('CacheError');
       expect(error.key).toBe('test-key');
       expect(error.message).toContain('Cache error');
-    });
-
-    it('createComplexityAnalysisError - should work with translation', () => {
-      const error = createComplexityAnalysisError('syntax-error', {
-        filename: 'test.ts',
-        details: 'Unexpected token',
-      });
-      expect(error.type).toBe('ComplexityAnalysisError');
-      expect(error.reason).toBe('syntax-error');
-      expect(error.filename).toBe('test.ts');
-      expect(error.message).toContain('complexity');
     });
 
     it('createPermissionError - should work with translation', () => {

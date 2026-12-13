@@ -9,13 +9,13 @@ This index organizes project documentation by audience (Users / Maintainers). Ea
 
 Documentation for people configuring or using the PR Insights Labeler GitHub Action.
 
-| Document                       | Languages                                                   | Description                                              |
-| ------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------- |
-| Configuration Guide            | [EN](./en/configuration.md)                                 | All configuration options and defaults.                  |
-| Advanced Usage Guide           | [EN](./en/advanced-usage.md) / [JA](./ja/advanced-usage.md) | Advanced workflows and customization examples.           |
-| Labeling Rules Quick Reference | [EN](./en/labeling-rules.md) / [JA](./ja/labeling-rules.md) | Quick reference for size/complexity/category/risk rules. |
-| Category Labels                | [EN](./en/categories.md)                                    | Category label definitions and matching rules.           |
-| Troubleshooting Guide          | [EN](./en/troubleshooting.md)                               | Common issues and how to resolve them.                   |
+| Document                       | Languages                                                   | Description                                    |
+| ------------------------------ | ----------------------------------------------------------- | ---------------------------------------------- |
+| Configuration Guide            | [EN](./en/configuration.md)                                 | All configuration options and defaults.        |
+| Advanced Usage Guide           | [EN](./en/advanced-usage.md) / [JA](./ja/advanced-usage.md) | Advanced workflows and customization examples. |
+| Labeling Rules Quick Reference | [EN](./en/labeling-rules.md) / [JA](./ja/labeling-rules.md) | Quick reference for size/category/risk rules.  |
+| Category Labels                | [EN](./en/categories.md)                                    | Category label definitions and matching rules. |
+| Troubleshooting Guide          | [EN](./en/troubleshooting.md)                               | Common issues and how to resolve them.         |
 
 ## For Maintainers
 

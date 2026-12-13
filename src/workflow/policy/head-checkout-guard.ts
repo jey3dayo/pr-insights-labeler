@@ -3,7 +3,7 @@
  *
  * Policy files are read from base over the API (see `policy-config-ref.ts`), but the analyzed
  * *file contents* come from the local checkout: `file-metrics/file-size-service.ts` probes the
- * local filesystem first and complexity analysis only ever reads local files. Under
+ * local filesystem first. Under
  * `pull_request_target` the runner checks out base by default, so a workflow whose explicit PR
  * head checkout did not take effect would silently measure base instead of the PR — the exact
  * defect this trust-boundary change fixed. A warning cannot protect correctness here, so a

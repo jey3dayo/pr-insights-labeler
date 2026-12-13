@@ -169,9 +169,13 @@ describe('GitHub Actions I/O (summary)', () => {
 
       mockSummary.addRaw.mockClear();
 
-      const result = await writeSummaryWithAnalysis(analysis, { enableSummary: true }, undefined, {
-        title: 'Custom Summary Title',
-      });
+      const result = await writeSummaryWithAnalysis(
+        analysis,
+        { enableSummary: true },
+        {
+          title: 'Custom Summary Title',
+        },
+      );
 
       expect(result.isOk()).toBe(true);
       const markdown = mockSummary.addRaw.mock.calls[0][0];

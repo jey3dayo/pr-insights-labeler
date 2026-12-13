@@ -21,7 +21,6 @@ PR レビューの優先順位付けや確認作業を自動化して、レビ�
 - **⚠️ リスク評価**: テストを伴わないコアコードの変更などを検知し、マージ前に注意を促します
   - **対象パスを設定可能**: 変更されたファイルのパスを、コアコードと設定ファイルのパターンに照らして評価します
   - 例: `risk/high`（テスト更新を伴わないコア変更）、`risk/medium`（設定パターンに一致する変更）
-- **🧠 複雑度の可視化**: 変更ファイルの ESLint 複雑度を計測し、しきい値に応じて `complexity/medium` または `complexity/high` を付与します（オプトイン）
 - **📁 パスベースのカスタムラベル**: 柔軟な glob パターンを使って、ファイルパスに応じた独自のラベルを付与できます
   - 例: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
 - **🏷️ ラベルの自動付与**: PR の解析結果に応じてラベルを付与します。パスベースのラベルが未作成の場合は、必要に応じて作成します
@@ -71,7 +70,6 @@ jobs:
 - **サイズラベル**: `size/small`, `size/medium`, `size/large`, `size/xlarge`, `size/xxlarge`
 - **カテゴリラベル**: `category/tests`, `category/documentation`, `category/ci-cd`, `category/dependencies` など
 - **リスクラベル**: `risk/high`, `risk/medium`（リスクを検出した場合のみ）
-- **複雑度ラベル**: ESLint の複雑度がしきい値に達した場合に `complexity/medium` または `complexity/high` を付与（有効化時）
 - **GitHub Actions Summary**: CI の結果ページにメトリクス、違反一覧、改善のヒントを表示
 
 ### ラベル表示サンプル
@@ -187,7 +185,6 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
     size_enabled: "true"          # サイズラベルを有効化
     category_enabled: "true"      # カテゴリラベルを有効化
     risk_enabled: "true"          # リスクラベルを有効化
-    complexity_enabled: "false"   # 複雑度ラベル（デフォルトは無効）
 
     # 品質ゲート（デフォルトは無効。以下は有効化する場合の指定例）
     fail_on_pr_size: "xlarge"      # PRサイズが上限以上のときに失敗
@@ -206,7 +203,7 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 - **ディレクトリベースラベル**: ファイルパスのパターンに応じてカスタムラベルを付与します
 - **フォーク PR サポート**: `pull_request_target` を使って安全に解析します
 - **条件付き実行**: ラベル・ブランチ・パスに応じてチェックをスキップできます
-- **カスタムしきい値**: サイズや複雑度の基準をプロジェクトに合わせて調整できます
+- **カスタムしきい値**: サイズの基準をプロジェクトに合わせて調整できます
 
 👉 **詳しいドキュメント**: [設定ガイド](docs/en/configuration.md) | [高度な使用例](docs/ja/advanced-usage.md)
 

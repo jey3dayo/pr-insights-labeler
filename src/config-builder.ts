@@ -44,8 +44,6 @@ export function buildCompleteConfig(
     prFilesLimit: parsedInputs.prFilesLimit,
     sizeEnabled: parsedInputs.sizeEnabled,
     sizeThresholds: parsedInputs.sizeThresholds,
-    complexityEnabled: parsedInputs.complexityEnabled,
-    complexityThresholdsV2: parsedInputs.complexityThresholdsV2,
     categoryEnabled: parsedInputs.categoryEnabled,
     riskEnabled: parsedInputs.riskEnabled,
     largeFilesLabel: parsedInputs.largeFilesLabel,

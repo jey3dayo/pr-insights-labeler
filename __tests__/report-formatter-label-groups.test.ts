@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FileMetrics } from '../src/file-metrics';
 import { changeLanguage, initializeI18n, resetI18n } from '../src/i18n';
-import type { ComplexityMetrics, LabelReasoning } from '../src/labeler-types';
+import type { LabelReasoning } from '../src/labeler-types';
 import { formatLabelFileGroups } from '../src/report-formatter';
 
 describe('ReportFormatter (label groups)', () => {
@@ -23,20 +23,6 @@ describe('ReportFormatter (label groups)', () => {
       { path: 'src/utils.ts', size: 3000, lines: 80, additions: 50, deletions: 10 },
       { path: '__tests__/test.ts', size: 2000, lines: 60, additions: 40, deletions: 5 },
     ];
-
-    const createComplexityMetrics = (): ComplexityMetrics => ({
-      maxComplexity: 25,
-      avgComplexity: 15,
-      analyzedFiles: 2,
-      files: [
-        { path: 'src/index.ts', complexity: 25, functions: [] },
-        { path: 'src/utils.ts', complexity: 10, functions: [] },
-      ],
-      skippedFiles: [],
-      syntaxErrorFiles: [],
-      truncated: false,
-      hasTsconfig: true,
-    });
 
     beforeEach(() => {
       initializeI18n('en');
@@ -95,26 +81,6 @@ describe('ReportFormatter (label groups)', () => {
       expect(result).toContain('Affected Files');
       expect(result).toContain('`src/index.ts`');
       expect(result).toContain('`src/utils.ts`');
-    });
-
-    it('should format complexity labels with file complexity scores', () => {
-      const reasoning: LabelReasoning[] = [
-        {
-          label: 'complexity/high',
-          reason: 'max complexity (25) exceeds high threshold',
-          category: 'complexity',
-          matchedFiles: ['src/index.ts', 'src/utils.ts'],
-        },
-      ];
-
-      const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0, createComplexityMetrics());
-
-      expect(result).toContain('complexity/high');
-      expect(result).toContain('High Complexity Files');
-      expect(result).toContain('src/index.ts');
-      expect(result).toContain('25');
-      expect(result).toContain('src/utils.ts');
-      expect(result).toContain('10');
     });
 
     it('should format size labels with total additions and top files', () => {
@@ -192,12 +158,6 @@ describe('ReportFormatter (label groups)', () => {
           matchedFiles: ['__tests__/test.ts'],
         },
         {
-          label: 'complexity/high',
-          reason: 'max complexity (25) exceeds high threshold',
-          category: 'complexity',
-          matchedFiles: ['src/index.ts'],
-        },
-        {
           label: 'risk/medium',
           reason: 'configuration files changed',
           category: 'risk',
@@ -205,16 +165,14 @@ describe('ReportFormatter (label groups)', () => {
         },
       ];
 
-      const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0, createComplexityMetrics());
+      const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
 
       const categoryIndex = result.indexOf('category/tests');
       const riskIndex = result.indexOf('risk/medium');
-      const complexityIndex = result.indexOf('complexity/high');
       const sizeIndex = result.indexOf('size/medium');
 
       expect(categoryIndex).toBeGreaterThan(-1);
       expect(riskIndex).toBeGreaterThan(-1);
-      expect(complexityIndex).toBeGreaterThan(-1);
       expect(sizeIndex).toBeGreaterThan(-1);
     });
 

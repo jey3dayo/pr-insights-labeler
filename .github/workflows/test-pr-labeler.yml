@@ -45,7 +45,6 @@ jobs:
           pr_number: ${{ inputs.pr_number }}
           size_enabled: "true"
           size_thresholds: '{"small": 100, "medium": 500, "large": 1000, "xlarge": 3000}'
-          complexity_enabled: "false"
           category_enabled: "false"
           risk_enabled: "false"
           enable_summary: "true"
@@ -118,8 +117,6 @@ jobs:
           # Selective label enabling
           size_enabled: "true"
           size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}'
-          complexity_enabled: "true"
-          complexity_thresholds: '{"medium": 10, "high": 20}'
           category_enabled: "true"
           risk_enabled: "true"
           # Workflow failure control (disabled for comprehensive test)

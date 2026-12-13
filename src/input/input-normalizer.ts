@@ -7,7 +7,6 @@ import {
   parseBoolean,
   parseBooleanStrict,
   parseCommentMode,
-  parseComplexityThresholdsV2,
   parseExcludePatterns,
   parseSizeThresholds,
   type SizeThresholds,
@@ -27,8 +26,6 @@ export interface NormalizedActionInputs {
   prFilesLimitEnabled: boolean;
   sizeEnabled: boolean;
   sizeThresholds: SizeThresholds;
-  complexityEnabled: boolean;
-  complexityThresholdsV2: { medium: number; high: number };
   categoryEnabled: boolean;
   riskEnabled: boolean;
   largeFilesLabel: string;
@@ -109,7 +106,6 @@ function parsePRLimits(inputs: ActionInputStrings): Result<PRLimitInputs, Config
 
 interface FeatureFlagInputs {
   sizeEnabled: boolean;
-  complexityEnabled: boolean;
   categoryEnabled: boolean;
   riskEnabled: boolean;
 }
@@ -117,10 +113,9 @@ interface FeatureFlagInputs {
 function parseFeatureFlags(inputs: ActionInputStrings): Result<FeatureFlagInputs, ConfigurationError | ParseError> {
   return safeTry(function* () {
     const sizeEnabled = yield* parseBooleanStrict(inputs.size_enabled).safeUnwrap();
-    const complexityEnabled = yield* parseBooleanStrict(inputs.complexity_enabled).safeUnwrap();
     const categoryEnabled = yield* parseBooleanStrict(inputs.category_enabled).safeUnwrap();
     const riskEnabled = yield* parseBooleanStrict(inputs.risk_enabled).safeUnwrap();
-    return ok({ sizeEnabled, complexityEnabled, categoryEnabled, riskEnabled });
+    return ok({ sizeEnabled, categoryEnabled, riskEnabled });
   });
 }
 
@@ -190,11 +185,6 @@ export function normalizeActionInputStrings(
     return err(sizeThresholdsResult.error);
   }
 
-  const complexityThresholdsV2Result = parseComplexityThresholdsV2(inputs.complexity_thresholds);
-  if (complexityThresholdsV2Result.isErr()) {
-    return err(complexityThresholdsV2Result.error);
-  }
-
   const rawMax = (inputs.max_labels ?? '').trim();
   const maxLabels = rawMax === '' ? 0 : parseInt(rawMax, 10);
   if (!Number.isInteger(maxLabels) || maxLabels < 0) {
@@ -211,7 +201,6 @@ export function normalizeActionInputStrings(
     ...prLimitsResult.value,
     ...featureFlagsResult.value,
     sizeThresholds: sizeThresholdsResult.value,
-    complexityThresholdsV2: complexityThresholdsV2Result.value,
     largeFilesLabel: inputs.large_files_label,
     tooManyFilesLabel: inputs.too_many_files_label,
     tooManyLinesLabel: inputs.too_many_lines_label,

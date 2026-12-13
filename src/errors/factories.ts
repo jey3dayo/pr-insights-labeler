@@ -3,7 +3,6 @@ import { createConfigurationErrorObject } from './configuration-error.js';
 import { ensureError } from './helpers.js';
 import type {
   CacheError,
-  ComplexityAnalysisError,
   ConfigurationError,
   DiffError,
   FileAnalysisError,
@@ -95,37 +94,6 @@ export const createCacheError = (key?: string, details?: string, customMessage?:
   const message = customMessage || t('errors', 'analysis.cacheError', { message: details || 'cache operation failed' });
   const error: CacheError = { type: 'CacheError', message };
   return withOptionalField(error, 'key', key);
-};
-
-export const createComplexityAnalysisError = (
-  reason: ComplexityAnalysisError['reason'],
-  options?: Partial<Pick<ComplexityAnalysisError, 'filename' | 'details' | 'fileSize' | 'maxSize' | 'timeoutSeconds'>>,
-  customMessage?: string,
-): ComplexityAnalysisError => {
-  const message =
-    customMessage || t('errors', 'analysis.complexityAnalysisError', { message: options?.details || reason });
-
-  const error: ComplexityAnalysisError = {
-    type: 'ComplexityAnalysisError',
-    reason,
-    message,
-  };
-  if (options?.filename !== undefined) {
-    error.filename = options.filename;
-  }
-  if (options?.details !== undefined) {
-    error.details = options.details;
-  }
-  if (options?.fileSize !== undefined) {
-    error.fileSize = options.fileSize;
-  }
-  if (options?.maxSize !== undefined) {
-    error.maxSize = options.maxSize;
-  }
-  if (options?.timeoutSeconds !== undefined) {
-    error.timeoutSeconds = options.timeoutSeconds;
-  }
-  return error;
 };
 
 export const createPermissionError = (required: string, customMessage?: string): PermissionError => ({

@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  decideCategoryLabels,
-  decideComplexityLabel,
-  decideLabels,
-  decideSizeLabel,
-} from '../src/label-decision-engine';
+import { decideCategoryLabels, decideLabels, decideSizeLabel } from '../src/label-decision-engine';
 import { decideRiskLabel } from '../src/label-decisions/risk-evaluator';
 import { DEFAULT_LABELER_CONFIG, type PRMetrics } from '../src/labeler-types';
 import {
   ciCdCategory,
-  defaultComplexityThresholds,
   defaultRiskConfig,
   defaultSizeThresholds,
   docsCategory,
@@ -56,28 +50,6 @@ describe('Label Decision Engine', () => {
       expect(decideSizeLabel(3000, thresholds)).toBe('size/xxlarge');
       expect(decideSizeLabel(5000, thresholds)).toBe('size/xxlarge');
       expect(decideSizeLabel(10000, thresholds)).toBe('size/xxlarge');
-    });
-  });
-
-  describe('decideComplexityLabel', () => {
-    const thresholds = defaultComplexityThresholds;
-
-    it('should return null for low complexity', () => {
-      expect(decideComplexityLabel(0, thresholds)).toBeNull();
-      expect(decideComplexityLabel(5, thresholds)).toBeNull();
-      expect(decideComplexityLabel(9, thresholds)).toBeNull();
-    });
-
-    it('should return complexity/medium for medium complexity', () => {
-      expect(decideComplexityLabel(10, thresholds)).toBe('complexity/medium');
-      expect(decideComplexityLabel(15, thresholds)).toBe('complexity/medium');
-      expect(decideComplexityLabel(19, thresholds)).toBe('complexity/medium');
-    });
-
-    it('should return complexity/high for high complexity', () => {
-      expect(decideComplexityLabel(20, thresholds)).toBe('complexity/high');
-      expect(decideComplexityLabel(25, thresholds)).toBe('complexity/high');
-      expect(decideComplexityLabel(100, thresholds)).toBe('complexity/high');
     });
   });
 
@@ -297,47 +269,6 @@ describe('Label Decision Engine', () => {
       expect(decisions.reasoning[0]?.category).toBe('size');
     });
 
-    it('should not add complexity label when metrics.complexity is undefined', () => {
-      const metrics: PRMetrics = {
-        totalAdditions: 120,
-        excludedAdditions: 0,
-        files: [{ path: 'src/a.ts', size: 1000, lines: 50, additions: 120, deletions: 0 }],
-        filesForClassification: ['src/a.ts'],
-      };
-
-      const result = decideLabels(metrics, config, emptyViolations);
-      const decisions = result._unsafeUnwrap();
-      expect(decisions.labelsToAdd.find(l => l.startsWith('complexity/'))).toBeUndefined();
-    });
-
-    it('should not add complexity label when disabled in config', () => {
-      const customConfig = {
-        ...config,
-        complexity: { ...config.complexity, enabled: false },
-      };
-
-      const metrics: PRMetrics = {
-        totalAdditions: 120,
-        excludedAdditions: 0,
-        files: [{ path: 'src/a.ts', size: 1000, lines: 50, additions: 120, deletions: 0 }],
-        filesForClassification: ['src/a.ts'],
-        complexity: {
-          maxComplexity: 99,
-          avgComplexity: 50,
-          analyzedFiles: 0,
-          files: [],
-          skippedFiles: [],
-          syntaxErrorFiles: [],
-          truncated: false,
-          hasTsconfig: true,
-        },
-      };
-
-      const result = decideLabels(metrics, customConfig, emptyViolations);
-      const decisions = result._unsafeUnwrap();
-      expect(decisions.labelsToAdd.find(l => l.startsWith('complexity/'))).toBeUndefined();
-    });
-
     it('should not add size label when disabled in config', () => {
       const customConfig = {
         ...config,
@@ -416,7 +347,6 @@ describe('Label Decision Engine', () => {
       const customConfig = {
         ...config,
         size: { ...config.size, enabled: false },
-        complexity: { ...config.complexity, enabled: false },
         categoryLabeling: { enabled: false },
         risk: { ...config.risk, enabled: false },
       };
@@ -426,16 +356,6 @@ describe('Label Decision Engine', () => {
         excludedAdditions: 0,
         files: [{ path: '__tests__/foo.test.ts', size: 1000, lines: 50, additions: 1200, deletions: 0 }],
         filesForClassification: ['__tests__/foo.test.ts'],
-        complexity: {
-          maxComplexity: 99,
-          avgComplexity: 50,
-          analyzedFiles: 1,
-          files: [],
-          skippedFiles: [],
-          syntaxErrorFiles: [],
-          truncated: false,
-          hasTsconfig: true,
-        },
       };
 
       const result = decideLabels(metrics, customConfig, emptyViolations);

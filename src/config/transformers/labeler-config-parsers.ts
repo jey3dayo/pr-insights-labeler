@@ -131,31 +131,6 @@ export function parseSizeField(raw: unknown, fields: FieldReader): Result<Labele
   ).map(thresholds => ({ enabled, thresholds }));
 }
 
-export function parseComplexityField(
-  raw: unknown,
-  fields: FieldReader,
-): Result<LabelerConfig['complexity'], ConfigurationError> {
-  const complexity = fields.record(raw, 'complexity');
-  const enabled = fields.boolean(complexity?.['enabled'], 'complexity.enabled') ?? defaults.complexity.enabled;
-  const metric =
-    fields.read(
-      complexity?.['metric'],
-      'complexity.metric',
-      '"cyclomatic"',
-      (value): value is 'cyclomatic' => value === 'cyclomatic',
-    ) ?? defaults.complexity.metric;
-  const extensions =
-    fields.strings(complexity?.['extensions'], 'complexity.extensions') ?? defaults.complexity.extensions;
-  const exclude = fields.strings(complexity?.['exclude'], 'complexity.exclude') ?? defaults.complexity.exclude;
-  return parseThresholds(
-    complexity?.['thresholds'],
-    'complexity.thresholds',
-    defaults.complexity.thresholds,
-    ['medium', 'high'],
-    fields,
-  ).map(thresholds => ({ enabled, metric, thresholds, extensions, exclude }));
-}
-
 export function parseCategoriesField(
   raw: unknown,
   fields: FieldReader,

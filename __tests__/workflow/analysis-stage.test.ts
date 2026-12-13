@@ -1,7 +1,7 @@
 import { err, ok } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getEnvVar, logErrorI18n, logWarningI18n } from '../../src/actions-io';
+import { getEnvVar } from '../../src/actions-io';
 import type { DiffFile, DiffResult } from '../../src/diff-strategy';
 import { getDiffFiles } from '../../src/diff-strategy';
 import { analyzeFiles } from '../../src/file-metrics';
@@ -12,7 +12,6 @@ vi.mock('../../src/actions-io', () => ({
   getEnvVar: vi.fn(),
   logDebug: vi.fn(),
   logError: vi.fn(),
-  logErrorI18n: vi.fn(),
   logInfo: vi.fn(),
   logInfoI18n: vi.fn(),
   logWarning: vi.fn(),
@@ -45,14 +44,6 @@ vi.mock('../../src/file-metrics', () => ({
 const getDiffFilesMock = vi.mocked(getDiffFiles);
 const analyzeFilesMock = vi.mocked(analyzeFiles);
 
-const complexityAnalyzeMock = vi.fn();
-
-vi.mock('../../src/complexity-analyzer', () => ({
-  createComplexityAnalyzer: vi.fn(() => ({
-    analyzeFiles: complexityAnalyzeMock,
-  })),
-}));
-
 describe('workflow/stages/analysis', () => {
   const baseContext: InitializationArtifacts = {
     token: 'token',
@@ -77,8 +68,6 @@ describe('workflow/stages/analysis', () => {
       prFilesLimitEnabled: true,
       sizeEnabled: true,
       sizeThresholds: { small: 50, medium: 150, large: 300, xlarge: 600 },
-      complexityEnabled: true,
-      complexityThresholdsV2: { medium: 10, high: 20 },
       categoryEnabled: true,
       riskEnabled: true,
       largeFilesLabel: 'large',
@@ -102,13 +91,6 @@ describe('workflow/stages/analysis', () => {
       language: 'en',
       summary: {},
       size: { enabled: true, thresholds: { small: 50, medium: 150, large: 300, xlarge: 600 } },
-      complexity: {
-        enabled: true,
-        metric: 'cyclomatic',
-        thresholds: { medium: 10, high: 20 },
-        extensions: ['.ts'],
-        exclude: [],
-      },
       categoryLabeling: { enabled: true },
       categories: [],
       risk: {
@@ -136,12 +118,9 @@ describe('workflow/stages/analysis', () => {
     localHeadRevisionMock.mockResolvedValue(undefined);
     getDiffFilesMock.mockReset();
     analyzeFilesMock.mockReset();
-    complexityAnalyzeMock.mockReset();
-    vi.mocked(logErrorI18n).mockReset();
-    vi.mocked(logWarningI18n).mockReset();
   });
 
-  it('returns analysis artifacts with complexity metrics', async () => {
+  it('returns file analysis artifacts and violation status', async () => {
     getDiffFilesMock.mockResolvedValue(
       ok({
         files: [{ filename: 'src/app.ts', status: 'modified' }],
@@ -170,33 +149,12 @@ describe('workflow/stages/analysis', () => {
       }) as any,
     );
 
-    complexityAnalyzeMock.mockResolvedValue(
-      ok({
-        maxComplexity: 20,
-        avgComplexity: 12,
-        analyzedFiles: 1,
-        files: [
-          {
-            path: 'src/app.ts',
-            complexity: 20,
-            functions: [{ name: 'fn', complexity: 20, loc: { start: 10, end: 40 } }],
-          },
-        ],
-        skippedFiles: [],
-        syntaxErrorFiles: [],
-        truncated: false,
-        hasTsconfig: true,
-      }),
-    );
-
     const result = await analyzePullRequest(baseContext);
 
     expect(result.isOk()).toBe(true);
     const artifacts = result._unsafeUnwrap();
     expect(artifacts.analysis.metrics.totalFiles).toBe(1);
-    expect(artifacts.complexityMetrics).toBeDefined();
     expect(artifacts.hasViolations).toBe(false);
-    expect(complexityAnalyzeMock).toHaveBeenCalled();
   });
 
   it('merges YAML exclude.additional patterns with the input additionalExcludePatterns', async () => {
@@ -205,7 +163,6 @@ describe('workflow/stages/analysis', () => {
       config: {
         ...baseContext.config,
         additionalExcludePatterns: ['dist/**', 'shared/**'],
-        complexityEnabled: false,
       },
       labelerConfig: {
         ...baseContext.labelerConfig,
@@ -263,52 +220,6 @@ describe('workflow/stages/analysis', () => {
 
     expect(result.isErr()).toBe(true);
     expect(result._unsafeUnwrapErr()).toMatchObject({ type: 'DiffError', message: 'diff failed' });
-  });
-
-  it('fails action when complexity analyzer errors and fail_on_error is true', async () => {
-    const context = {
-      ...baseContext,
-      labelerConfig: {
-        ...baseContext.labelerConfig,
-        runtime: { fail_on_error: true, dry_run: false },
-      },
-    } satisfies InitializationArtifacts;
-
-    getDiffFilesMock.mockResolvedValue(
-      ok({
-        files: [{ filename: 'src/app.ts', status: 'modified' }],
-        strategy: 'comparison',
-      }) as any,
-    );
-
-    analyzeFilesMock.mockResolvedValue(
-      ok({
-        metrics: {
-          totalFiles: 1,
-          totalAdditions: 50,
-          excludedAdditions: 0,
-          filesAnalyzed: [{ path: 'src/app.ts', size: 2048, lines: 250, additions: 50, deletions: 10 }],
-          filesExcluded: [],
-          filesSkippedBinary: [],
-          filesSkippedByLimit: [],
-          filesWithErrors: [],
-        },
-        violations: {
-          largeFiles: [],
-          exceedsFileLines: [],
-          exceedsAdditions: false,
-          exceedsFileCount: false,
-        },
-      }) as any,
-    );
-
-    complexityAnalyzeMock.mockResolvedValue(err(new Error('complexity failed')));
-
-    const result = await analyzePullRequest(context);
-
-    expect(result.isErr()).toBe(true);
-    expect(result._unsafeUnwrapErr().type).toBe('UnexpectedError');
-    expect(logErrorI18n).toHaveBeenCalled();
   });
 
   describe('pull_request_target head checkout guard', () => {

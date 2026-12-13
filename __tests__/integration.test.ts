@@ -4,30 +4,10 @@ import * as path from 'node:path';
 
 import * as core from '@actions/core';
 import * as github from '@actions/github';
-import { okAsync } from 'neverthrow';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COMMENT_SIGNATURE } from '../src/comment-manager';
 import { run } from '../src/index';
-import type { ComplexityMetrics } from '../src/labeler-types';
-
-const FAKE_COMPLEXITY_METRICS: ComplexityMetrics = {
-  maxComplexity: 5,
-  avgComplexity: 5,
-  analyzedFiles: 1,
-  files: [{ path: 'src/file.ts', complexity: 5, functions: [] }],
-  skippedFiles: [],
-  syntaxErrorFiles: [],
-  truncated: false,
-  hasTsconfig: false,
-};
-
-vi.mock('../src/complexity-analyzer', () => ({
-  createComplexityAnalyzer: () => ({
-    analyzeFile: vi.fn(),
-    analyzeFiles: vi.fn(() => okAsync(FAKE_COMPLEXITY_METRICS)),
-  }),
-}));
 
 const mockOctokit = {
   paginate: { iterator: vi.fn() },
@@ -122,8 +102,6 @@ describe('Integration Tests', () => {
           '{"S": {"additions": 100, "files": 10}, "M": {"additions": 500, "files": 30}, "L": {"additions": 1000, "files": 50}}',
         size_enabled: 'true',
         size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": 10, "high": 20}',
         category_enabled: 'true',
         risk_enabled: 'true',
         enable_directory_labeling: 'false',
@@ -256,7 +234,7 @@ describe('Integration Tests', () => {
         ]);
         const issues = mockOctokit.rest.issues;
         issues.listLabelsOnIssue.mockResolvedValue({
-          data: ['area:old', 'size/large', 'risk/high', 'complexity/high'].map(name => ({ name })),
+          data: ['area:old', 'size/large', 'risk/high'].map(name => ({ name })),
         });
         issues.addLabels.mockRejectedValue({ status: 422 });
         const botComment = { id: 7, body: COMMENT_SIGNATURE, user: { type: 'Bot' } };
@@ -410,36 +388,14 @@ describe('Integration Tests', () => {
 
   describe('Label Management', () => {
     it.each([
-      {
-        name: 'both evaluations return no label',
-        risk: true,
-        complexity: true,
-        filename: 'src/file.ts',
-        removed: ['complexity/high', 'complexity/medium', 'risk/high', 'risk/medium'],
-      },
-      {
-        name: 'only risk is enabled',
-        risk: true,
-        complexity: false,
-        filename: 'src/file.ts',
-        removed: ['risk/high', 'risk/medium'],
-      },
-      {
-        name: 'only complexity is enabled and no files qualify',
-        risk: false,
-        complexity: true,
-        filename: 'docs/guide.md',
-        removed: ['complexity/high', 'complexity/medium'],
-      },
-      {
-        name: 'the only file eligible for complexity analysis could not be read',
-        risk: false,
-        complexity: true,
-        filename: 'src/missing.ts',
-        removed: [],
-      },
-    ])('removes only the expected stale labels when $name', async ({ risk, complexity, filename, removed }) => {
-      inputOverrides = { risk_enabled: String(risk), complexity_enabled: String(complexity) };
+      { risk: true, removed: ['risk/high', 'risk/medium'] },
+      { risk: false, removed: [] },
+    ])('preserves existing complexity labels when risk labeling is $risk', async ({ risk, removed }) => {
+      inputOverrides = {
+        risk_enabled: String(risk),
+        complexity_enabled: 'true',
+        complexity_thresholds: '{"medium": 0, "high": 1}',
+      };
       const issues = mockOctokit.rest.issues;
       issues.listLabelsOnIssue.mockResolvedValue({
         data: [
@@ -450,36 +406,21 @@ describe('Integration Tests', () => {
           'complexity/high-priority',
           'risk/high-priority',
           'category/feature',
-          'size/small',
         ].map(name => ({ name })),
       });
+      issues.addLabels.mockResolvedValue({ data: [] });
+      fs.writeFileSync(path.join(fixtureDir, 'README.md'), '# Guide\n');
       mockListFilesSinglePage([
-        { filename, additions: 50, deletions: 0, changes: 50, status: 'modified' },
-        { filename: 'src/file.test.ts', additions: 10, deletions: 0, changes: 10, status: 'modified' },
+        { filename: 'README.md', additions: 50, deletions: 0, changes: 50, status: 'modified' },
       ]);
 
       await run();
 
       expect(core.setFailed).not.toHaveBeenCalled();
       expect(issues.removeLabel.mock.calls.map(([params]) => params.name).sort()).toEqual(removed);
-    });
-
-    it('keeps complexity labels when the file count limit skips all eligible files', async () => {
-      inputOverrides = { pr_files_limit: '1', risk_enabled: 'false' };
-      fs.writeFileSync(path.join(fixtureDir, 'guide.md'), '# Guide\n');
-      const issues = mockOctokit.rest.issues;
-      issues.listLabelsOnIssue.mockResolvedValue({
-        data: ['complexity/high', 'complexity/medium'].map(name => ({ name })),
-      });
-      mockListFilesSinglePage([
-        { filename: 'guide.md', additions: 1, deletions: 0, changes: 1, status: 'added' },
-        { filename: 'src/file.ts', additions: 50, deletions: 0, changes: 50, status: 'modified' },
-      ]);
-
-      await run();
-
-      expect(core.setFailed).not.toHaveBeenCalled();
-      expect(issues.removeLabel).not.toHaveBeenCalled();
+      expect(issues.addLabels).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ labels: ['size/small', 'category/documentation'] }),
+      );
     });
 
     it('removes stale configured and default violation labels while preserving unrelated auto labels', async () => {
@@ -588,8 +529,6 @@ describe('Integration Tests', () => {
           enable_summary: 'true',
           size_enabled: 'true',
           size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-          complexity_enabled: 'true',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
           enable_directory_labeling: 'false',
@@ -650,8 +589,6 @@ describe('Integration Tests', () => {
           enable_summary: 'true',
           size_enabled: 'false',
           size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-          complexity_enabled: 'true',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
           enable_directory_labeling: 'false',
@@ -695,73 +632,6 @@ describe('Integration Tests', () => {
         const sizeLabels = addedLabels.filter(label => label.startsWith('size/'));
         expect(sizeLabels.length).toBe(0);
       }
-    });
-  });
-
-  describe('Complexity Label Flow', () => {
-    it('should carry the mocked complexity metrics through to the applied labels', async () => {
-      vi.spyOn(core, 'getInput').mockImplementation((name: string) => {
-        const inputs: Record<string, string> = {
-          github_token: 'mock-token',
-          file_size_limit: '100KB',
-          file_size_limit_enabled: 'true',
-          file_lines_limit: '500',
-          file_lines_limit_enabled: 'true',
-          pr_additions_limit: '5000',
-          pr_additions_limit_enabled: 'true',
-          pr_files_limit: '50',
-          pr_files_limit_enabled: 'true',
-          apply_size_labels: 'true',
-          size_label_thresholds:
-            '{"S": {"additions": 100, "files": 10}, "M": {"additions": 500, "files": 30}, "L": {"additions": 1000, "files": 50}}',
-          size_enabled: 'true',
-          size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-          complexity_enabled: 'true',
-          complexity_thresholds: '{"medium": 2, "high": 5}',
-          category_enabled: 'true',
-          risk_enabled: 'true',
-          enable_directory_labeling: 'false',
-          directory_labeler_config_path: '.github/directory-labeler.yml',
-          auto_create_labels: 'false',
-          label_color: 'cccccc',
-          label_description: '',
-          max_labels: '10',
-          use_default_excludes: 'true',
-          large_files_label: 'auto/large-files',
-          too_many_files_label: 'auto/too-many-files',
-          skip_draft_pr: 'true',
-          comment_on_pr: 'auto',
-          additional_exclude_patterns: '',
-          enable_summary: 'true',
-        };
-        return inputs[name] || '';
-      });
-
-      mockListFilesSinglePage([
-        {
-          filename: 'src/file.ts',
-          additions: 50,
-          deletions: 10,
-          changes: 60,
-          status: 'modified',
-        },
-      ]);
-
-      mockOctokit.rest.repos.getContent.mockRejectedValue({ status: 404, message: 'Not Found' });
-      mockOctokit.rest.issues.listLabelsOnIssue.mockResolvedValue({ data: [] });
-      mockOctokit.rest.issues.listComments.mockResolvedValue({ data: [] });
-      mockOctokit.rest.issues.addLabels.mockResolvedValue({ data: [] });
-
-      await run();
-
-      expect(core.setFailed).not.toHaveBeenCalled();
-
-      const allAddedLabels: string[] = mockOctokit.rest.issues.addLabels.mock.calls.flatMap(
-        call => call[0]?.labels ?? [],
-      );
-      expect(allAddedLabels).toContain('complexity/high');
-
-      expect(core.warning).not.toHaveBeenCalledWith(expect.stringContaining('Failed to analyze file'));
     });
   });
 });

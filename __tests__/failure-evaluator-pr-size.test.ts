@@ -22,8 +22,6 @@ describe('FailureEvaluator (pr size and combinations)', () => {
     prFilesLimit: 50,
     sizeEnabled: true,
     sizeThresholds: { small: 200, medium: 500, large: 1000, xlarge: 3000 },
-    complexityEnabled: false,
-    complexityThresholdsV2: { medium: 15, high: 30 },
     categoryEnabled: true,
     riskEnabled: true,
     largeFilesLabel: 'auto/large-files',

@@ -81,8 +81,6 @@ describe('workflow/stages/labeling', () => {
       prFilesLimitEnabled: true,
       sizeEnabled: true,
       sizeThresholds: { small: 50, medium: 150, large: 250, xlarge: 500 },
-      complexityEnabled: true,
-      complexityThresholdsV2: { medium: 10, high: 20 },
       categoryEnabled: true,
       riskEnabled: true,
       largeFilesLabel: 'large',
@@ -106,13 +104,6 @@ describe('workflow/stages/labeling', () => {
       language: 'en',
       summary: {},
       size: { enabled: true, thresholds: { small: 50, medium: 150, large: 250, xlarge: 500 } },
-      complexity: {
-        enabled: true,
-        metric: 'cyclomatic',
-        thresholds: { medium: 10, high: 20 },
-        extensions: ['.ts'],
-        exclude: [],
-      },
       categoryLabeling: { enabled: true },
       categories: [],
       risk: {
@@ -153,7 +144,6 @@ describe('workflow/stages/labeling', () => {
       },
     },
     hasViolations: false,
-    complexityMetrics: undefined,
   };
 
   const baseNamespaces = { exclusive: ['size', 'area'], additive: ['scope'] };

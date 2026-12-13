@@ -195,7 +195,7 @@ export function applyLabelsStage(
   return ResultAsync.fromPromise(
     (async () => {
       const { token, prContext, config, labelerConfig } = context;
-      const { analysis, files, complexityMetrics } = artifacts;
+      const { analysis, files } = artifacts;
 
       logInfoI18n('labels.decidingLabels');
       const prMetrics = {
@@ -203,7 +203,6 @@ export function applyLabelsStage(
         excludedAdditions: analysis.metrics.excludedAdditions,
         files: analysis.metrics.filesAnalyzed,
         filesForClassification: analysis.metrics.filesForClassification,
-        ...(complexityMetrics !== undefined && { complexity: complexityMetrics }),
       };
 
       const octokit = github.getOctokit(token);
