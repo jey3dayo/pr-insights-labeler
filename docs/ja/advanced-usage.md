@@ -101,7 +101,7 @@ jobs:
           fi
           git checkout --detach "$FETCHED_SHA"
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -136,7 +136,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # 除外する追加パターン
@@ -165,7 +165,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -190,7 +190,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -220,7 +220,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           file_size_limit: "100KB"
@@ -271,7 +271,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -304,7 +304,7 @@ jobs:
 
 ```yaml
 # サイズラベルとリスクラベルのみ有効化
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
@@ -315,7 +315,7 @@ jobs:
 ### 選択的有効化とカスタムしきい値の組み合わせ
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -402,7 +402,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           enable_directory_labeling: "true"  # 既定で有効。不要なら "false" を指定
@@ -536,7 +536,7 @@ PR Insights Labeler は、GitHub Actions Summary、エラーメッセージ、�
 
 ```yaml
 # ワークフローごとの明示指定（最優先）
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     language: ja
@@ -554,7 +554,7 @@ categories:
       ja: 'テストファイル'
 
 # 入力/設定ファイルがない場合の環境変数フォールバック
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
   env:

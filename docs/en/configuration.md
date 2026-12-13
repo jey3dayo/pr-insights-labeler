@@ -42,7 +42,7 @@ Complete reference for all input parameters, output variables, and configuration
 ### Examples
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     file_size_limit: "500KB"      # 500 kilobytes
@@ -67,7 +67,7 @@ Complete reference for all input parameters, output variables, and configuration
 ### Examples
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     large_files_label: "violations/large-files"
@@ -90,12 +90,12 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 
 ```yaml
 # Default: Size, category, and risk labels enabled
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
 # Custom thresholds with selective enabling
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
@@ -126,25 +126,25 @@ When a quality gate fails, the PR comment and GitHub Actions Job Summary show wh
 
 ```yaml
 # Pattern 1: Strict file size checking
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_large_files: "true"
 
 # Pattern 2: Strict file count checking
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_too_many_files: "true"
 
 # Pattern 3: Fail if PR size is "large" or above
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_pr_size: "large"
 
 # Pattern 4: Combined strict mode
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     fail_on_large_files: "true"
@@ -165,7 +165,7 @@ When a quality gate fails, the PR comment and GitHub Actions Job Summary show wh
 ### Examples
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     additional_exclude_patterns: |
@@ -190,7 +190,7 @@ Under `pull_request_target` and `workflow_dispatch`, the action reads `directory
 ### Example
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     enable_directory_labeling: true  # Enabled by default; set to "false" to opt out
@@ -209,7 +209,7 @@ See [Advanced Usage Guide](advanced-usage.md#directory-based-labeling) for `.git
 ### Example
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
   env:
@@ -350,7 +350,7 @@ GitHub Actions job summaries have the following limits:
 For large PRs (thousands of lines, hundreds of files), consider disabling or limiting summary output:
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     enable_summary: "false"  # Disable summary output
@@ -372,7 +372,7 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 ### Usage Example
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   id: pr-check
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}

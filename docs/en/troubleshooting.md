@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -102,7 +102,7 @@ jobs:
           fi
           git checkout --detach "$FETCHED_SHA"
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -244,7 +244,7 @@ To run analysis when the PR is marked ready for review, add `ready_for_review` t
 To analyze while the PR is still a draft, set `skip_draft_pr` to `"false"`:
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     skip_draft_pr: "false"  # Run on draft PRs
@@ -305,7 +305,7 @@ Review the [Default Exclude Patterns](configuration.md#default-exclude-patterns)
 To include paths normally skipped by default exclusion patterns, disable those patterns:
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     use_default_excludes: "false"
@@ -343,7 +343,7 @@ Possible causes:
 Ensure `enable_summary` is set to `"true"` (default):
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     enable_summary: "true"  # Enable summary output
@@ -354,7 +354,7 @@ Ensure `enable_summary` is set to `"true"` (default):
 For large PRs, disable summary output:
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     enable_summary: "false"  # Disable for large PRs

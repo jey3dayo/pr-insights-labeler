@@ -405,7 +405,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 
   ```yaml
   # .github/workflows/pr-check.yml
-  - uses: jey3dayo/pr-insights-labeler@v1
+  - uses: jey3dayo/pr-insights-labeler@v2
     with:
       github_token: ${{ secrets.GITHUB_TOKEN }}
     env:
@@ -694,7 +694,7 @@ GitHub API の呼び出しに失敗したときに発生するエラーです。
 #### 1. シンプル設定（推奨）
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -710,7 +710,7 @@ GitHub API の呼び出しに失敗したときに発生するエラーです。
 #### 2. カスタム制限
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     file_size_limit: "200KB"
@@ -722,7 +722,7 @@ GitHub API の呼び出しに失敗したときに発生するエラーです。
 #### 3. 厳格モード
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     file_size_limit: "100KB"
@@ -743,7 +743,7 @@ runtime:
 ```
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     # 分析ラベルとディレクトリラベルを無効化
@@ -762,7 +762,7 @@ runtime:
 ```yaml
 - name: Check PR Metrics
   id: metrics
-  uses: jey3dayo/pr-insights-labeler@v1
+  uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -792,7 +792,7 @@ runtime:
 ```yaml
 - name: Check PR Metrics
   id: metrics
-  uses: jey3dayo/pr-insights-labeler@v1
+  uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -806,7 +806,7 @@ runtime:
 #### 3. カスタム除外パターン（モノレポ対応）
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     additional_exclude_patterns: |
@@ -853,7 +853,7 @@ jobs:
           fi
           git checkout --detach "$FETCHED_SHA"
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```

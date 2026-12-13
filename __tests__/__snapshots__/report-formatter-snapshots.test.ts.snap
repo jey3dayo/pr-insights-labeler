@@ -82,7 +82,7 @@ Here are some ways to reduce your PR size:
 If generated or non-reviewable files are causing the limit violations, you can exclude them from analysis with the \`additional_exclude_patterns\` workflow input:
 
 \`\`\`yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: \${{ secrets.GITHUB_TOKEN }}
     additional_exclude_patterns: |
@@ -188,7 +188,7 @@ PRサイズを削減する方法をいくつか紹介します：
 自動生成ファイルなどレビュー対象外のファイルが制限超過の原因の場合は、ワークフローの\`additional_exclude_patterns\`入力で分析対象から除外できます：
 
 \`\`\`yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: \${{ secrets.GITHUB_TOKEN }}
     additional_exclude_patterns: |

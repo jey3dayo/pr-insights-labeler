@@ -102,7 +102,7 @@ jobs:
           fi
           git checkout --detach "$FETCHED_SHA"
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -141,7 +141,7 @@ jobs:
           ref: refs/pull/${{ inputs.pr_number }}/head
           fetch-depth: 0
           persist-credentials: false
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           pr_number: ${{ inputs.pr_number }}
@@ -171,7 +171,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Add additional patterns to exclude
@@ -200,7 +200,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -225,7 +225,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -255,7 +255,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           file_size_limit: "100KB"
@@ -308,7 +308,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -332,7 +332,7 @@ By default, `size`, `category`, and `risk` labels are enabled.
 
 ```yaml
 # Only size and risk labels
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
@@ -343,7 +343,7 @@ By default, `size`, `category`, and `risk` labels are enabled.
 ### Custom Thresholds with Selective Enabling
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -424,7 +424,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           enable_directory_labeling: true  # Enabled by default; set to "false" to opt out
@@ -556,7 +556,7 @@ Localization resolves through the priority chain described in the [Configuration
 
 ```yaml
 # Override per workflow run (highest priority)
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     language: ja
@@ -579,7 +579,7 @@ categories:
 
 ```yaml
 # Environment fallback when input/config omit language
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
   env:
