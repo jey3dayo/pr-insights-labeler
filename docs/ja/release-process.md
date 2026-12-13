@@ -235,14 +235,14 @@ git push origin v1.0.0
 git push origin v1 --force
 ```
 
-### Step 8: actions.lock を更新する（`v1` を進めた場合）
+### Step 8: actions.lock を更新する（検証対象の浮動タグを進めた場合）
 
-`released-action-check.yml` は、公開済みの `@v1` を対象にスモークテストを実行します。リリースで `v1` タグを進めたあとに `actions.lock` が古いコミットのまま残っていると、CI は旧バンドルを検証し続けてしまいます。`@v1` のような部分参照（partial ref）は通常の `mise run actions-lock:generate` ではロック先コミットが更新されないため、`actions-lock:relock` を実行してコミットしてください。
+`released-action-check.yml` は、公開済みの浮動タグ（現行は `@v2`）を対象にスモークテストを実行します。リリースで検証対象のタグを進めたあとに `actions.lock` が古いコミットのまま残っていると、CI は旧バンドルを検証し続けます。`@v2` のような部分参照（partial ref）は通常の `mise run actions-lock:generate` ではロック先コミットが更新されないため、`actions-lock:relock` を実行してコミットしてください。
 
 ```bash
 mise run actions-lock:relock
 git add .github/workflows/actions.lock
-git commit -m "chore: relock actions after v1 release"
+git commit -m "chore: relock actions after v2 release"
 git push origin main
 ```
 
@@ -381,7 +381,7 @@ git tag -a v1.0.1 -m "Release v1.0.1 (hotfix)"
 git push origin main --tags
 ```
 
-ホットフィックスでも通常リリースと同様に、`v1` タグの更新（`git tag -f v1 v1.0.1^{}` + `git push origin v1 --force`）と `v1` Release ページの更新（`gh release edit v1`）、および `mise run actions-lock:relock` が必要です。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
+ホットフィックスでも通常リリースと同様に、`v1` タグの更新（`git tag -f v1 v1.0.1^{}` + `git push origin v1 --force`）と `v1` Release ページの更新（`gh release edit v1`）が必要です。検証対象の浮動タグ（現行は `v2`）を進めた場合は、`mise run actions-lock:relock` も実行してください。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
 
 ---
 
