@@ -54,7 +54,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # 言語の上書き指定（ワークフロー入力が最優先）
@@ -167,7 +167,7 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 品質ゲート（`fail_on_*`）はデフォルトで無効です。次のサンプルは有効化した設定例のため、そのままコピーすると上限超過時にワークフローが失敗します。
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 

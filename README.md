@@ -54,7 +54,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: jey3dayo/pr-insights-labeler@v1
+      - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Optional language override (workflow input has highest priority)
@@ -167,7 +167,7 @@ When limits exceeded:
 The quality gates (`fail_on_*`) are disabled by default. The sample below enables them, so copying it as-is makes the workflow fail when a limit is exceeded.
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@v2
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 

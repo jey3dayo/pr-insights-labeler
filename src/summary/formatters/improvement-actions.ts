@@ -42,7 +42,7 @@ const ACTION_SECTIONS: ActionSection[] = [
 
 const EXCLUDE_CONFIG_EXAMPLE = [
   '```yaml',
-  '- uses: jey3dayo/pr-insights-labeler@v1',
+  '- uses: jey3dayo/pr-insights-labeler@v2',
   '  with:',
   '    github_token: ${{ secrets.GITHUB_TOKEN }}',
   '    additional_exclude_patterns: |',
