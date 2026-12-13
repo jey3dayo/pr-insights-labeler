@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-13
+
+### ⚠️ Breaking Changes
+
+- the built-in complexity analysis was removed: the `complexity_enabled` and `complexity_thresholds` inputs, the `complexity/*` labels, the complexity sections of the PR comment and Job Summary, and the `complexity:` YAML section are gone. Remove both inputs from the `with:` block of your workflow (the runner only warns about undeclared inputs). A leftover `complexity:` section in `.github/pr-labeler.yml` is reported as an unknown key and skipped, and the rest of the configuration stays active. Existing `complexity/*` labels on pull requests are no longer managed, including the stale-label removal added in 1.17.0, so remove them by hand if you no longer want them. Measure complexity outside the action, for example with `cccc` (#240)
+- the floating tag moves to `v2`. Change `jey3dayo/pr-insights-labeler@v1` to `@v2` in your workflows. `v1` stays at v1.17.0 and is not updated any more (#242)
+
+### 🔄 Changed
+
+- the functions with the highest cognitive complexity were split into smaller helpers with no behavior change (#241)
+- documentation and report examples reference `@v2` (#242)
+
 ## [1.17.0] - 2026-12-13
 
 ### ✨ Added
@@ -673,6 +685,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 [1.0.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.0
+[2.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.0.0
 [1.17.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.17.0
 [1.16.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.16.0
 [1.15.4]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.15.4
