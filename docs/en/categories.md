@@ -136,7 +136,6 @@ PR Insights Labeler provides 9 default categories:
 - `**/.eslintrc*`, `**/.prettierrc*`, `**/.editorconfig`, `**/.prettierignore` - Linter/formatter configs
 - `**/prettier.config.*`, `**/eslint.config.*`, `**/.markdownlint-cli2.jsonc`, `**/.markdown-link-check.{json,jsonc}`, `**/.dependency-cruiser.*`, `**/.ncurc.*`, `**/knip.{json,jsonc}` - Tool configs
 - `**/vitest.config.*`, `**/vite.config.*` - Test/build configs
-- `**/pyproject.toml` - Python project config
 - `**/mise.toml` - Tool version manager config
 - `**/action.y?(a)ml` - GitHub Action metadata
 - `**/configs/**/*.{ts,js,mjs,cjs,json}` - Config directories
@@ -198,7 +197,7 @@ PR Insights Labeler provides 9 default categories:
 - `**/pnpm-lock.yaml` - pnpm lock file
 - `**/yarn.lock`, `**/package-lock.json` - Other lock files
 - `**/go.mod`, `**/go.sum` - Go modules
-- `**/requirements.txt`, `**/Pipfile`, `**/poetry.lock` - Python dependencies
+- `**/requirements.txt`, `**/Pipfile`, `**/Pipfile.lock`, `**/pyproject.toml`, `**/poetry.lock` - Python dependencies
 - `**/Cargo.toml`, `**/Cargo.lock` - Rust dependencies
 - `**/Gemfile`, `**/Gemfile.lock` - Ruby dependencies
 

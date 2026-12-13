@@ -195,7 +195,7 @@ When a quality gate fails, the PR comment and GitHub Actions Job Summary show wh
 
 Directory-Based Labeling is enabled by default. Set `enable_directory_labeling: "false"` if you prefer to opt out.
 
-Under `pull_request_target`, `directory_labeler_config_path` is resolved as a repository-relative path read from the base ref via the GitHub API — this is what lets a fork PR's own copy of the file be ignored in favor of the trusted base policy. An absolute path, a path outside the checkout, or a file generated earlier in the workflow will not be found under this event. Under `pull_request` and other events, the path is still read as a local file from the checkout, so those usages remain available.
+Under `pull_request_target` and `workflow_dispatch`, the action reads `directory_labeler_config_path` as a repository-relative path through the GitHub API. It uses the PR's base commit or the repository's default branch if the base SHA is unavailable. Use a file committed at that ref. Under `pull_request`, the action reads the path from the local checkout. If the configuration cannot be loaded, the action skips directory labeling.
 
 ### Example
 
@@ -369,7 +369,7 @@ This action writes analysis results to the GitHub Actions workflow summary page 
 ### Display Content
 
 - 📊 **Basic Metrics**: Total additions, file count, and excluded files
-- ⚠️ **Violation Details**: Detailed table of files exceeding size/line limits
+- ⚠️ **Violations**: Counts of files exceeding size or line limits, plus notices when the PR exceeds its total additions or file count limit
 - 📈 **Large Files List**: Top 100 files (sorted by size)
 - 🕐 **Analysis Time**: Timestamp in UTC
 
@@ -427,7 +427,7 @@ The following files are automatically excluded from analysis:
 - **Build artifacts**: `dist/**`, `build/**`, `.next/**`, `out/**`, `target/**`
 - **Minified files**: `*.min.js`, `*.min.css`, `*.bundle.js`
 - **Source maps**: `*.map`
-- **Binary files**: Images (`.png`, `.jpg`, `.gif`, etc.), videos, and executables are detected separately from the default exclusion patterns
+- **Binary files**: Images (`.png`, `.jpg`, `.gif`, etc.), videos, and executables are detected separately. Some executable extensions, such as `.exe`, also match the default exclusion patterns
 - **Cache**: `.cache/**`, `.turbo/**`, `.parcel-cache/**`
 - **Generated files**: `*.generated.*`, `*.gen.ts`, `*.gen.js`
 - **Test files**: `**/__tests__/**`, `**/*.test.ts`, `**/*.spec.ts`, and snapshots (`**/__snapshots__/**`, `**/*.snap`)
@@ -445,7 +445,7 @@ The following files are automatically excluded from analysis:
 
 You can customize PR Insights Labeler behavior by creating `.github/pr-labeler.yml`.
 
-The action always uses workflow inputs for the size, complexity, category, and risk enable flags and for label thresholds. Use the [`size_thresholds` input](#size-labels-size_thresholds) and [`complexity_thresholds` input](#complexity-labels-complexity_thresholds) to change label thresholds. This file defines settings such as categories, risk paths, label policies, and the language used when the `language` input is omitted.
+The action always uses workflow inputs for the size, complexity, category, and risk enable flags and for label thresholds. Use the [`size_thresholds` input](#size-labels-size_thresholds) and [`complexity_thresholds` input](#complexity-labels-complexity_thresholds) to change label thresholds. This file defines settings such as categories, risk paths, label policies, additional exclusions, the summary title, runtime options, and the language used when the `language` input is omitted. Directory labeling uses a separate file, `.github/directory-labeler.yml` by default.
 
 When a YAML field has the wrong type, the action warns with the field path and expected type, uses the default for that field, and keeps other valid settings. If a threshold default conflicts with a neighboring threshold, that neighbor also uses its default to keep thresholds in ascending order. The action skips unusable category rules and uses the built-in categories if every supplied rule is malformed. An explicitly empty category list disables category rules.
 

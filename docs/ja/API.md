@@ -279,7 +279,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 判定条件:
   - 適用されたサイズラベル（`size/large` など）、または
   - 実際の追加行数から算出されたサイズカテゴリ
-- **依存関係**: `size_enabled` は必須ではありません。サイズカテゴリは適用済みのサイズラベルから取得し、無ければ追加行数から算出します。`pr_additions_limit_enabled` が `"true"` のときは、`pr_additions_limit` 超過でも失敗します
+- **依存関係**: `fail_on_pr_size` を指定する場合は `size_enabled: "true"` が必須です。サイズカテゴリは適用済みのサイズラベルから取得し、無ければ追加行数から算出します。`pr_additions_limit_enabled` が `"true"` のときは、`pr_additions_limit` 超過でも失敗します
 - **バリデーション**: 無効な値を指定した場合は `ConfigurationError` を返します
 - 使用例:
 
@@ -735,15 +735,23 @@ GitHub API の呼び出しに失敗したときに発生するエラーです。
 
 #### 4. Summary 出力のみ
 
+違反ラベルを含むすべてのラベルとコメントへの書き込みを止めるには、`pull_request` で checkout する PR の head にある `.github/pr-labeler.yml` に次の設定を追加します。
+
+```yaml
+runtime:
+  dry_run: true
+```
+
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
-    # すべてのラベルを無効化
+    # 分析ラベルとディレクトリラベルを無効化
     size_enabled: "false"
     complexity_enabled: "false"
     category_enabled: "false"
     risk_enabled: "false"
+    enable_directory_labeling: "false"
     comment_on_pr: "never"
     enable_summary: "true"         # Summaryのみ
 ```

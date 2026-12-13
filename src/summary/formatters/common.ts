@@ -10,7 +10,7 @@ export function formatBytes(bytes: number): string {
 
 /**
  * Format number with thousands separator
- * @deprecated Use formatNumberWithLocale from utils/formatting.ts instead
+ * @deprecated Use formatNumber from utils/formatting.ts instead
  */
 export function formatNumber(value: number): string {
   return formatNumberWithLocale(value);

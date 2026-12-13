@@ -63,7 +63,6 @@ export function parseDirectoryLabelerConfigContent(
 ): Result<DirectoryLabelerConfig, ReturnType<typeof createConfigurationError>> {
   let rawConfig: unknown;
   try {
-    // 安全モード: DEFAULT_SCHEMAでYAMLアンカー/エイリアス、マージキーをサポート、任意コード実行は防止
     rawConfig = yamlLoad(fileContent);
   } catch (error) {
     const message = ensureError(error).message;
