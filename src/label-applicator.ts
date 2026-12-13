@@ -46,6 +46,35 @@ export function getCurrentLabels(
 
 type LabelDiff = { toAdd: string[]; toRemove: string[] };
 
+function collectNamespaceRemovals(
+  label: string,
+  currentLabels: string[],
+  policies: Record<string, 'replace' | 'additive'>,
+  toRemove: string[],
+): void {
+  const namespace = extractNamespace(label);
+  if (!namespace) {
+    return;
+  }
+
+  for (const [policyPattern, policy] of Object.entries(policies)) {
+    if (policy !== 'replace' || !matchesNamespacePattern(namespace, policyPattern)) {
+      continue;
+    }
+    for (const currentLabel of currentLabels) {
+      const currentNamespace = extractNamespace(currentLabel);
+      if (
+        currentNamespace &&
+        matchesNamespacePattern(currentNamespace, policyPattern) &&
+        currentLabel !== label &&
+        !toRemove.includes(currentLabel)
+      ) {
+        toRemove.push(currentLabel);
+      }
+    }
+  }
+}
+
 function calculateLabelDiff(
   decisions: LabelDecisions,
   currentLabels: string[],
@@ -56,21 +85,7 @@ function calculateLabelDiff(
   const toRemove: string[] = [];
 
   for (const label of decisions.labelsToAdd) {
-    const namespace = extractNamespace(label);
-    if (namespace) {
-      for (const [policyPattern, policy] of Object.entries(policies)) {
-        if (policy === 'replace' && matchesNamespacePattern(namespace, policyPattern)) {
-          for (const currentLabel of currentLabels) {
-            const currentNamespace = extractNamespace(currentLabel);
-            if (currentNamespace && matchesNamespacePattern(currentNamespace, policyPattern)) {
-              if (currentLabel !== label && !toRemove.includes(currentLabel)) {
-                toRemove.push(currentLabel);
-              }
-            }
-          }
-        }
-      }
-    }
+    collectNamespaceRemovals(label, currentLabels, policies, toRemove);
 
     if (!currentLabels.includes(label) && !toAdd.includes(label)) {
       toAdd.push(label);
@@ -83,10 +98,12 @@ function calculateLabelDiff(
     ...(decisions.labelsToRemoveByName ?? []),
   ]);
   for (const currentLabel of currentLabels) {
-    if (removableLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
-      if (!toRemove.includes(currentLabel)) {
-        toRemove.push(currentLabel);
-      }
+    if (
+      removableLabels.has(currentLabel) &&
+      !decisions.labelsToAdd.includes(currentLabel) &&
+      !toRemove.includes(currentLabel)
+    ) {
+      toRemove.push(currentLabel);
     }
   }
 

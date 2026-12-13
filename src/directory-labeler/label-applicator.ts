@@ -156,35 +156,45 @@ export async function applyDirectoryLabels(
   }
 
   if (labelsToAdd.length > 0) {
-    try {
-      await octokit.rest.issues.addLabels({
-        owner: context.repo.owner,
-        repo: context.repo.repo,
-        issue_number: context.issue.number,
-        labels: labelsToAdd,
-      });
-      result.applied.push(...labelsToAdd);
-      core.info(`Applied labels: ${labelsToAdd.join(', ')}`);
-    } catch (error) {
-      const e = ensureError(error);
-      const status = extractErrorStatus(error);
-
-      if (status === 422) {
-        core.info('Some labels do not exist. Attempting to create them...');
-        await createMissingLabels(octokit, context, labelsToAdd, result);
-      } else {
-        for (const label of labelsToAdd) {
-          result.failed.push({ label, reason: e.message });
-        }
-        core.error(`Failed to add labels: ${e.message}`);
-      }
-    }
+    await addDirectoryLabels(octokit, context, labelsToAdd, result);
   }
 
   core.debug(
     `Applied: ${result.applied.length}, Skipped: ${result.skipped.length}, Removed: ${result.removed?.length ?? 0}, Failed: ${result.failed.length}`,
   );
   return ok(result);
+}
+
+async function addDirectoryLabels(
+  octokit: Octokit,
+  context: PullRequestContext,
+  labels: string[],
+  result: ApplyResult,
+): Promise<void> {
+  try {
+    await octokit.rest.issues.addLabels({
+      owner: context.repo.owner,
+      repo: context.repo.repo,
+      issue_number: context.issue.number,
+      labels,
+    });
+    result.applied.push(...labels);
+    core.info(`Applied labels: ${labels.join(', ')}`);
+  } catch (error) {
+    const e = ensureError(error);
+    const status = extractErrorStatus(error);
+
+    if (status === 422) {
+      core.info('Some labels do not exist. Attempting to create them...');
+      await createMissingLabels(octokit, context, labels, result);
+      return;
+    }
+
+    for (const label of labels) {
+      result.failed.push({ label, reason: e.message });
+    }
+    core.error(`Failed to add labels: ${e.message}`);
+  }
 }
 
 async function createMissingLabels(
@@ -194,39 +204,48 @@ async function createMissingLabels(
   result: ApplyResult,
 ): Promise<void> {
   for (const label of labels) {
-    const initialAddResult = await tryAddLabel(octokit, context, label, result);
-    if (initialAddResult.success || initialAddResult.status !== 422) {
-      if (!initialAddResult.success && initialAddResult.error) {
-        result.failed.push({ label, reason: `Failed to add: ${initialAddResult.error.message}` });
-        core.warning(`Failed to add label "${label}": ${initialAddResult.error.message}`);
-      }
-      continue;
-    }
+    await addOrCreateLabel(octokit, context, label, result);
+  }
+}
 
-    try {
-      await octokit.rest.issues.createLabel({
-        owner: context.repo.owner,
-        repo: context.repo.repo,
-        name: label,
-        color: DEFAULT_LABEL_COLOR,
-        description: DEFAULT_LABEL_DESCRIPTION,
-      });
-      core.info(`Created label: ${label}`);
-    } catch (error) {
-      const status = extractErrorStatus(error);
-      const e = ensureError(error);
-      if (status !== 422) {
-        result.failed.push({ label, reason: `Failed to create: ${e.message}` });
-        core.warning(`Failed to create label "${label}": ${e.message}`);
-        continue;
-      }
+async function addOrCreateLabel(
+  octokit: Octokit,
+  context: PullRequestContext,
+  label: string,
+  result: ApplyResult,
+): Promise<void> {
+  const initialAddResult = await tryAddLabel(octokit, context, label, result);
+  if (initialAddResult.success || initialAddResult.status !== 422) {
+    if (!initialAddResult.success && initialAddResult.error) {
+      result.failed.push({ label, reason: `Failed to add: ${initialAddResult.error.message}` });
+      core.warning(`Failed to add label "${label}": ${initialAddResult.error.message}`);
     }
+    return;
+  }
 
-    const applyAfterCreate = await tryAddLabel(octokit, context, label, result);
-    if (!applyAfterCreate.success && applyAfterCreate.error) {
-      result.failed.push({ label, reason: `Failed to apply after create: ${applyAfterCreate.error.message}` });
-      core.warning(`Failed to apply label "${label}" after create: ${applyAfterCreate.error.message}`);
+  try {
+    await octokit.rest.issues.createLabel({
+      owner: context.repo.owner,
+      repo: context.repo.repo,
+      name: label,
+      color: DEFAULT_LABEL_COLOR,
+      description: DEFAULT_LABEL_DESCRIPTION,
+    });
+    core.info(`Created label: ${label}`);
+  } catch (error) {
+    const status = extractErrorStatus(error);
+    const e = ensureError(error);
+    if (status !== 422) {
+      result.failed.push({ label, reason: `Failed to create: ${e.message}` });
+      core.warning(`Failed to create label "${label}": ${e.message}`);
+      return;
     }
+  }
+
+  const applyAfterCreate = await tryAddLabel(octokit, context, label, result);
+  if (!applyAfterCreate.success && applyAfterCreate.error) {
+    result.failed.push({ label, reason: `Failed to apply after create: ${applyAfterCreate.error.message}` });
+    core.warning(`Failed to apply label "${label}" after create: ${applyAfterCreate.error.message}`);
   }
 }
 
