@@ -15,12 +15,28 @@ export interface FileScanResult {
 
 const NEWLINE_BYTE = 0x0a;
 
+function countChunkNewlines(
+  buffer: Buffer,
+  newlineCount: number,
+  options: FileScanOptions,
+): Pick<FileScanResult, 'newlineCount' | 'isCapped'> {
+  for (let i = 0; i < buffer.length; i++) {
+    if (buffer[i] !== NEWLINE_BYTE) {
+      continue;
+    }
+    newlineCount++;
+    if (options.maxLines !== undefined && newlineCount > options.maxLines) {
+      return { newlineCount, isCapped: true };
+    }
+  }
+  return { newlineCount, isCapped: false };
+}
+
 export async function scanLocalFile(localPath: string, options: FileScanOptions): Promise<FileScanResult> {
   const stream = createReadStream(localPath);
   const sampleChunks: Buffer[] = [];
   let sampleBytes = 0;
-  let newlineCount = 0;
-  let isCapped = false;
+  let lines = { newlineCount: 0, isCapped: false };
 
   for await (const chunk of stream) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
@@ -31,19 +47,11 @@ export async function scanLocalFile(localPath: string, options: FileScanOptions)
       sampleBytes += take;
     }
 
-    if (options.countLines && !isCapped) {
-      for (let i = 0; i < buffer.length; i++) {
-        if (buffer[i] === NEWLINE_BYTE) {
-          newlineCount++;
-          if (options.maxLines !== undefined && newlineCount > options.maxLines) {
-            isCapped = true;
-            break;
-          }
-        }
-      }
+    if (options.countLines && !lines.isCapped) {
+      lines = countChunkNewlines(buffer, lines.newlineCount, options);
     }
 
-    const linesSettled = !options.countLines || isCapped;
+    const linesSettled = !options.countLines || lines.isCapped;
     if (sampleBytes >= BINARY_SAMPLE_BYTES && linesSettled) {
       break;
     }
@@ -51,7 +59,7 @@ export async function scanLocalFile(localPath: string, options: FileScanOptions)
 
   return {
     sample: Buffer.concat(sampleChunks, sampleBytes),
-    newlineCount: isCapped && options.maxLines !== undefined ? options.maxLines : newlineCount,
-    isCapped,
+    newlineCount: lines.isCapped && options.maxLines !== undefined ? options.maxLines : lines.newlineCount,
+    isCapped: lines.isCapped,
   };
 }

@@ -44644,12 +44644,23 @@ async function getFileSize(filePath, token, context) {
 
 const BINARY_SAMPLE_BYTES = 8192;
 const NEWLINE_BYTE = 0x0a;
+function countChunkNewlines(buffer, newlineCount, options) {
+    for (let i = 0; i < buffer.length; i++) {
+        if (buffer[i] !== NEWLINE_BYTE) {
+            continue;
+        }
+        newlineCount++;
+        if (options.maxLines !== undefined && newlineCount > options.maxLines) {
+            return { newlineCount, isCapped: true };
+        }
+    }
+    return { newlineCount, isCapped: false };
+}
 async function file_scanner_scanLocalFile(localPath, options) {
     const stream = (0,external_node_fs_namespaceObject.createReadStream)(localPath);
     const sampleChunks = [];
     let sampleBytes = 0;
-    let newlineCount = 0;
-    let isCapped = false;
+    let lines = { newlineCount: 0, isCapped: false };
     for await (const chunk of stream) {
         const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
         if (sampleBytes < BINARY_SAMPLE_BYTES) {
@@ -44657,26 +44668,18 @@ async function file_scanner_scanLocalFile(localPath, options) {
             sampleChunks.push(buffer.subarray(0, take));
             sampleBytes += take;
         }
-        if (options.countLines && !isCapped) {
-            for (let i = 0; i < buffer.length; i++) {
-                if (buffer[i] === NEWLINE_BYTE) {
-                    newlineCount++;
-                    if (options.maxLines !== undefined && newlineCount > options.maxLines) {
-                        isCapped = true;
-                        break;
-                    }
-                }
-            }
+        if (options.countLines && !lines.isCapped) {
+            lines = countChunkNewlines(buffer, lines.newlineCount, options);
         }
-        const linesSettled = !options.countLines || isCapped;
+        const linesSettled = !options.countLines || lines.isCapped;
         if (sampleBytes >= BINARY_SAMPLE_BYTES && linesSettled) {
             break;
         }
     }
     return {
         sample: Buffer.concat(sampleChunks, sampleBytes),
-        newlineCount: isCapped && options.maxLines !== undefined ? options.maxLines : newlineCount,
-        isCapped,
+        newlineCount: lines.isCapped && options.maxLines !== undefined ? options.maxLines : lines.newlineCount,
+        isCapped: lines.isCapped,
     };
 }
 
@@ -44909,6 +44912,21 @@ async function processFile(state, file, config, token, context) {
         }, `File ${file.filename} exceeds line limit: ${metrics.lines} > ${config.fileLineLimit}`);
     }
 }
+function recordFilesSkippedByLimit(state, files, start) {
+    for (let i = start; i < files.length; i++) {
+        const skippedFile = files[i];
+        if (!skippedFile) {
+            continue;
+        }
+        if (isExcluded(skippedFile.filename, state.excludePatterns)) {
+            state.result.metrics.filesExcluded.push(skippedFile.filename);
+            state.result.metrics.excludedAdditions += skippedFile.additions;
+            continue;
+        }
+        state.result.metrics.filesSkippedByLimit.push(skippedFile.filename);
+        state.result.metrics.totalAdditions += skippedFile.additions;
+    }
+}
 async function analyzeFiles(files, config, token, context) {
     actions_io_logInfo(`Analyzing ${files.length} files`);
     const state = createInitialState(files, config);
@@ -44920,19 +44938,7 @@ async function analyzeFiles(files, config, token, context) {
     for (let i = 0; i < files.length; i++) {
         if (i >= maxFileCount) {
             actions_io_logWarning(`Reached max file count limit (${config.maxFileCount}), skipping remaining files`);
-            for (let j = i; j < files.length; j++) {
-                const skippedFile = files[j];
-                if (!skippedFile) {
-                    continue;
-                }
-                if (isExcluded(skippedFile.filename, state.excludePatterns)) {
-                    state.result.metrics.filesExcluded.push(skippedFile.filename);
-                    state.result.metrics.excludedAdditions += skippedFile.additions;
-                    continue;
-                }
-                state.result.metrics.filesSkippedByLimit.push(skippedFile.filename);
-                state.result.metrics.totalAdditions += skippedFile.additions;
-            }
+            recordFilesSkippedByLimit(state, files, i);
             break;
         }
         const file = files[i];
@@ -46180,6 +46186,9 @@ function parseThresholds(raw, path, fallback, orderedKeys, fields) {
         }
         resolved[key] = validated.value;
     }
+    return enforceThresholdOrder(path, fallback, orderedKeys, resolved, defaultedKeys, fields);
+}
+function enforceThresholdOrder(path, fallback, orderedKeys, resolved, defaultedKeys, fields) {
     let index = 1;
     while (index < orderedKeys.length) {
         const smaller = orderedKeys[index - 1];
@@ -46224,38 +46233,55 @@ function parseCategoriesField(raw, fields) {
         if (!category) {
             continue;
         }
-        const label = fields.string(category['label'] ?? null, `${path}.label`);
-        const rawPatterns = fields.array(category['patterns'] ?? null, `${path}.patterns`);
-        const displayName = fields.record(category['display_name'], `${path}.display_name`);
-        const en = fields.string(displayName?.['en'], `${path}.display_name.en`);
-        const ja = fields.string(displayName?.['ja'], `${path}.display_name.ja`);
-        const exclude = fields.strings(category['exclude'], `${path}.exclude`);
-        const patterns = [];
-        for (const [patternIndex, rawPattern] of (rawPatterns ?? []).entries()) {
-            const field = `${path}.patterns[${patternIndex}]`;
-            const pattern = fields.string(rawPattern, field);
-            if (pattern === undefined) {
-                continue;
-            }
-            const validated = validateMinimatchPattern(pattern);
-            if (validated.isErr()) {
-                const { reason, details } = validated.error;
-                return (0,index_cjs/* err */._q)(factories_createConfigurationError(field, pattern, `Invalid minimatch pattern: ${reason}${details ? ` - ${details}` : ''}`));
-            }
-            patterns.push(validated.value);
+        const parsedCategory = parseCategory(category, path, fields);
+        if (parsedCategory.isErr()) {
+            return (0,index_cjs/* err */._q)(parsedCategory.error);
         }
-        if (label !== undefined && rawPatterns !== undefined && (patterns.length > 0 || rawPatterns.length === 0)) {
-            parsed.push({
-                label,
-                patterns,
-                ...(exclude !== undefined && { exclude: [...exclude] }),
-                ...((en !== undefined || ja !== undefined) && {
-                    display_name: { ...(en !== undefined && { en }), ...(ja !== undefined && { ja }) },
-                }),
-            });
+        if (parsedCategory.value !== undefined) {
+            parsed.push(parsedCategory.value);
         }
     }
     return (0,index_cjs.ok)(parsed.length > 0 || categories.length === 0 ? parsed : undefined);
+}
+function parseCategory(category, path, fields) {
+    const label = fields.string(category['label'] ?? null, `${path}.label`);
+    const rawPatterns = fields.array(category['patterns'] ?? null, `${path}.patterns`);
+    const displayName = fields.record(category['display_name'], `${path}.display_name`);
+    const en = fields.string(displayName?.['en'], `${path}.display_name.en`);
+    const ja = fields.string(displayName?.['ja'], `${path}.display_name.ja`);
+    const exclude = fields.strings(category['exclude'], `${path}.exclude`);
+    const patterns = parseCategoryPatterns(rawPatterns ?? [], path, fields);
+    if (patterns.isErr()) {
+        return (0,index_cjs/* err */._q)(patterns.error);
+    }
+    if (label === undefined || rawPatterns === undefined || (patterns.value.length === 0 && rawPatterns.length > 0)) {
+        return (0,index_cjs.ok)(undefined);
+    }
+    return (0,index_cjs.ok)({
+        label,
+        patterns: patterns.value,
+        ...(exclude !== undefined && { exclude: [...exclude] }),
+        ...((en !== undefined || ja !== undefined) && {
+            display_name: { ...(en !== undefined && { en }), ...(ja !== undefined && { ja }) },
+        }),
+    });
+}
+function parseCategoryPatterns(rawPatterns, path, fields) {
+    const patterns = [];
+    for (const [patternIndex, rawPattern] of rawPatterns.entries()) {
+        const field = `${path}.patterns[${patternIndex}]`;
+        const pattern = fields.string(rawPattern, field);
+        if (pattern === undefined) {
+            continue;
+        }
+        const validated = validateMinimatchPattern(pattern);
+        if (validated.isErr()) {
+            const { reason, details } = validated.error;
+            return (0,index_cjs/* err */._q)(factories_createConfigurationError(field, pattern, `Invalid minimatch pattern: ${reason}${details ? ` - ${details}` : ''}`));
+        }
+        patterns.push(validated.value);
+    }
+    return (0,index_cjs.ok)(patterns);
 }
 function parseRiskField(raw, fields) {
     const risk = fields.record(raw, 'risk');
@@ -50955,6 +50981,28 @@ function calculateMatchLength(pattern, _path) {
 
 
 
+function findBestRuleMatch(normalizedFile, rules) {
+    let bestMatch = null;
+    for (const { rule, include, exclude } of rules) {
+        const matchResult = matchIncludePatterns(normalizedFile, include, exclude);
+        if (!matchResult.matched || !matchResult.matchedPattern || matchResult.matchLength === undefined) {
+            continue;
+        }
+        const currentPriority = matchResult.priority ?? 0;
+        const currentMatchLength = matchResult.matchLength;
+        if (!bestMatch ||
+            currentPriority > bestMatch.priority ||
+            (currentPriority === bestMatch.priority && currentMatchLength > bestMatch.matchLength)) {
+            bestMatch = {
+                label: rule.label,
+                pattern: matchResult.matchedPattern,
+                priority: currentPriority,
+                matchLength: currentMatchLength,
+            };
+        }
+    }
+    return bestMatch;
+}
 function decideLabelsForFiles(files, config) {
     if (files.length === 0) {
         core_debug('No files to process. Returning empty label decisions.');
@@ -50977,37 +51025,21 @@ function decideLabelsForFiles(files, config) {
         if (defaultExcludePatterns.some(pattern => pattern.matcher(normalizedFile))) {
             continue;
         }
-        let bestMatch = null;
-        for (const { rule, include, exclude } of rules) {
-            const matchResult = matchIncludePatterns(normalizedFile, include, exclude);
-            if (matchResult.matched && matchResult.matchedPattern && matchResult.matchLength !== undefined) {
-                const currentPriority = matchResult.priority ?? 0;
-                const currentMatchLength = matchResult.matchLength;
-                if (!bestMatch ||
-                    currentPriority > bestMatch.priority ||
-                    (currentPriority === bestMatch.priority && currentMatchLength > bestMatch.matchLength)) {
-                    bestMatch = {
-                        label: rule.label,
-                        pattern: matchResult.matchedPattern,
-                        priority: currentPriority,
-                        matchLength: currentMatchLength,
-                    };
-                }
-            }
+        const bestMatch = findBestRuleMatch(normalizedFile, rules);
+        if (!bestMatch) {
+            continue;
         }
-        if (bestMatch) {
-            const existing = labelToFiles.get(bestMatch.label);
-            if (existing) {
-                existing.files.add(normalizedFile);
-            }
-            else {
-                labelToFiles.set(bestMatch.label, {
-                    files: new Set([normalizedFile]),
-                    pattern: bestMatch.pattern,
-                    priority: bestMatch.priority,
-                    matchLength: bestMatch.matchLength,
-                });
-            }
+        const existing = labelToFiles.get(bestMatch.label);
+        if (existing) {
+            existing.files.add(normalizedFile);
+        }
+        else {
+            labelToFiles.set(bestMatch.label, {
+                files: new Set([normalizedFile]),
+                pattern: bestMatch.pattern,
+                priority: bestMatch.priority,
+                matchLength: bestMatch.matchLength,
+            });
         }
     }
     const decisions = [];
@@ -51157,68 +51189,73 @@ async function applyDirectoryLabels(octokit, context, decisions, namespaces) {
         }
     }
     if (labelsToAdd.length > 0) {
-        try {
-            await octokit.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                labels: labelsToAdd,
-            });
-            result.applied.push(...labelsToAdd);
-            info(`Applied labels: ${labelsToAdd.join(', ')}`);
-        }
-        catch (error) {
-            const e = helpers_ensureError(error);
-            const status = extractErrorStatus(error);
-            if (status === 422) {
-                info('Some labels do not exist. Attempting to create them...');
-                await createMissingLabels(octokit, context, labelsToAdd, result);
-            }
-            else {
-                for (const label of labelsToAdd) {
-                    result.failed.push({ label, reason: e.message });
-                }
-                core_error(`Failed to add labels: ${e.message}`);
-            }
-        }
+        await addDirectoryLabels(octokit, context, labelsToAdd, result);
     }
     core_debug(`Applied: ${result.applied.length}, Skipped: ${result.skipped.length}, Removed: ${result.removed?.length ?? 0}, Failed: ${result.failed.length}`);
     return (0,index_cjs.ok)(result);
 }
+async function addDirectoryLabels(octokit, context, labels, result) {
+    try {
+        await octokit.rest.issues.addLabels({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+            labels,
+        });
+        result.applied.push(...labels);
+        info(`Applied labels: ${labels.join(', ')}`);
+    }
+    catch (error) {
+        const e = helpers_ensureError(error);
+        const status = extractErrorStatus(error);
+        if (status === 422) {
+            info('Some labels do not exist. Attempting to create them...');
+            await createMissingLabels(octokit, context, labels, result);
+            return;
+        }
+        for (const label of labels) {
+            result.failed.push({ label, reason: e.message });
+        }
+        core_error(`Failed to add labels: ${e.message}`);
+    }
+}
 async function createMissingLabels(octokit, context, labels, result) {
     for (const label of labels) {
-        const initialAddResult = await tryAddLabel(octokit, context, label, result);
-        if (initialAddResult.success || initialAddResult.status !== 422) {
-            if (!initialAddResult.success && initialAddResult.error) {
-                result.failed.push({ label, reason: `Failed to add: ${initialAddResult.error.message}` });
-                warning(`Failed to add label "${label}": ${initialAddResult.error.message}`);
-            }
-            continue;
+        await addOrCreateLabel(octokit, context, label, result);
+    }
+}
+async function addOrCreateLabel(octokit, context, label, result) {
+    const initialAddResult = await tryAddLabel(octokit, context, label, result);
+    if (initialAddResult.success || initialAddResult.status !== 422) {
+        if (!initialAddResult.success && initialAddResult.error) {
+            result.failed.push({ label, reason: `Failed to add: ${initialAddResult.error.message}` });
+            warning(`Failed to add label "${label}": ${initialAddResult.error.message}`);
         }
-        try {
-            await octokit.rest.issues.createLabel({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                name: label,
-                color: DEFAULT_LABEL_COLOR,
-                description: DEFAULT_LABEL_DESCRIPTION,
-            });
-            info(`Created label: ${label}`);
+        return;
+    }
+    try {
+        await octokit.rest.issues.createLabel({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            name: label,
+            color: DEFAULT_LABEL_COLOR,
+            description: DEFAULT_LABEL_DESCRIPTION,
+        });
+        info(`Created label: ${label}`);
+    }
+    catch (error) {
+        const status = extractErrorStatus(error);
+        const e = helpers_ensureError(error);
+        if (status !== 422) {
+            result.failed.push({ label, reason: `Failed to create: ${e.message}` });
+            warning(`Failed to create label "${label}": ${e.message}`);
+            return;
         }
-        catch (error) {
-            const status = extractErrorStatus(error);
-            const e = helpers_ensureError(error);
-            if (status !== 422) {
-                result.failed.push({ label, reason: `Failed to create: ${e.message}` });
-                warning(`Failed to create label "${label}": ${e.message}`);
-                continue;
-            }
-        }
-        const applyAfterCreate = await tryAddLabel(octokit, context, label, result);
-        if (!applyAfterCreate.success && applyAfterCreate.error) {
-            result.failed.push({ label, reason: `Failed to apply after create: ${applyAfterCreate.error.message}` });
-            warning(`Failed to apply label "${label}" after create: ${applyAfterCreate.error.message}`);
-        }
+    }
+    const applyAfterCreate = await tryAddLabel(octokit, context, label, result);
+    if (!applyAfterCreate.success && applyAfterCreate.error) {
+        result.failed.push({ label, reason: `Failed to apply after create: ${applyAfterCreate.error.message}` });
+        warning(`Failed to apply label "${label}" after create: ${applyAfterCreate.error.message}`);
     }
 }
 async function tryAddLabel(octokit, context, label, result) {
@@ -51270,25 +51307,31 @@ function applyLabels(token, context, decisions, config, managedLabels) {
 function label_applicator_getCurrentLabels(octokit, context) {
     return fetchLabelsWithOctokit(octokit, context, 'Failed to get current labels');
 }
+function collectNamespaceRemovals(label, currentLabels, policies, toRemove) {
+    const namespace = extractNamespace(label);
+    if (!namespace) {
+        return;
+    }
+    for (const [policyPattern, policy] of Object.entries(policies)) {
+        if (policy !== 'replace' || !matchesNamespacePattern(namespace, policyPattern)) {
+            continue;
+        }
+        for (const currentLabel of currentLabels) {
+            const currentNamespace = extractNamespace(currentLabel);
+            if (currentNamespace &&
+                matchesNamespacePattern(currentNamespace, policyPattern) &&
+                currentLabel !== label &&
+                !toRemove.includes(currentLabel)) {
+                toRemove.push(currentLabel);
+            }
+        }
+    }
+}
 function calculateLabelDiff(decisions, currentLabels, policies, managedLabels = []) {
     const toAdd = [];
     const toRemove = [];
     for (const label of decisions.labelsToAdd) {
-        const namespace = extractNamespace(label);
-        if (namespace) {
-            for (const [policyPattern, policy] of Object.entries(policies)) {
-                if (policy === 'replace' && matchesNamespacePattern(namespace, policyPattern)) {
-                    for (const currentLabel of currentLabels) {
-                        const currentNamespace = extractNamespace(currentLabel);
-                        if (currentNamespace && matchesNamespacePattern(currentNamespace, policyPattern)) {
-                            if (currentLabel !== label && !toRemove.includes(currentLabel)) {
-                                toRemove.push(currentLabel);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        collectNamespaceRemovals(label, currentLabels, policies, toRemove);
         if (!currentLabels.includes(label) && !toAdd.includes(label)) {
             toAdd.push(label);
         }
@@ -51299,10 +51342,10 @@ function calculateLabelDiff(decisions, currentLabels, policies, managedLabels = 
         ...(decisions.labelsToRemoveByName ?? []),
     ]);
     for (const currentLabel of currentLabels) {
-        if (removableLabels.has(currentLabel) && !decisions.labelsToAdd.includes(currentLabel)) {
-            if (!toRemove.includes(currentLabel)) {
-                toRemove.push(currentLabel);
-            }
+        if (removableLabels.has(currentLabel) &&
+            !decisions.labelsToAdd.includes(currentLabel) &&
+            !toRemove.includes(currentLabel)) {
+            toRemove.push(currentLabel);
         }
     }
     return { toAdd, toRemove };

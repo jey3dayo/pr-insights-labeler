@@ -78,6 +78,17 @@ function parseThresholds<K extends string>(
     resolved[key] = validated.value;
   }
 
+  return enforceThresholdOrder(path, fallback, orderedKeys, resolved, defaultedKeys, fields);
+}
+
+function enforceThresholdOrder<K extends string>(
+  path: string,
+  fallback: Record<K, number>,
+  orderedKeys: readonly K[],
+  resolved: Record<K, number>,
+  defaultedKeys: Set<K>,
+  fields: FieldReader,
+): Result<Record<K, number>, ConfigurationError> {
   let index = 1;
   while (index < orderedKeys.length) {
     const smaller = orderedKeys[index - 1];
@@ -148,47 +159,75 @@ export function parseCategoriesField(
       continue;
     }
 
-    const label = fields.string(category['label'] ?? null, `${path}.label`);
-    const rawPatterns = fields.array(category['patterns'] ?? null, `${path}.patterns`);
-    const displayName = fields.record(category['display_name'], `${path}.display_name`);
-    const en = fields.string(displayName?.['en'], `${path}.display_name.en`);
-    const ja = fields.string(displayName?.['ja'], `${path}.display_name.ja`);
-    const exclude = fields.strings(category['exclude'], `${path}.exclude`);
-
-    const patterns: string[] = [];
-    for (const [patternIndex, rawPattern] of (rawPatterns ?? []).entries()) {
-      const field = `${path}.patterns[${patternIndex}]`;
-      const pattern = fields.string(rawPattern, field);
-      if (pattern === undefined) {
-        continue;
-      }
-      const validated = validateMinimatchPattern(pattern);
-      if (validated.isErr()) {
-        const { reason, details } = validated.error;
-        return err(
-          createConfigurationError(
-            field,
-            pattern,
-            `Invalid minimatch pattern: ${reason}${details ? ` - ${details}` : ''}`,
-          ),
-        );
-      }
-      patterns.push(validated.value);
+    const parsedCategory = parseCategory(category, path, fields);
+    if (parsedCategory.isErr()) {
+      return err(parsedCategory.error);
     }
-
-    if (label !== undefined && rawPatterns !== undefined && (patterns.length > 0 || rawPatterns.length === 0)) {
-      parsed.push({
-        label,
-        patterns,
-        ...(exclude !== undefined && { exclude: [...exclude] }),
-        ...((en !== undefined || ja !== undefined) && {
-          display_name: { ...(en !== undefined && { en }), ...(ja !== undefined && { ja }) },
-        }),
-      });
+    if (parsedCategory.value !== undefined) {
+      parsed.push(parsedCategory.value);
     }
   }
 
   return ok(parsed.length > 0 || categories.length === 0 ? parsed : undefined);
+}
+
+function parseCategory(
+  category: Record<string, unknown>,
+  path: string,
+  fields: FieldReader,
+): Result<LabelerConfig['categories'][number] | undefined, ConfigurationError> {
+  const label = fields.string(category['label'] ?? null, `${path}.label`);
+  const rawPatterns = fields.array(category['patterns'] ?? null, `${path}.patterns`);
+  const displayName = fields.record(category['display_name'], `${path}.display_name`);
+  const en = fields.string(displayName?.['en'], `${path}.display_name.en`);
+  const ja = fields.string(displayName?.['ja'], `${path}.display_name.ja`);
+  const exclude = fields.strings(category['exclude'], `${path}.exclude`);
+
+  const patterns = parseCategoryPatterns(rawPatterns ?? [], path, fields);
+  if (patterns.isErr()) {
+    return err(patterns.error);
+  }
+
+  if (label === undefined || rawPatterns === undefined || (patterns.value.length === 0 && rawPatterns.length > 0)) {
+    return ok(undefined);
+  }
+
+  return ok({
+    label,
+    patterns: patterns.value,
+    ...(exclude !== undefined && { exclude: [...exclude] }),
+    ...((en !== undefined || ja !== undefined) && {
+      display_name: { ...(en !== undefined && { en }), ...(ja !== undefined && { ja }) },
+    }),
+  });
+}
+
+function parseCategoryPatterns(
+  rawPatterns: unknown[],
+  path: string,
+  fields: FieldReader,
+): Result<string[], ConfigurationError> {
+  const patterns: string[] = [];
+  for (const [patternIndex, rawPattern] of rawPatterns.entries()) {
+    const field = `${path}.patterns[${patternIndex}]`;
+    const pattern = fields.string(rawPattern, field);
+    if (pattern === undefined) {
+      continue;
+    }
+    const validated = validateMinimatchPattern(pattern);
+    if (validated.isErr()) {
+      const { reason, details } = validated.error;
+      return err(
+        createConfigurationError(
+          field,
+          pattern,
+          `Invalid minimatch pattern: ${reason}${details ? ` - ${details}` : ''}`,
+        ),
+      );
+    }
+    patterns.push(validated.value);
+  }
+  return ok(patterns);
 }
 
 export function parseRiskField(raw: unknown, fields: FieldReader): LabelerConfig['risk'] {

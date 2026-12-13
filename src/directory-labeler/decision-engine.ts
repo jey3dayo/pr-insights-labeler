@@ -3,8 +3,8 @@ import { ok, type Result } from 'neverthrow';
 
 import { createPatternError } from '../errors/index.js';
 import { normalizePath } from '../utils/path-utils.js';
-import { compilePatterns, matchIncludePatterns } from './pattern-matcher.js';
-import { DEFAULT_EXCLUDES, DEFAULT_OPTIONS, type DirectoryLabelerConfig } from './types.js';
+import { type CompiledPattern, compilePatterns, matchIncludePatterns } from './pattern-matcher.js';
+import { DEFAULT_EXCLUDES, DEFAULT_OPTIONS, type DirectoryLabelerConfig, type LabelRule } from './types.js';
 
 export interface LabelDecision {
   label: string;
@@ -13,6 +13,48 @@ export interface LabelDecision {
   matchedFiles: string[];
   priority: number;
   matchLength: number;
+}
+
+interface CompiledRule {
+  rule: LabelRule;
+  include: CompiledPattern[];
+  exclude: CompiledPattern[];
+}
+
+interface RuleMatch {
+  label: string;
+  pattern: string;
+  priority: number;
+  matchLength: number;
+}
+
+function findBestRuleMatch(normalizedFile: string, rules: CompiledRule[]): RuleMatch | null {
+  let bestMatch: RuleMatch | null = null;
+
+  for (const { rule, include, exclude } of rules) {
+    const matchResult = matchIncludePatterns(normalizedFile, include, exclude);
+    if (!matchResult.matched || !matchResult.matchedPattern || matchResult.matchLength === undefined) {
+      continue;
+    }
+
+    const currentPriority = matchResult.priority ?? 0;
+    const currentMatchLength = matchResult.matchLength;
+
+    if (
+      !bestMatch ||
+      currentPriority > bestMatch.priority ||
+      (currentPriority === bestMatch.priority && currentMatchLength > bestMatch.matchLength)
+    ) {
+      bestMatch = {
+        label: rule.label,
+        pattern: matchResult.matchedPattern,
+        priority: currentPriority,
+        matchLength: currentMatchLength,
+      };
+    }
+  }
+
+  return bestMatch;
 }
 
 export function decideLabelsForFiles(
@@ -52,42 +94,21 @@ export function decideLabelsForFiles(
       continue;
     }
 
-    let bestMatch: { label: string; pattern: string; priority: number; matchLength: number } | null = null;
-
-    for (const { rule, include, exclude } of rules) {
-      const matchResult = matchIncludePatterns(normalizedFile, include, exclude);
-
-      if (matchResult.matched && matchResult.matchedPattern && matchResult.matchLength !== undefined) {
-        const currentPriority = matchResult.priority ?? 0;
-        const currentMatchLength = matchResult.matchLength;
-
-        if (
-          !bestMatch ||
-          currentPriority > bestMatch.priority ||
-          (currentPriority === bestMatch.priority && currentMatchLength > bestMatch.matchLength)
-        ) {
-          bestMatch = {
-            label: rule.label,
-            pattern: matchResult.matchedPattern,
-            priority: currentPriority,
-            matchLength: currentMatchLength,
-          };
-        }
-      }
+    const bestMatch = findBestRuleMatch(normalizedFile, rules);
+    if (!bestMatch) {
+      continue;
     }
 
-    if (bestMatch) {
-      const existing = labelToFiles.get(bestMatch.label);
-      if (existing) {
-        existing.files.add(normalizedFile);
-      } else {
-        labelToFiles.set(bestMatch.label, {
-          files: new Set([normalizedFile]),
-          pattern: bestMatch.pattern,
-          priority: bestMatch.priority,
-          matchLength: bestMatch.matchLength,
-        });
-      }
+    const existing = labelToFiles.get(bestMatch.label);
+    if (existing) {
+      existing.files.add(normalizedFile);
+    } else {
+      labelToFiles.set(bestMatch.label, {
+        files: new Set([normalizedFile]),
+        pattern: bestMatch.pattern,
+        priority: bestMatch.priority,
+        matchLength: bestMatch.matchLength,
+      });
     }
   }
 

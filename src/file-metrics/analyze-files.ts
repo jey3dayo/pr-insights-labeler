@@ -151,6 +151,22 @@ async function processFile(
   }
 }
 
+function recordFilesSkippedByLimit(state: InternalState, files: DiffFile[], start: number): void {
+  for (let i = start; i < files.length; i++) {
+    const skippedFile = files[i];
+    if (!skippedFile) {
+      continue;
+    }
+    if (isExcluded(skippedFile.filename, state.excludePatterns)) {
+      state.result.metrics.filesExcluded.push(skippedFile.filename);
+      state.result.metrics.excludedAdditions += skippedFile.additions;
+      continue;
+    }
+    state.result.metrics.filesSkippedByLimit.push(skippedFile.filename);
+    state.result.metrics.totalAdditions += skippedFile.additions;
+  }
+}
+
 export async function analyzeFiles(
   files: DiffFile[],
   config: AnalysisConfig,
@@ -170,19 +186,7 @@ export async function analyzeFiles(
   for (let i = 0; i < files.length; i++) {
     if (i >= maxFileCount) {
       logWarning(`Reached max file count limit (${config.maxFileCount}), skipping remaining files`);
-      for (let j = i; j < files.length; j++) {
-        const skippedFile = files[j];
-        if (!skippedFile) {
-          continue;
-        }
-        if (isExcluded(skippedFile.filename, state.excludePatterns)) {
-          state.result.metrics.filesExcluded.push(skippedFile.filename);
-          state.result.metrics.excludedAdditions += skippedFile.additions;
-          continue;
-        }
-        state.result.metrics.filesSkippedByLimit.push(skippedFile.filename);
-        state.result.metrics.totalAdditions += skippedFile.additions;
-      }
+      recordFilesSkippedByLimit(state, files, i);
       break;
     }
 
