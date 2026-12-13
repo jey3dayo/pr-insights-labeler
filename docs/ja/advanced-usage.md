@@ -246,6 +246,13 @@ jobs:
 
 ### 例: 読み取り専用の分析
 
+違反ラベルを含むすべてのラベルとコメントへの書き込みを止めるには、`pull_request` で checkout する PR の head にある `.github/pr-labeler.yml` に次の設定を追加します。
+
+```yaml
+runtime:
+  dry_run: true
+```
+
 ```yaml
 name: PR Analysis (Summary Only)
 
@@ -258,7 +265,8 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: read  # 読み取り権限のみ必要
+      contents: read
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@v7
@@ -267,11 +275,12 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
-          # すべてのラベルを無効化
+          # 分析ラベルとディレクトリラベルを無効化
           size_enabled: "false"
           complexity_enabled: "false"
           category_enabled: "false"
           risk_enabled: "false"
+          enable_directory_labeling: "false"
 
           # コメントを無効化
           comment_on_pr: "never"
