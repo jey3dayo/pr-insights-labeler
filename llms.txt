@@ -1,6 +1,6 @@
 # PR Insights Labeler
 
-GitHub Action that auto-labels pull requests by size, complexity, category, and risk.
+GitHub Action that auto-labels pull requests by size, category, and risk.
 
 ## Entry Points
 

@@ -95,8 +95,8 @@ describe('i18n Core Functions', () => {
     });
 
     it('should handle nested keys', () => {
-      const result = t('summary', 'complexity.level.high');
-      expect(result).toBe('high');
+      const result = t('summary', 'fileAnalysis.status.ok');
+      expect(result).toBe('OK');
     });
 
     it('should support interpolation', () => {

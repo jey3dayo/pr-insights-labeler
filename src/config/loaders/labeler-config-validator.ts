@@ -33,21 +33,6 @@ function mergeSizeConfig(userConfig: Partial<LabelerConfig>): LabelerConfig['siz
   };
 }
 
-function mergeComplexityConfig(userConfig: Partial<LabelerConfig>): LabelerConfig['complexity'] {
-  const user = userConfig.complexity;
-  const defaults = DEFAULT_LABELER_CONFIG.complexity;
-  return {
-    enabled: user?.enabled ?? defaults.enabled,
-    metric: user?.metric ?? defaults.metric,
-    thresholds: {
-      medium: user?.thresholds?.medium ?? defaults.thresholds.medium,
-      high: user?.thresholds?.high ?? defaults.thresholds.high,
-    },
-    extensions: user?.extensions ?? defaults.extensions,
-    exclude: user?.exclude ?? defaults.exclude,
-  };
-}
-
 function mergeRiskConfig(userConfig: Partial<LabelerConfig>): LabelerConfig['risk'] {
   const user = userConfig.risk;
   const defaults = DEFAULT_LABELER_CONFIG.risk;
@@ -66,7 +51,6 @@ export function mergeWithDefaults(userConfig: Partial<LabelerConfig>): LabelerCo
     ...(userConfig.language !== undefined && { language: userConfig.language }),
     ...(userConfig.summary?.title ? { summary: { title: userConfig.summary.title } } : {}),
     size: mergeSizeConfig(userConfig),
-    complexity: mergeComplexityConfig(userConfig),
     categoryLabeling: {
       enabled: userConfig.categoryLabeling?.enabled ?? DEFAULT_LABELER_CONFIG.categoryLabeling.enabled,
     },

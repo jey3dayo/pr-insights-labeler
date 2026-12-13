@@ -221,32 +221,6 @@ describe('Label Decision Engine (categories)', () => {
       expect(sizeReasoning?.matchedFiles).toEqual(['src/file1.ts', 'src/file2.ts']);
     });
 
-    it('should include matchedFiles for complexity label', () => {
-      const metrics: PRMetrics = {
-        totalAdditions: 120,
-        excludedAdditions: 0,
-        files: [{ path: 'src/complex.ts', size: 5000, lines: 150, additions: 120, deletions: 10 }],
-        filesForClassification: ['src/complex.ts'],
-        complexity: {
-          maxComplexity: 25,
-          avgComplexity: 25,
-          analyzedFiles: 1,
-          files: [{ path: 'src/complex.ts', complexity: 25, functions: [] }],
-          skippedFiles: [],
-          syntaxErrorFiles: [],
-          truncated: false,
-          hasTsconfig: true,
-        },
-      };
-
-      const result = decideLabels(metrics, config, emptyViolations);
-      const decisions = result._unsafeUnwrap();
-
-      const complexityReasoning = decisions.reasoning.find(r => r.category === 'complexity');
-      expect(complexityReasoning).toBeDefined();
-      expect(complexityReasoning?.matchedFiles).toContain('src/complex.ts');
-    });
-
     it('should include matchedFiles for category labels', () => {
       const metrics: PRMetrics = {
         totalAdditions: 100,

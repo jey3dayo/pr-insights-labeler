@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LabelerConfig } from '../src/labeler-types';
 import { DEFAULT_LABELER_CONFIG } from '../src/labeler-types';
-import {
-  parseBooleanStrict,
-  parseComplexityThresholdsV2,
-  parseSizeThresholds,
-} from '../src/parsers/action-input-parsers';
+import { parseBooleanStrict, parseSizeThresholds } from '../src/parsers/action-input-parsers';
 
 describe('Selective Label Enabling - Type Definitions', () => {
   describe('LabelerConfig type structure', () => {
@@ -28,19 +24,12 @@ describe('Selective Label Enabling - Type Definitions', () => {
       expect(config.risk).toHaveProperty('enabled');
       expect(typeof config.risk.enabled).toBe('boolean');
     });
-
-    it('should have complexity.enabled field (existing)', () => {
-      const config: LabelerConfig = DEFAULT_LABELER_CONFIG;
-      expect(config.complexity).toHaveProperty('enabled');
-      expect(typeof config.complexity.enabled).toBe('boolean');
-    });
   });
 
   describe('Default configuration values', () => {
     it('should have all enabled flags set to true by default', () => {
       const config: LabelerConfig = DEFAULT_LABELER_CONFIG;
       expect(config.size.enabled).toBe(true);
-      expect(config.complexity.enabled).toBe(true);
       expect(config.categoryLabeling.enabled).toBe(true);
       expect(config.risk.enabled).toBe(true);
     });
@@ -138,45 +127,6 @@ describe('Selective Label Enabling - Input Parsing', () => {
       if (result.isErr()) {
         expect(result.error.message).toContain('large');
         expect(result.error.message).toContain('xlarge');
-      }
-    });
-  });
-
-  describe('parseComplexityThresholdsV2', () => {
-    it('should parse valid complexity thresholds', () => {
-      const json = '{"medium": 10, "high": 20}';
-      const result = parseComplexityThresholdsV2(json);
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        expect(result.value).toEqual({ medium: 10, high: 20 });
-      }
-    });
-
-    it('should reject invalid JSON', () => {
-      const json = '{invalid json}';
-      const result = parseComplexityThresholdsV2(json);
-      expect(result.isErr()).toBe(true);
-    });
-
-    it('should reject missing required fields', () => {
-      const json = '{"medium": 10}';
-      const result = parseComplexityThresholdsV2(json);
-      expect(result.isErr()).toBe(true);
-    });
-
-    it('should reject negative values', () => {
-      const json = '{"medium": -5, "high": 20}';
-      const result = parseComplexityThresholdsV2(json);
-      expect(result.isErr()).toBe(true);
-    });
-
-    it('should reject invalid ordering (medium >= high)', () => {
-      const json = '{"medium": 20, "high": 10}';
-      const result = parseComplexityThresholdsV2(json);
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.message).toContain('medium');
-        expect(result.error.message).toContain('high');
       }
     });
   });

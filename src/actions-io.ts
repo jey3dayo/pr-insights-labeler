@@ -21,8 +21,6 @@ export interface ActionInputs {
   pr_files_limit_enabled: string;
   size_enabled: string;
   size_thresholds: string;
-  complexity_enabled: string;
-  complexity_thresholds: string;
   category_enabled: string;
   risk_enabled: string;
   large_files_label: string;
@@ -96,8 +94,6 @@ export function getActionInputs(): ActionInputs {
     pr_files_limit_enabled: getInput('pr_files_limit_enabled', 'true'),
     size_enabled: getInput('size_enabled', 'true'),
     size_thresholds: getInput('size_thresholds', '{"small": 100, "medium": 500, "large": 1000}'),
-    complexity_enabled: getInput('complexity_enabled', 'false'),
-    complexity_thresholds: getInput('complexity_thresholds', '{"medium": 15, "high": 30}'),
     category_enabled: getInput('category_enabled', 'true'),
     risk_enabled: getInput('risk_enabled', 'true'),
     large_files_label: getInput('large_files_label', VIOLATION_LABELS.largeFiles),

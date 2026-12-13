@@ -7,7 +7,6 @@ import { collectUnknownKeys, validateObjectInput } from '../../utils/config-tran
 import {
   createFieldReader,
   parseCategoriesField,
-  parseComplexityField,
   parseLabelsField,
   parseLanguageField,
   parseRiskField,
@@ -45,15 +44,13 @@ export function parseLabelerConfig(
     return Result.combine([
       parseLanguageField(source['language'], fields),
       parseSizeField(source['size'], fields),
-      parseComplexityField(source['complexity'], fields),
       parseCategoriesField(source['categories'], fields),
     ])
-      .map(([language, size, complexity, categories]) => ({
+      .map(([language, size, categories]) => ({
         config: {
           ...(language !== undefined && { language }),
           ...(title !== undefined && { summary: { title } }),
           size,
-          complexity,
           ...(categories !== undefined && { categories }),
           ...(categoryEnabled !== undefined && { categoryLabeling: { enabled: categoryEnabled } }),
           ...(additional !== undefined && { exclude: { additional } }),

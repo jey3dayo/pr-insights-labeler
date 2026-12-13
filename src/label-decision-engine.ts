@@ -1,7 +1,7 @@
 import { minimatch } from 'minimatch';
 import { ok, Result } from 'neverthrow';
 
-import { COMPLEXITY_LABELS, RISK_LABELS, VIOLATION_LABELS } from './configs/label-defaults.js';
+import { RISK_LABELS, VIOLATION_LABELS } from './configs/label-defaults.js';
 import type { Violations } from './errors/types.js';
 import { t } from './i18n.js';
 import { decideRiskLabel, getRiskAffectedFiles, getRiskReason } from './label-decisions/risk-evaluator.js';
@@ -30,25 +30,6 @@ export function decideLabels(
       category: 'size',
       matchedFiles: metrics.files.map(f => f.path),
     });
-  }
-
-  const complexity = metrics.complexity;
-  if (config.complexity.enabled && complexity !== undefined) {
-    const complexityLabel = complexity && decideComplexityLabel(complexity.maxComplexity, config.complexity.thresholds);
-    if (complexity && complexityLabel) {
-      labelsToAdd.push(complexityLabel);
-      const level = complexityLabel.split('/')[1];
-      reasoning.push({
-        label: complexityLabel,
-        reason: t('labels', 'reasoning.complexity', { maxComplexity: complexity.maxComplexity, level }),
-        category: 'complexity',
-        matchedFiles: complexity.files
-          .filter(f => f.complexity >= config.complexity.thresholds.medium)
-          .map(f => f.path),
-      });
-    } else {
-      labelsToRemoveByName.push(...Object.values(COMPLEXITY_LABELS));
-    }
   }
 
   if (config.categoryLabeling.enabled) {
@@ -100,16 +81,6 @@ export function decideSizeLabel(
   thresholds: { small: number; medium: number; large: number; xlarge: number },
 ): string {
   return calculateSizeLabel(additions, thresholds);
-}
-
-export function decideComplexityLabel(complexity: number, thresholds: { medium: number; high: number }): string | null {
-  if (complexity >= thresholds.high) {
-    return COMPLEXITY_LABELS.high;
-  }
-  if (complexity >= thresholds.medium) {
-    return COMPLEXITY_LABELS.medium;
-  }
-  return null;
 }
 
 export function decideCategoryLabels(

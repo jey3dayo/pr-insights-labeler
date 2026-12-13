@@ -1,4 +1,4 @@
-import type { ComplexityMetrics, FileComplexity, FileMetrics, PRMetrics } from '../../src/labeler-types.js';
+import type { FileMetrics, PRMetrics } from '../../src/labeler-types.js';
 
 export const smallTsFile: FileMetrics = {
   path: 'src/utils/helper.ts',
@@ -30,35 +30,6 @@ export const configFile: FileMetrics = {
   lines: 50,
   additions: 20,
   deletions: 5,
-};
-
-export const lowComplexityFunction: FileComplexity = {
-  path: 'src/utils/simple.ts',
-  complexity: 3,
-  functions: [{ name: 'simpleFunction', complexity: 3, loc: { start: 1, end: 10 } }],
-};
-
-export const mediumComplexityFunction: FileComplexity = {
-  path: 'src/services/processor.ts',
-  complexity: 15,
-  functions: [{ name: 'processData', complexity: 15, loc: { start: 1, end: 50 } }],
-};
-
-export const highComplexityFunction: FileComplexity = {
-  path: 'src/core/engine.ts',
-  complexity: 25,
-  functions: [{ name: 'complexEngine', complexity: 25, loc: { start: 1, end: 100 } }],
-};
-
-export const defaultComplexityMetrics: ComplexityMetrics = {
-  maxComplexity: 15,
-  avgComplexity: 8.5,
-  analyzedFiles: 3,
-  files: [lowComplexityFunction, mediumComplexityFunction],
-  skippedFiles: [],
-  syntaxErrorFiles: [],
-  truncated: false,
-  hasTsconfig: true,
 };
 
 export const smallPRMetrics: PRMetrics = {
@@ -106,11 +77,6 @@ export const xxlargePRMetrics: PRMetrics = {
 
 export const defaultPRMetrics: PRMetrics = mediumPRMetrics;
 
-export const prWithComplexity: PRMetrics = {
-  ...mediumPRMetrics,
-  complexity: defaultComplexityMetrics,
-};
-
 export const createMockFileMetrics = (overrides?: Partial<FileMetrics>): FileMetrics => ({
   ...smallTsFile,
   ...overrides,
@@ -118,11 +84,6 @@ export const createMockFileMetrics = (overrides?: Partial<FileMetrics>): FileMet
 
 export const createMockPRMetrics = (overrides?: Partial<PRMetrics>): PRMetrics => ({
   ...defaultPRMetrics,
-  ...overrides,
-});
-
-export const createMockComplexityMetrics = (overrides?: Partial<ComplexityMetrics>): ComplexityMetrics => ({
-  ...defaultComplexityMetrics,
   ...overrides,
 });
 

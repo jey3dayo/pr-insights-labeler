@@ -11,7 +11,6 @@ describe('parseActionInputs', () => {
   const mockGetInput = vi.mocked(core.getInput);
 
   const defaultSizeThresholds = '{"small": 100, "medium": 500, "large": 1000, "xlarge": 2000}';
-  const defaultComplexityThresholds = '{"medium": 10, "high": 20}';
 
   const buildInputs = (overrides: Partial<Record<string, string>> = {}): ((name: string) => string) => {
     const defaults: Record<string, string> = {
@@ -27,8 +26,6 @@ describe('parseActionInputs', () => {
       pr_files_limit_enabled: 'true',
       size_enabled: 'true',
       size_thresholds: defaultSizeThresholds,
-      complexity_enabled: 'false',
-      complexity_thresholds: defaultComplexityThresholds,
       category_enabled: 'true',
       risk_enabled: 'true',
       large_files_label: 'auto/large-files',
@@ -84,7 +81,6 @@ describe('parseActionInputs', () => {
       expect(parsed.failOnPrSize).toBe('');
       expect(parsed.prFilesLimitEnabled).toBe(true);
       expect(parsed.sizeEnabled).toBe(true);
-      expect(parsed.complexityEnabled).toBe(false);
     });
 
     it('should convert empty string language to undefined', () => {
@@ -102,8 +98,6 @@ describe('parseActionInputs', () => {
           pr_files_limit_enabled: 'true',
           size_enabled: 'true',
           size_thresholds: '{"small": 100, "medium": 500, "large": 1000, "xlarge": 2000}',
-          complexity_enabled: 'false',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
         };
@@ -205,12 +199,6 @@ describe('parseActionInputs', () => {
         if (name === 'size_thresholds') {
           return '{"small": 100, "medium": 500, "large": 1000, "xlarge": 2000}';
         }
-        if (name === 'complexity_enabled') {
-          return 'false';
-        }
-        if (name === 'complexity_thresholds') {
-          return '{"medium": 10, "high": 20}';
-        }
         if (name === 'category_enabled') {
           return 'true';
         }
@@ -294,8 +282,6 @@ describe('parseActionInputs', () => {
           pr_files_limit_enabled: 'true',
           size_enabled: 'true',
           size_thresholds: '{"small": 1000, "medium": 500, "large": 100, "xlarge": 2000}',
-          complexity_enabled: 'false',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
         };
@@ -325,8 +311,6 @@ describe('parseActionInputs', () => {
           pr_files_limit_enabled: 'true',
           size_enabled: 'invalid',
           size_thresholds: '{"small": 100, "medium": 500, "large": 1000, "xlarge": 2000}',
-          complexity_enabled: 'false',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
         };
@@ -356,8 +340,6 @@ describe('parseActionInputs', () => {
           pr_files_limit_enabled: 'true',
           size_enabled: 'true',
           size_thresholds: '{invalid json}',
-          complexity_enabled: 'false',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
         };
@@ -389,8 +371,6 @@ describe('parseActionInputs', () => {
           pr_files_limit_enabled: 'true',
           size_enabled: 'true',
           size_thresholds: '{"small": 100, "medium": 500, "large": 1000, "xlarge": 2000}',
-          complexity_enabled: 'false',
-          complexity_thresholds: '{"medium": 10, "high": 20}',
           category_enabled: 'true',
           risk_enabled: 'true',
         };

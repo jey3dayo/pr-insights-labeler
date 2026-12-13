@@ -50,7 +50,6 @@ jobs:
           # ラベル生成の経路を無効化する（削除試行は上記 read 権限で防ぐ）。
           # 分類ラベル
           size_enabled: "false"
-          complexity_enabled: "false"
           category_enabled: "false"
           risk_enabled: "false"
           # 違反ラベル（既定 true のため明示的に落とす）

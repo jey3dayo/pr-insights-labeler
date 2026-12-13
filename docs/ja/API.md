@@ -158,7 +158,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
   - 順序の違反: `size.thresholds.small (200) must be less than medium (200)`
   - 負の値: `Size threshold values must be non-negative`
 
-複雑度・カテゴリ・リスク・ディレクトリのラベル入力は[設定ガイド](../en/configuration.md#input-parameters)を参照してください。
+カテゴリ・リスク・ディレクトリのラベル入力は[設定ガイド](../en/configuration.md#input-parameters)を参照してください。
 
 #### `large_files_label`
 
@@ -748,7 +748,6 @@ runtime:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     # 分析ラベルとディレクトリラベルを無効化
     size_enabled: "false"
-    complexity_enabled: "false"
     category_enabled: "false"
     risk_enabled: "false"
     enable_directory_labeling: "false"
@@ -861,7 +860,7 @@ jobs:
 
 **注意**: `pull_request_target` はフォークからの PR でもベースリポジトリのコンテキストで実行されるため、セキュリティリスクがあります。リスクを理解したうえで、安全なワークフロー構成でのみ使用してください。なお、このイベントでは `.github/pr-labeler.yml` と `.github/directory-labeler.yml` のどちらも、ローカルチェックアウトの内容にかかわらず GitHub API 経由でベースの参照から読み込まれます。
 
-上記のチェックアウトステップは、ワークフローがキューに入ったあとに PR が更新された場合、意図的に失敗する設計になっています。解析対象は常にイベントペイロードに記録された head SHA のみとし、PR の更新後に起動する新しい `synchronize` 実行が最新の head を解析します。**このステップには `continue-on-error` を付けないでください。** チェックアウト失敗を無視すると base のチェックアウトのままジョブが続き、行数や複雑度のようにローカルファイルを読む解析が PR head ではなく base リビジョンに対して計算されてしまいます。第二の防御として、アクション本体も `pull_request_target` 実行時は解析前にローカルの `HEAD` がイベントの head SHA と一致するかを検証し、一致しない場合は失敗させます。詳細は [advanced-usage.md](advanced-usage.md#フォークprの取り扱い) を参照してください。
+上記のチェックアウトステップは、ワークフローがキューに入ったあとに PR が更新された場合、意図的に失敗する設計になっています。解析対象は常にイベントペイロードに記録された head SHA のみとし、PR の更新後に起動する新しい `synchronize` 実行が最新の head を解析します。**このステップには `continue-on-error` を付けないでください。** チェックアウト失敗を無視すると base のチェックアウトのままジョブが続き、行数のようにローカルファイルを読む解析が PR head ではなく base リビジョンに対して計算されてしまいます。第二の防御として、アクション本体も `pull_request_target` 実行時は解析前にローカルの `HEAD` がイベントの head SHA と一致するかを検証し、一致しない場合は失敗させます。詳細は [advanced-usage.md](advanced-usage.md#フォークprの取り扱い) を参照してください。
 
 ---
 
@@ -1158,7 +1157,6 @@ const errorJa = createPatternError('*.invalid');
 #### その他のエラーファクトリー
 
 - `createCacheError(key: string)` - キャッシュエラー
-- `createComplexityAnalysisError(reason, context)` - 複雑度分析エラー
 - `createPermissionError(required: string)` - 権限エラー
 - `createRateLimitError(retryAfter: number)` - レート制限エラー
 - `createUnexpectedError(originalError: Error)` - 予期しないエラー

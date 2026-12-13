@@ -31,13 +31,12 @@ paths:
     `.tool-versions`
   - security: `**/auth*/**`, `.env*`, `secrets/**`
 - risk: 対象CIの失敗、またはテストファイルを含まない`core_paths`の変更（既定`src/**`）で`risk/high`。`config_files`に一致する設定変更で`risk/medium`。
-- complexity: デフォルトOFF（`complexity_enabled`でON）。閾値 medium>=15, high>=30（`action.yml`の`complexity_thresholds`既定値。cyclomatic complexityで計測）。
 - policy violations (`auto/*`): `auto/large-files`, `auto/too-many-files`, `auto/too-many-lines`, `auto/excessive-changes` など。`fail_on_*`でワークフロー失敗制御可。
 
 ## 入力とデフォルト
 
 - `enable_summary: true`（GH Actions Summary出力は維持）。  
-- 選択的有効化: `size_enabled=true`, `category_enabled=true`, `risk_enabled=true`, `complexity_enabled=false`（デフォルト）。  
+- 選択的有効化: `size_enabled=true`, `category_enabled=true`, `risk_enabled=true`（デフォルト）。  
 - `enable_directory_labeling`はデフォルトON。設定ファイルは`.github/directory-labeler.yml`、`max_labels`デフォルト10。  
 - ラベル自動作成は常時有効（color/description入力は廃止）。`pull-requests: write`権限を必須とする。
 

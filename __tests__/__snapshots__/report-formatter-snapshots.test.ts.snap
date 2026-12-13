@@ -4,7 +4,7 @@ exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) >
 "### 🏷️ Applied Labels
 
 - \`size/large\`
-- \`complexity/medium\`
+- \`risk/medium\`
 
 "
 `;
@@ -32,26 +32,6 @@ exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) >
 - For complex files, under 300 lines is ideal
 </details>
 
-"
-`;
-
-exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > complexity-summary-en 1`] = `
-"## 📊 Code Complexity Analysis
-
-| Metrics | Value |
-|-----------|-----|
-| Maximum Complexity | 15 |
-| Average Complexity | 5.2 |
-| Analyzed Files | 15 |
-
-### High Complexity Files (Top 10)
-
-- [src/complex.ts](https://github.com/test/repo/blob/abc123def456/src/complex.ts): 15 (medium)
-  <details><summary>Function Complexity (Top 5)</summary>
-
-  - [processData](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L42): 15 (L42-58)
-  - [validateInput](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L120): 8 (L120-135)
-  </details>
 "
 `;
 
@@ -130,7 +110,7 @@ exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) >
 "### 🏷️ 適用されたラベル
 
 - \`size/large\`
-- \`complexity/medium\`
+- \`risk/medium\`
 
 "
 `;
@@ -158,26 +138,6 @@ exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) >
 - 複雑なファイルの場合、300行未満が理想的
 </details>
 
-"
-`;
-
-exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > complexity-summary-ja 1`] = `
-"## 📊 コード複雑度分析
-
-| メトリクス | 値 |
-|-----------|-----|
-| 最大複雑度 | 15 |
-| 平均複雑度 | 5.2 |
-| 分析ファイル数 | 15 |
-
-### 高複雑度ファイル（上位10件）
-
-- [src/complex.ts](https://github.com/test/repo/blob/abc123def456/src/complex.ts): 15 (中)
-  <details><summary>関数別複雑度（上位5件）</summary>
-
-  - [processData](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L42): 15 (L42-58)
-  - [validateInput](https://github.com/test/repo/blob/abc123def456/src/complex.ts#L120): 8 (L120-135)
-  </details>
 "
 `;
 

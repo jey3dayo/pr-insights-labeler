@@ -5,10 +5,6 @@
     "large": "サイズ: 大",
     "xlarge": "サイズ: 特大"
   },
-  "complexity": {
-    "medium": "複雑度: 中",
-    "high": "複雑度: 高"
-  },
   "category": {
     "tests": "カテゴリ: テスト",
     "ciCd": "カテゴリ: CI/CD",
@@ -23,7 +19,6 @@
   },
   "reasoning": {
     "size": "追加行数 ({{additions}}) が {{label}} の範囲内",
-    "complexity": "最大複雑度 ({{maxComplexity}}) が {{level}} 閾値を超過",
     "category": "ファイルパターンが {{label}} カテゴリに一致",
     "riskCIFailed": "CIチェック失敗 (tests, type-check, build, lint のいずれか)",
     "riskRefactoringSafe": "リファクタリング - すべてのCIチェックが成功",

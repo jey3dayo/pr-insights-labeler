@@ -83,8 +83,6 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 | ----------------------- | -------- | ------------------------------------ | --------------------------------------------------- |
 | `size_enabled` | ❌ | `true` | Enable size labels (size/small, size/medium, etc.) |
 | `size_thresholds` | ❌ | `{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}` | Size label thresholds (JSON, additions-based) |
-| `complexity_enabled` | ❌ | `false` | Enable complexity labels (complexity/medium, high) |
-| `complexity_thresholds` | ❌ | `{"medium": 15, "high": 30}` | Complexity label thresholds (JSON) |
 | `category_enabled` | ❌ | `true` | Enable category labels (`category/tests`, `category/documentation`, etc.) |
 | `risk_enabled` | ❌ | `true` | Enable risk labels (risk/high, risk/medium) |
 
@@ -96,20 +94,12 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
 
-# Keep complexity labels disabled
-- uses: jey3dayo/pr-insights-labeler@v1
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    complexity_enabled: "false"
-
 # Custom thresholds with selective enabling
 - uses: jey3dayo/pr-insights-labeler@v1
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     size_enabled: "true"
     size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
-    complexity_enabled: "true"
-    complexity_thresholds: '{"medium": 15, "high": 30}'
     category_enabled: "false"
     risk_enabled: "true"
 ```
@@ -263,30 +253,6 @@ See [Advanced Usage Guide](advanced-usage.md#multi-language-support) for detaile
 ```yaml
 size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
 ```
-
-### Complexity Labels (`complexity_thresholds`)
-
-### Default thresholds
-
-```json
-{
-  "medium": 15,
-  "high": 30
-}
-```
-
-### Label application rules
-
-- `complexity/medium`: 15 ≤ max cyclomatic complexity < 30
-- `complexity/high`: max cyclomatic complexity ≥ 30
-
-### Customization
-
-```yaml
-complexity_thresholds: '{"medium": 10, "high": 20}'
-```
-
-**Note:** Complexity labels are **disabled by default** (`complexity_enabled: "false"`). Enable them explicitly if needed.
 
 ### Risk Labels
 
@@ -445,7 +411,7 @@ The following files are automatically excluded from analysis:
 
 You can customize PR Insights Labeler behavior by creating `.github/pr-labeler.yml`.
 
-The action always uses workflow inputs for the size, complexity, category, and risk enable flags and for label thresholds. Use the [`size_thresholds` input](#size-labels-size_thresholds) and [`complexity_thresholds` input](#complexity-labels-complexity_thresholds) to change label thresholds. This file defines settings such as categories, risk paths, label policies, additional exclusions, the summary title, runtime options, and the language used when the `language` input is omitted. Directory labeling uses a separate file, `.github/directory-labeler.yml` by default.
+The action always uses workflow inputs for the size, category, and risk enable flags and for label thresholds. Use the [`size_thresholds` input](#size-labels-size_thresholds) to change label thresholds. This file defines settings such as categories, risk paths, label policies, additional exclusions, the summary title, runtime options, and the language used when the `language` input is omitted. Directory labeling uses a separate file, `.github/directory-labeler.yml` by default.
 
 When a YAML field has the wrong type, the action warns with the field path and expected type, uses the default for that field, and keeps other valid settings. If a threshold default conflicts with a neighboring threshold, that neighbor also uses its default to keep thresholds in ascending order. The action skips unusable category rules and uses the built-in categories if every supplied rule is malformed. An explicitly empty category list disables category rules.
 

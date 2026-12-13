@@ -1,6 +1,6 @@
 # PR Insights Labeler
 
-GitHub Action で PR にサイズ・複雑度・カテゴリ・リスクのラベルを自動付与するプロジェクト。
+GitHub Action で PR にサイズ・カテゴリ・リスクのラベルを自動付与するプロジェクト。
 
 ## Project Context
 

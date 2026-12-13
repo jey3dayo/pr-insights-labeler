@@ -27,11 +27,6 @@ paths:
 - 優先順位を明示（入力 > YAML設定 > デフォルト）。新規設定はここに追記してから実装する。
 - Configを参照するコードは依存を一方向に保ち、循環参照を作らない。
 
-## 複雑度とラベル連動
-
-- complexityラベルの既定閾値（`action.yml`の`complexity_thresholds`）: medium=15, high=30。計測は`src/complexity-analyzer.ts`がESLintのcomplexityルールを実行時に注入して行う（`eslint.config.js`には定義しない）。これを超える場合は分割や早期returnで簡素化。
-- PRのsize/complexityラベルは自動付与されるため、複雑化しそうな変更は事前に関数分割を検討する。
-
 ## ディレクトリと命名
 
 - 構成ファイルはルートまたは`src/configs/`に寄せ、`*.config.{ts,js}`で命名。

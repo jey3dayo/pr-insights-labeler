@@ -21,7 +21,6 @@ Streamline your PR review process with intelligent automation:
 - **⚠️ Risk Assessment**: Flag high-risk changes (core modifications without tests) before merge
   - **Configurable paths**: Checks changed files against core and configuration patterns
   - Example: `risk/high` (core changes without test updates), `risk/medium` (matching configuration files)
-- **🧠 Complexity Insights**: Measure ESLint complexity for changed files and surface `complexity/medium` or `complexity/high` labels (opt-in)
 - **📁 Path-Based Labels**: Custom labels based on file paths using flexible glob patterns
   - Example: `frontend/**` → `team/frontend`, `backend/**` → `team/backend`
 - **🏷️ Automatic Labeling**: Apply labels based on PR analysis and create missing directory labels when needed
@@ -71,7 +70,6 @@ Once configured, each analyzed PR can receive:
 - **Size labels**: `size/small`, `size/medium`, `size/large`, `size/xlarge`, `size/xxlarge`
 - **Category labels**: `category/tests`, `category/documentation`, `category/ci-cd`, `category/dependencies`, etc.
 - **Risk labels**: `risk/high`, `risk/medium` (when applicable)
-- **Complexity labels**: `complexity/medium` or `complexity/high` when ESLint complexity meets the corresponding threshold (if enabled)
 - **GitHub Actions Summary**: Consolidated metrics, violation tables, and best-practice reminders directly in CI results
 
 ### Sample Label Preview
@@ -187,7 +185,6 @@ The quality gates (`fail_on_*`) are disabled by default. The sample below enable
     size_enabled: "true"          # Enable size labels
     category_enabled: "true"      # Enable category labels
     risk_enabled: "true"          # Enable risk labels
-    complexity_enabled: "false"   # Complexity labels (off by default)
 
     # Quality Gates (disabled by default; the values below enable them)
     fail_on_pr_size: "xlarge"     # Fail if PR size is xlarge or larger
@@ -206,7 +203,7 @@ The quality gates (`fail_on_*`) are disabled by default. The sample below enable
 - **Directory-Based Labeling**: Apply custom labels by file path patterns
 - **Fork PR Support**: Secure handling with `pull_request_target`
 - **Conditional Execution**: Skip checks by label, branch, or path
-- **Custom Thresholds**: Fine-tune all size and complexity limits
+- **Custom Thresholds**: Fine-tune size thresholds
 
 👉 **Full documentation**: [Configuration Guide](docs/en/configuration.md) | [Advanced Usage](docs/en/advanced-usage.md)
 

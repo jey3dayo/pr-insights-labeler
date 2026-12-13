@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORIES } from '../../src/configs/categories.js';
-import type { CategoryConfig, ComplexityConfig, SizeConfig } from '../../src/labeler-types.js';
+import type { CategoryConfig, SizeConfig } from '../../src/labeler-types.js';
 import type { RiskConfig } from '../../src/types/config.js';
 
 export const defaultSizeThresholds = {
@@ -7,11 +7,6 @@ export const defaultSizeThresholds = {
   medium: 500,
   large: 1000,
   xlarge: 3000,
-};
-
-export const defaultComplexityThresholds = {
-  medium: 10,
-  high: 20,
 };
 
 export const relaxedSizeThresholds = {
@@ -28,27 +23,9 @@ export const strictSizeThresholds = {
   xlarge: 1500,
 };
 
-export const relaxedComplexityThresholds = {
-  medium: 15,
-  high: 30,
-};
-
-export const strictComplexityThresholds = {
-  medium: 5,
-  high: 10,
-};
-
 export const defaultSizeConfig: SizeConfig = {
   enabled: true,
   thresholds: defaultSizeThresholds,
-};
-
-export const defaultComplexityConfig: ComplexityConfig = {
-  enabled: true,
-  metric: 'cyclomatic',
-  thresholds: defaultComplexityThresholds,
-  extensions: ['.ts', '.tsx', '.js', '.jsx'],
-  exclude: ['**/dist/**', '**/build/**', '**/node_modules/**', '**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'],
 };
 
 export const defaultRiskConfig: RiskConfig = {
@@ -94,11 +71,6 @@ export const dependenciesCategory: CategoryConfig = {
 
 export const createMockSizeConfig = (overrides?: Partial<SizeConfig>): SizeConfig => ({
   ...defaultSizeConfig,
-  ...overrides,
-});
-
-export const createMockComplexityConfig = (overrides?: Partial<ComplexityConfig>): ComplexityConfig => ({
-  ...defaultComplexityConfig,
   ...overrides,
 });
 

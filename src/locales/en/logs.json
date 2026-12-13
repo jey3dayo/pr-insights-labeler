@@ -25,12 +25,7 @@
     "filesAnalyzed": "Files analyzed: {{count}}",
     "filesExcluded": "Files excluded: {{count}}",
     "binaryFilesSkipped": "Binary files skipped: {{count}}",
-    "totalAdditions": "Total additions: {{count}}",
-    "complexityAnalyzing": "Analyzing code complexity...",
-    "complexityFilesToAnalyze": "Files to analyze: {{count}}",
-    "complexitySkipped": "No complexity-eligible files detected; skipping analysis.",
-    "complexityResults": "Max complexity: {{max}}, Avg: {{avg}}, Files: {{files}}",
-    "complexityFailed": "Failed to analyze code complexity: {{message}}"
+    "totalAdditions": "Total additions: {{count}}"
   },
   "labels": {
     "loading": "Loading PR Insights Labeler configuration...",

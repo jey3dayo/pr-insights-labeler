@@ -5,11 +5,6 @@ export const VIOLATION_LABELS = {
   tooManyFiles: 'auto/too-many-files',
 } as const;
 
-export const COMPLEXITY_LABELS = {
-  medium: 'complexity/medium',
-  high: 'complexity/high',
-} as const;
-
 export const RISK_LABELS = {
   high: 'risk/high',
   medium: 'risk/medium',

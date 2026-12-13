@@ -3,8 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Violations } from '../src/errors';
 import type { AnalysisResult, FileMetrics } from '../src/file-metrics';
 import { changeLanguage, initializeI18n, resetI18n } from '../src/i18n';
-import type { ComplexityConfig, ComplexityMetrics } from '../src/labeler-types';
-import type { SummaryContext } from '../src/report-formatter';
 import {
   formatAppliedLabels,
   formatBasicMetrics,
@@ -15,7 +13,6 @@ import {
   formatImprovementActions,
   formatSummaryBasicMetrics,
   formatViolations,
-  generateComplexitySummary,
 } from '../src/report-formatter';
 
 describe('ReportFormatter (snapshots)', () => {
@@ -35,10 +32,7 @@ describe('ReportFormatter (snapshots)', () => {
       analysisResult: AnalysisResult;
       hasViolations: boolean;
       prContext: { owner: string; repo: string; pullNumber: number };
-      complexityMetrics: ComplexityMetrics;
-      complexityConfig: ComplexityConfig;
       labels: string[];
-      summaryContext: SummaryContext;
     }
 
     const createTestContext = (): TestContext => {
@@ -79,48 +73,11 @@ describe('ReportFormatter (snapshots)', () => {
         violations,
       };
 
-      const complexityMetrics: ComplexityMetrics = {
-        maxComplexity: 15,
-        avgComplexity: 5.2,
-        analyzedFiles: 15,
-        files: [
-          {
-            path: 'src/complex.ts',
-            complexity: 15,
-            functions: [
-              { name: 'processData', complexity: 15, loc: { start: 42, end: 58 } },
-              { name: 'validateInput', complexity: 8, loc: { start: 120, end: 135 } },
-            ],
-          },
-        ],
-        syntaxErrorFiles: [],
-        skippedFiles: [],
-        truncated: false,
-        hasTsconfig: true,
-      };
-
-      const complexityConfig: ComplexityConfig = {
-        enabled: true,
-        thresholds: { medium: 10, high: 20 },
-        maxFileSize: 1048576,
-        timeout: 30000,
-        excludePatterns: [],
-      };
-
-      const summaryContext: SummaryContext = {
-        owner: 'test',
-        repo: 'repo',
-        sha: 'abc123def456',
-      };
-
       return {
         analysisResult,
         hasViolations: true,
         prContext: { owner: 'test', repo: 'repo', pullNumber: 123 },
-        complexityMetrics,
-        complexityConfig,
-        labels: ['size/large', 'complexity/medium'],
-        summaryContext,
+        labels: ['size/large', 'risk/medium'],
       };
     };
 
@@ -135,11 +92,6 @@ describe('ReportFormatter (snapshots)', () => {
       const context = createTestContext();
       const basicMetrics = formatSummaryBasicMetrics(context.analysisResult.metrics);
       const violations = formatViolations(context.analysisResult.violations);
-      const complexitySummary = generateComplexitySummary(
-        context.complexityMetrics,
-        context.complexityConfig,
-        context.summaryContext,
-      );
       const fileDetails = formatFileDetails(context.analysisResult.metrics.filesAnalyzed, 10);
       const improvementActions = formatImprovementActions(context.analysisResult.violations);
       const bestPractices = formatBestPractices(context.analysisResult.violations, context.analysisResult.metrics);
@@ -148,7 +100,6 @@ describe('ReportFormatter (snapshots)', () => {
 
       expect(basicMetrics).toMatchSnapshot('basic-metrics-en');
       expect(violations).toMatchSnapshot('violations-en');
-      expect(complexitySummary).toMatchSnapshot('complexity-summary-en');
       expect(fileDetails).toMatchSnapshot('file-details-en');
       expect(improvementActions).toMatchSnapshot('improvement-actions-en');
       expect(bestPractices).toMatchSnapshot('best-practices-en');
@@ -163,11 +114,6 @@ describe('ReportFormatter (snapshots)', () => {
       const context = createTestContext();
       const basicMetrics = formatSummaryBasicMetrics(context.analysisResult.metrics);
       const violations = formatViolations(context.analysisResult.violations);
-      const complexitySummary = generateComplexitySummary(
-        context.complexityMetrics,
-        context.complexityConfig,
-        context.summaryContext,
-      );
       const fileDetails = formatFileDetails(context.analysisResult.metrics.filesAnalyzed, 10);
       const improvementActions = formatImprovementActions(context.analysisResult.violations);
       const bestPractices = formatBestPractices(context.analysisResult.violations, context.analysisResult.metrics);
@@ -176,7 +122,6 @@ describe('ReportFormatter (snapshots)', () => {
 
       expect(basicMetrics).toMatchSnapshot('basic-metrics-ja');
       expect(violations).toMatchSnapshot('violations-ja');
-      expect(complexitySummary).toMatchSnapshot('complexity-summary-ja');
       expect(fileDetails).toMatchSnapshot('file-details-ja');
       expect(improvementActions).toMatchSnapshot('improvement-actions-ja');
       expect(bestPractices).toMatchSnapshot('best-practices-ja');

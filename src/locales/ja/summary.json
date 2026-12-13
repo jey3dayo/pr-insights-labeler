@@ -43,63 +43,9 @@
     "excessiveAdditions": "追加行数超過",
     "noViolations": "違反は検出されませんでした"
   },
-  "complexity": {
-    "title": "コード複雑度分析",
-    "metrics": "メトリクス",
-    "value": "値",
-    "maxComplexity": "最大複雑度",
-    "avgComplexity": "平均複雑度",
-    "analyzedFiles": "分析ファイル数",
-    "highFiles": "高複雑度ファイル（上位10件）",
-    "allBelowThreshold": "すべてのファイルが複雑度閾値以下です（medium閾値: {{threshold}}未満）",
-    "level": {
-      "high": "高",
-      "medium": "中"
-    },
-    "functionDetails": "関数別複雑度（上位5件）",
-    "moreFunctions": "+{{count}}個の関数（表示省略）",
-    "moreFiles": "+{{count}}件のファイルが複雑度閾値を超過（表示省略）",
-    "skippedFiles": {
-      "title": "スキップされたファイル",
-      "reason": "以下のファイルは複雑度分析から除外されました（集計対象外）：",
-      "syntaxErrorNote": "注意: 構文エラーは開発者の修正対象であり、PRの品質評価に含まれます。"
-    },
-    "syntaxErrorFiles": {
-      "title": "構文エラーファイル",
-      "reason": "以下のファイルは構文エラーのため、**複雑度0として集計対象に含まれています**：",
-      "note": "注意: 構文エラーは開発者の修正対象であり、PRの品質評価に含まれます。"
-    },
-    "skipReasons": {
-      "too_large": "ファイルサイズ超過（1MB以上）",
-      "analysis_failed": "AST解析失敗",
-      "timeout": "タイムアウト",
-      "binary": "バイナリファイル",
-      "encoding_error": "エンコーディングエラー",
-      "syntax_error": "構文エラー",
-      "general": "一般エラー"
-    },
-    "prFilesLimit": {
-      "title": "PRファイル数制限",
-      "reason": "GitHub APIの制限により、PR内の一部ファイルが分析対象外となりました。",
-      "totalFiles": "PR全体のファイル数",
-      "analyzedFiles": "分析対象ファイル数",
-      "skippedFiles": "未分析ファイル数",
-      "note": "注意: 大規模PRでは、GitHub APIの3000ファイル制限により全ファイルを分析できない場合があります。"
-    },
-    "tsconfigNotFound": {
-      "title": "tsconfig.json未検出",
-      "reason": "tsconfig.jsonが見つからなかったため、既定の設定（ecmaVersion: 'latest', sourceType: 'module'）を使用しました。",
-      "note": "注意: TypeScriptプロジェクトの場合、tsconfig.jsonがあるとより正確な解析が可能です。"
-    },
-    "highComplexityFiles": "High Complexity Files",
-    "averageComplexity": "Average Complexity",
-    "totalComplexity": "Total Complexity",
-    "noComplexityData": "No complexity data available"
-  },
   "recommendations": {
     "title": "推奨事項",
     "splitPr": "このPRを小さな変更に分割することを検討してください",
-    "reviewCarefully": "複雑度が高いため、慎重にレビューしてください",
     "goodSize": "PRサイズはレビューに適切です"
   },
   "fileDetails": {
@@ -131,8 +77,7 @@
     "reason": "理由",
     "affectedFiles": "影響を受けたファイル",
     "totalAdditions": "総追加行数",
-    "analyzedFiles": "解析対象ファイル",
-    "highComplexityFiles": "高複雑度ファイル"
+    "analyzedFiles": "解析対象ファイル"
   },
   "improvementActions": {
     "title": "改善アクション",

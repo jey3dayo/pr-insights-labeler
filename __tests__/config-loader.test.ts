@@ -230,10 +230,9 @@ size:
 
     it('should reject non-integer thresholds', async () => {
       const config = {
-        complexity: {
+        size: {
           thresholds: {
-            medium: 10.5,
-            high: 20,
+            small: 10.5,
           },
         },
       };
@@ -241,7 +240,7 @@ size:
       const result = await validateLabelerConfig(config);
       expect(result.isErr()).toBe(true);
       const error = result._unsafeUnwrapErr();
-      expect(error.field).toBe('complexity.thresholds.medium');
+      expect(error.field).toBe('size.thresholds.small');
     });
 
     it('should validate category patterns', async () => {
@@ -304,7 +303,6 @@ size:
       const merged = mergeWithDefaults(userConfig);
 
       expect(merged.size).toEqual(DEFAULT_LABELER_CONFIG.size);
-      expect(merged.complexity).toEqual(DEFAULT_LABELER_CONFIG.complexity);
       expect(merged.categories).toEqual(DEFAULT_LABELER_CONFIG.categories);
     });
 

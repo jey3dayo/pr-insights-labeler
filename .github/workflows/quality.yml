@@ -328,7 +328,6 @@ jobs:
           comment_on_pr: "auto"
           # Selective label enabling (all enabled by default)
           size_enabled: "true"
-          complexity_enabled: "false"
           category_enabled: "true"
           risk_enabled: "true"
           enable_summary: "true"

@@ -3,6 +3,7 @@
   "entry": ["src/main.ts", "scripts/**/*.ts"],
   "project": ["src/**/*.ts", "scripts/**/*.ts"],
   "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["p-limit"],
   "eslint": {
     "config": ["eslint.config.js"]
   },

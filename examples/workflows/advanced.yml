@@ -43,7 +43,6 @@ jobs:
           size_enabled: "true" # Enable size labels
           category_enabled: "true" # Enable category labels
           risk_enabled: "true" # Enable risk labels
-          # complexity_enabled: "false" # Enable complexity labels (disabled by default)
 
           # GitHub Actions Summary & Comments
           enable_summary: "true" # Publish metrics to GitHub Actions Summary
@@ -55,10 +54,6 @@ jobs:
           # ============================================
           # Uncomment to customize size label thresholds
           # size_thresholds: '{"small": 100, "medium": 300, "large": 700, "xlarge": 2000}'
-
-          # Uncomment to enable and customize complexity thresholds
-          # complexity_enabled: "true"
-          # complexity_thresholds: '{"medium": 15, "high": 30}'
 
           # ============================================
           # Optional: File Exclusion Patterns

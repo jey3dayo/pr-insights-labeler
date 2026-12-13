@@ -15,12 +15,6 @@ describe('parseLabelerConfig', () => {
           xlarge: 900,
         },
       },
-      complexity: {
-        thresholds: {
-          medium: 10,
-          high: 20,
-        },
-      },
       categories: [
         {
           label: 'category/tests',

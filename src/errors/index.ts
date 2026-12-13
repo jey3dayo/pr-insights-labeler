@@ -2,7 +2,6 @@ export { formatAppError, toAppError } from './app-error-utils.js';
 export { type ErrorLevel } from './base-error.js';
 export {
   createCacheError,
-  createComplexityAnalysisError,
   createConfigurationError,
   createDiffError,
   createFileAnalysisError,
@@ -16,7 +15,6 @@ export {
 } from './factories.js';
 export {
   extractErrorStatus,
-  isComplexityAnalysisError,
   isError,
   isErrorWithMessage,
   isErrorWithTypeAndMessage,
@@ -27,7 +25,6 @@ export { ensureError } from './helpers.js';
 export type {
   AppError,
   CacheError,
-  ComplexityAnalysisError,
   ConfigurationError,
   DiffError,
   FileAnalysisError,

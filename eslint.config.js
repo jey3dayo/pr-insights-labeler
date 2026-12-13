@@ -128,7 +128,7 @@ module.exports = tseslint.config(
   },
 
   {
-    files: ['src/complexity-analyzer.ts', 'src/errors/**/*.ts', '__tests__/**/*.ts'],
+    files: ['src/errors/**/*.ts', '__tests__/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',

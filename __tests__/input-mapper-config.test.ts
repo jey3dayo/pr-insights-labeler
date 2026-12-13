@@ -20,8 +20,6 @@ const getDefaultDirectoryLabelingInputs = () => ({
 const getDefaultPRLabelerInputs = () => ({
   size_enabled: 'true',
   size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-  complexity_enabled: 'false',
-  complexity_thresholds: '{"medium": 15, "high": 30}',
   category_enabled: 'true',
   risk_enabled: 'true',
   file_size_limit_enabled: 'true',
@@ -75,7 +73,6 @@ describe('InputMapper (config mapping)', () => {
         expect(config.sizeThresholds.medium).toBe(500);
         expect(config.sizeThresholds.large).toBe(1000);
         expect(config.sizeThresholds.xlarge).toBe(3000);
-        expect(config.complexityEnabled).toBe(false);
         expect(config.categoryEnabled).toBe(true);
         expect(config.riskEnabled).toBe(true);
         expect(config.largeFilesLabel).toBe('auto/large-files');
@@ -124,8 +121,6 @@ describe('InputMapper (config mapping)', () => {
         pr_files_limit_enabled: 'true',
         size_enabled: 'true',
         size_thresholds: 'invalid json',
-        complexity_enabled: 'true',
-        complexity_thresholds: '{"medium": 10, "high": 20}',
         category_enabled: 'true',
         risk_enabled: 'true',
         large_files_label: 'auto/large-files',
@@ -170,78 +165,6 @@ describe('InputMapper (config mapping)', () => {
         if (result.error.type === 'ConfigurationError') {
           expect(result.error.field).toBe('file_lines_limit');
         }
-      }
-    });
-  });
-
-  describe('complexity default values', () => {
-    it('should use false as default for complexity_enabled', () => {
-      const inputs: ActionInputs = {
-        github_token: 'test-token',
-        file_size_limit: '100KB',
-        file_lines_limit: '500',
-        file_lines_limit_enabled: 'true',
-        pr_additions_limit: '5000',
-        pr_files_limit: '50',
-        pr_files_limit_enabled: 'true',
-        size_enabled: 'true',
-        size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'false',
-        complexity_thresholds: '{"medium": 15, "high": 30}',
-        category_enabled: 'true',
-        risk_enabled: 'true',
-        large_files_label: 'auto/large-files',
-        too_many_files_label: 'auto/too-many-files',
-        too_many_lines_label: 'auto/too-many-lines',
-        excessive_changes_label: 'auto/excessive-changes',
-        skip_draft_pr: 'true',
-        comment_on_pr: 'auto',
-        enable_summary: 'true',
-        additional_exclude_patterns: '',
-        ...getDefaultDirectoryLabelingInputs(),
-        ...getDefaultPRLabelerInputs(),
-        language: 'en',
-      };
-
-      const result = mapActionInputsToConfig(inputs);
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        expect(result.value.complexityEnabled).toBe(false);
-      }
-    });
-
-    it('should use {medium: 15, high: 30} as default thresholds', () => {
-      const inputs: ActionInputs = {
-        github_token: 'test-token',
-        file_size_limit: '100KB',
-        file_lines_limit: '500',
-        file_lines_limit_enabled: 'true',
-        pr_additions_limit: '5000',
-        pr_files_limit: '50',
-        pr_files_limit_enabled: 'true',
-        size_enabled: 'true',
-        size_thresholds: '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}',
-        complexity_enabled: 'false',
-        complexity_thresholds: '{"medium": 15, "high": 30}',
-        category_enabled: 'true',
-        risk_enabled: 'true',
-        large_files_label: 'auto/large-files',
-        too_many_files_label: 'auto/too-many-files',
-        too_many_lines_label: 'auto/too-many-lines',
-        excessive_changes_label: 'auto/excessive-changes',
-        skip_draft_pr: 'true',
-        comment_on_pr: 'auto',
-        enable_summary: 'true',
-        additional_exclude_patterns: '',
-        ...getDefaultDirectoryLabelingInputs(),
-        ...getDefaultPRLabelerInputs(),
-        language: 'en',
-      };
-
-      const result = mapActionInputsToConfig(inputs);
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        expect(result.value.complexityThresholdsV2).toEqual({ medium: 15, high: 30 });
       }
     });
   });

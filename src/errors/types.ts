@@ -68,17 +68,6 @@ export interface CacheError {
   message: string;
 }
 
-export interface ComplexityAnalysisError {
-  type: 'ComplexityAnalysisError';
-  reason: 'too_large' | 'analysis_failed' | 'timeout' | 'encoding_error' | 'binary' | 'syntax_error' | 'general';
-  filename?: string;
-  message: string;
-  details?: string;
-  fileSize?: number;
-  maxSize?: number;
-  timeoutSeconds?: number;
-}
-
 export interface PermissionError {
   type: 'PermissionError';
   required: string;
@@ -107,7 +96,6 @@ export type AppError =
   | DiffError
   | PatternError
   | CacheError
-  | ComplexityAnalysisError
   | PermissionError
   | RateLimitError
   | UnexpectedError;

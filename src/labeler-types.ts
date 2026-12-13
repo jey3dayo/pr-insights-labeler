@@ -5,7 +5,6 @@ import type { FileMetrics } from './types/analysis.js';
 export type {
   CategoryConfig,
   CategoryLabelingConfig,
-  ComplexityConfig,
   ExcludeConfig,
   LabelerConfig,
   LabelPolicyConfig,
@@ -15,46 +14,11 @@ export type {
 
 export type { FileMetrics };
 
-export interface ComplexityMetrics {
-  maxComplexity: number;
-  avgComplexity: number;
-  analyzedFiles: number;
-  files: FileComplexity[];
-  skippedFiles: SkippedFile[];
-  syntaxErrorFiles: string[];
-  truncated: boolean;
-  totalPRFiles?: number;
-  hasTsconfig: boolean;
-}
-
-export interface SkippedFile {
-  path: string;
-  reason: 'too_large' | 'analysis_failed' | 'timeout' | 'binary' | 'encoding_error' | 'syntax_error' | 'general';
-  details?: string;
-}
-
-export interface FileComplexity {
-  path: string;
-  complexity: number;
-  functions: FunctionComplexity[];
-  isSyntaxError?: boolean;
-}
-
-export interface FunctionComplexity {
-  name: string;
-  complexity: number;
-  loc: {
-    start: number;
-    end: number;
-  };
-}
-
 export interface PRMetrics {
   totalAdditions: number;
   excludedAdditions: number;
   files: FileMetrics[];
   filesForClassification: string[];
-  complexity?: ComplexityMetrics | null;
 }
 
 export interface LabelDecisions {
@@ -67,7 +31,7 @@ export interface LabelDecisions {
 export interface LabelReasoning {
   label: string;
   reason: string;
-  category: 'size' | 'complexity' | 'category' | 'risk' | 'violation';
+  category: 'size' | 'category' | 'risk' | 'violation';
   matchedFiles?: string[];
 }
 
