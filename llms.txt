@@ -22,6 +22,7 @@ GitHub Action that auto-labels pull requests by size, category, and risk.
 - [docs/en/labeling-rules.md](docs/en/labeling-rules.md): Labeling rules quick reference.
 - [docs/ja/advanced-usage.md](docs/ja/advanced-usage.md): Advanced workflows and customization (Japanese).
 - [docs/ja/labeling-rules.md](docs/ja/labeling-rules.md): Labeling rules quick reference (Japanese).
+- [docs/ja/troubleshooting.md](docs/ja/troubleshooting.md): Common issues and fixes (Japanese).
 - [docs/ja/API.md](docs/ja/API.md): Internal API specification (Japanese).
 - [docs/ja/release-process.md](docs/ja/release-process.md): Release process (Japanese).
 - [docs/ja/marketplace-release.md](docs/ja/marketplace-release.md): Marketplace publishing steps (Japanese).

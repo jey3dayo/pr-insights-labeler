@@ -122,7 +122,7 @@ pr-insights-labeler/
 | docs/en/labeling-rules.md             | EN    | `category/documentation`, `audience/developer`, `audience/contributor`    | ラベル判定サマリ（英語）             | ✅ 作成済  |
 | docs/en/categories.md                 | EN    | `category/documentation`, `audience/developer`, `audience/maintainer`     | カテゴリラベル詳細                   | ✅ 作成済  |
 | docs/en/troubleshooting.md            | EN    | `category/operations`, `audience/user`, `audience/developer`              | トラブルシューティング（英語）       | ✅ 作成済  |
-| docs/ja/advanced-usage.md             | JA    | `category/action`, `audience/developer`                                   | 高度な使用例（日本語）               | ✅ 作成済  |
+| docs/ja/advanced-usage.md             | JA    | `category/action`, `audience/developer`, `audience/user`                  | 高度な使用例（日本語）               | ✅ 作成済  |
 | docs/ja/labeling-rules.md             | JA    | `category/documentation`, `audience/developer`, `audience/contributor`    | ラベル判定サマリ（日本語）           | ✅ 作成済  |
 | docs/ja/troubleshooting.md            | JA    | `category/operations`, `audience/user`, `audience/developer`              | トラブルシューティング（日本語）     | ✅ 作成済  |
 | docs/ja/API.md                        | JA    | `category/api`, `audience/developer`, `environment/development`           | API 仕様書                           | ✅ 作成済  |

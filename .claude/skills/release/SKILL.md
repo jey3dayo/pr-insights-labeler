@@ -215,10 +215,10 @@ This step cannot be skipped: users referencing `@v1` in workflows get the latest
 
 Generate the vX Release body in this standard format:
 
-```
-# Latest v1.x Release
+````markdown
+# Latest vX.x Release
 
-This is a floating tag that always points to the latest v1.x release.
+This is a floating tag that always points to the latest vX.x release.
 
 ## Current Version: vX.Y.Z
 
@@ -228,7 +228,7 @@ For detailed release notes, see: https://github.com/jey3dayo/pr-insights-labeler
 
 ```yaml
 # Recommended: Use floating tag for automatic updates
-- uses: jey3dayo/pr-insights-labeler@v1
+- uses: jey3dayo/pr-insights-labeler@vX
 
 # Or use specific version for stability
 - uses: jey3dayo/pr-insights-labeler@vX.Y.Z
@@ -246,7 +246,7 @@ For detailed release notes, see: https://github.com/jey3dayo/pr-insights-labeler
 
 **Full Changelog**: <https://github.com/jey3dayo/pr-insights-labeler/compare/vPREV...vCURRENT>
 
-```
+````
 
 ### Step 7: Completion Report
 
@@ -302,9 +302,8 @@ Follow SemVer principles:
 
 Always maintain major version tags (v1, v2, etc.) for GitHub Actions workflows:
 
-```bash
-# Users can reference @v1 in workflows
-uses: jey3dayo/pr-insights-labeler@v1
+```yaml
+uses: jey3dayo/pr-insights-labeler@v2
 ```
 
 The script moves the major version git tag (`git tag -f vX`); it does not update the GitHub Release page for that tag, and it does not run `actions-lock:relock`. Those two steps remain manual: `gh release edit vX` (Step 6 above) and `mise run actions-lock:relock` (manual workflow's Step 8).
