@@ -540,7 +540,9 @@ PR Insights Labeler は、GitHub Actions Summary、エラーメッセージ、�
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     language: ja
+```
 
+```yaml
 # リポジトリ共通のデフォルトと表示名（ワークフロー入力で上書き可）
 # .github/pr-labeler.yml
 language: ja
@@ -552,7 +554,9 @@ categories:
     display_name:
       en: 'Test Files'
       ja: 'テストファイル'
+```
 
+```yaml
 # 入力/設定ファイルがない場合の環境変数フォールバック
 - uses: jey3dayo/pr-insights-labeler@v2
   with:

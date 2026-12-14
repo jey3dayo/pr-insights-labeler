@@ -477,7 +477,9 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
       display_name:
         en: 'Tests'
         # ja がない！
+  ```
 
+  ```yaml
   # ✅ 正しい設定
   categories:
     - label: 'category/tests'
@@ -514,7 +516,8 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
   ```yaml
   - name: Check large files
     if: steps.metrics.outputs.large_files != '[]'
-    run: echo "Large files detected: ${{ steps.metrics.outputs.large_files }}"
+    run: |
+      echo "Large files detected: ${{ steps.metrics.outputs.large_files }}"
   ```
 
 ### `pr_additions`
