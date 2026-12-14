@@ -584,5 +584,5 @@ categories:
 ## 関連ドキュメント
 
 - [設定ガイド](../en/configuration.md) - 全入力パラメータのリファレンス
-- [トラブルシューティングガイド](../en/troubleshooting.md) - よくある問題と解決策
+- [トラブルシューティングガイド](troubleshooting.md) - よくある問題と解決策
 - [ドキュメントインデックス](../README.md) - 各言語のドキュメント一覧

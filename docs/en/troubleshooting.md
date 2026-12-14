@@ -3,7 +3,7 @@
 **Audience**: Users, Developers
 **Tags**: `category/operations`, `audience/user`, `audience/developer`
 
-**Languages**: English | 日本語（未翻訳）
+**Languages**: English | [日本語](../ja/troubleshooting.md)
 
 Common issues and solutions for PR Insights Labeler.
 
@@ -113,16 +113,16 @@ The checkout step above intentionally fails if the PR was updated after the work
 
 #### 3. Repository Settings
 
-Verify that GitHub Actions has write permissions in repository settings:
+Check the default token permissions and any restrictions on fork workflows.
 
 1. Go to **Settings** → **Actions** → **General**
-2. Under "Workflow permissions", select **Read and write permissions**
-3. Check **Allow GitHub Actions to create and approve pull requests**
+2. Review **Workflow permissions** and compare the effective token permissions in the job log with the permissions requested above.
+3. Leave **Allow GitHub Actions to create and approve pull requests** disabled if you only need labels and comments.
 
 ### Related
 
 - [Advanced Usage - Fork PR Handling](advanced-usage.md#fork-pr-handling)
-- [Configuration Guide - Required Permissions](configuration.md#input-parameters)
+- [Configuration Guide - Input Parameters](configuration.md#input-parameters)
 
 ## Labels Not Applied
 
@@ -334,7 +334,7 @@ Possible causes:
 
 1. `enable_summary` is set to `"false"`
 2. Summary exceeds GitHub's 1 MiB size limit
-3. Workflow permissions do not allow summary writing
+3. The action failed before or while writing the summary. A skipped draft PR still produces a skip notice when summaries are enabled.
 
 ### Solutions
 
@@ -349,9 +349,9 @@ Ensure `enable_summary` is set to `"true"` (default):
     enable_summary: "true"  # Enable summary output
 ```
 
-#### 2. Reduce Summary Size
+#### 2. Handle Oversized Summaries
 
-For large PRs, disable summary output:
+If the summary exceeds the limit, split the PR to reduce its size. To skip the upload entirely for large PRs, disable summary output:
 
 ```yaml
 - uses: jey3dayo/pr-insights-labeler@v2
@@ -365,7 +365,7 @@ For large PRs, disable summary output:
 Look for summary-related errors in workflow logs:
 
 ```
-Error: Unable to process summary. Size exceeds limit.
+Failed to write GitHub Actions Summary: <reason>
 ```
 
 ### Related
@@ -455,13 +455,13 @@ Report bugs, request features, or ask questions:
 
 ### Before Reporting
 
-Please include:
+Remove secrets and sensitive information before sharing the following details:
 
 1. Workflow Configuration: Full YAML workflow file
 2. Error Message: Complete error output from workflow logs
 3. Expected Behavior: What you expected to happen
 4. Actual Behavior: What actually happened
-5. PR Insights Labeler Version: Action version (e.g., `v1.2.3`)
+5. PR Insights Labeler version (tag or commit SHA)
 6. Repository Context: Public/private, fork PR, etc.
 
 ---

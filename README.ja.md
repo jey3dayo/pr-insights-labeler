@@ -214,7 +214,7 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 | [ドキュメントインデックス](docs/README.md)           | 言語別のドキュメント一覧     |
 | [設定ガイド](docs/en/configuration.md)               | 全入力・出力とデフォルト値   |
 | [高度な使用例](docs/ja/advanced-usage.md)            | 実践的な設定例と運用パターン |
-| [トラブルシューティング](docs/en/troubleshooting.md) | よくある問題と解決策         |
+| [トラブルシューティング](docs/ja/troubleshooting.md) | よくある問題と解決策         |
 | [API 仕様書](docs/ja/API.md)                         | 内部 API ドキュメント        |
 | [リリース手順](docs/ja/release-process.md)           | バージョン管理とリリース手順 |
 

@@ -24,12 +24,12 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
 
 ### Web UI で作成する場合
 
-以下は `v1.9.0` の例です。タグとタイトルは今回のバージョンに置き換えます。
+以下は `v2.0.0` の例です。タグとタイトルは今回のバージョンに置き換えます。
 
 1. [リリース作成ページ](https://github.com/jey3dayo/pr-insights-labeler/releases/new) を開きます
-2. **Tag** に `v1.9.0` を選択します
+2. **Tag** に `v2.0.0` を選択します
 3. **Target** に `main` を選択します
-4. **Title** に `v1.9.0` を入力します
+4. **Title** に `v2.0.0` を入力します
 5. **Primary Category** に `Continuous integration` を選択します
 6. **Another Category** に `Code quality` を選択します
 7. **Release notes** に変更内容を記載して公開します
@@ -65,27 +65,27 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
    [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PR%20Insights%20Labeler-blue.svg)](https://github.com/marketplace/actions/pr-insights-labeler)
    ```
 
-3. **動作確認**（例の `@v1` は公開したメジャーに合わせます）
+3. **動作確認**（例の `@v2` は公開したメジャーに合わせます）
 
    ```yaml
    # 他のリポジトリでテスト
-   - uses: jey3dayo/pr-insights-labeler@v1
+   - uses: jey3dayo/pr-insights-labeler@v2
    ```
 
 ## 🔄 メジャーバージョンタグの管理
 
-**重要**: GitHub Actions では、`@v1` のようにメジャーバージョンでアクションを参照する使い方が一般的です。
+**重要**: GitHub Actions では、`@v2` のようにメジャーバージョンでアクションを参照する使い方が一般的です。
 
-### `v1` タグが必要な理由
+### `v2` タグが必要な理由
 
 利用者は次のようにバージョンを指定してアクションを呼び出します。
 
 ```yaml
-- uses: jey3dayo/pr-insights-labeler@v1      # メジャーバージョン
-- uses: jey3dayo/pr-insights-labeler@v1.9.0  # 具体的なバージョン
+- uses: jey3dayo/pr-insights-labeler@v2      # メジャーバージョン
+- uses: jey3dayo/pr-insights-labeler@v2.0.0  # 具体的なバージョン
 ```
 
-マイナー・パッチリリースでは同じメジャーのタグを更新します。破壊的変更でメジャーを上げる場合は、旧タグを動かさず、新しいメジャータグ（例: `v2`）を作成します。具体的なコマンドは [手動リリース手順](release-process.md#手動リリース手順) の Step 6〜7 を参照してください。
+マイナー・パッチリリースでは同じメジャーのタグを更新します。破壊的変更でメジャーを上げる場合は、旧タグを動かさず、新しいメジャータグ（例: `v3`）を作成します。具体的なコマンドは [手動リリース手順](release-process.md#手動リリース手順) の Step 6〜7 を参照してください。
 
 ## 📚 参考資料
 

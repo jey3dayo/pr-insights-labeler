@@ -206,33 +206,33 @@ git status dist/
 git add package.json CHANGELOG.md dist/
 
 # コミット（コミットメッセージ例）
-git commit -m "chore: release v1.0.0"
+git commit -m "chore: release v2.0.0"
 ```
 
 ### Step 6: タグを作成する
 
 ```bash
 # 具体的なバージョンタグを作成（vプレフィックスを付ける）
-git tag -a v1.0.0 -m "Release v1.0.0"
+git tag -a v2.0.0 -m "Release v2.0.0"
 
 # メジャーバージョンタグを作成・更新（重要！）
-git tag -f v1 v1.0.0^{}
+git tag -f v2 v2.0.0^{}
 
 # タグを確認
-git tag -l "v1*"
+git tag -l "v2*"
 ```
 
-**重要**: GitHub Actions で `@v1` のように参照できるようにするため、メジャーバージョンタグ（`v1`、`v2` など）も必ず更新してください。
+**重要**: GitHub Actions で `@v2` のように参照できるようにするため、メジャーバージョンタグ（`v1`、`v2` など）も必ず更新してください。
 
 ### Step 7: リモートへプッシュする
 
 ```bash
 # コミットとタグをプッシュ
 git push origin main
-git push origin v1.0.0
+git push origin v2.0.0
 
 # メジャーバージョンタグを強制プッシュ
-git push origin v1 --force
+git push origin v2 --force
 ```
 
 ### Step 8: actions.lock を更新する（検証対象の浮動タグを進めた場合）
@@ -274,8 +274,8 @@ git push origin main
 2. 「Releases」タブをクリックします
 3. 「Draft a new release」ボタンをクリックします
 4. 次の項目を入力します
-   - **Tag version**: `v1.0.0`（作成済みのタグを選択します）
-   - **Release title**: `v1.0.0`
+   - **Tag version**: `v2.0.0`（作成済みのタグを選択します）
+   - **Release title**: `v2.0.0`
    - **Description**: [.github/RELEASE_TEMPLATE.md](../../.github/RELEASE_TEMPLATE.md) のフォーマットに沿って記載します
 5. 「Publish release」をクリックします
 
@@ -292,19 +292,19 @@ gh auth login
 # 1. CHANGELOG.mdから内容を取得
 # 2. .github/RELEASE_TEMPLATE.mdのフォーマットに変換
 # 3. リリース作成
-gh release create v1.0.0 \
-  --title "v1.0.0" \
+gh release create v2.0.0 \
+  --title "v2.0.0" \
   --notes "$(cat release-notes.md)"  # テンプレートに従った内容
 ```
 
 ### メジャーバージョンの Release ページを更新する（必須）
 
-`v1` タグを進めたあとは、タグの移動だけでは GitHub Release の `v1` ページの内容は更新されません。最新版を指すよう Release ページも更新します（詳細は `.claude/skills/release/SKILL.md` の Step 6）。
+`v2` タグを進めたあとは、タグの移動だけでは GitHub Release の `v2` ページの内容は更新されません。最新版を指すよう Release ページも更新します（詳細は `.claude/skills/release/SKILL.md` の Step 6）。
 
 ```bash
-gh release edit v1 \
-  --title "v1 (Latest v1.x)" \
-  --notes "<current version, summary of latest changes, @v1 usage note, recent version history>"
+gh release edit v2 \
+  --title "v2 (Latest v2.x)" \
+  --notes "<current version, summary of latest changes, @v2 usage note, recent version history>"
 ```
 
 このあと `Step 8: actions.lock を更新する` も忘れずに実行します。
@@ -347,15 +347,15 @@ git push origin main --force
 問題を修正したあと、新しいパッチバージョンをリリースします。
 
 ```bash
-# 例: 1.0.0 に問題があった場合 → 1.0.1 をリリース
+# 例: 2.0.0 に問題があった場合 → 2.0.1 をリリース
 pnpm version patch
 pnpm build
-git commit -am "fix: critical bug in v1.0.0"
-git tag -a v1.0.1 -m "Release v1.0.1 (hotfix)"
+git commit -am "fix: critical bug in v2.0.0"
+git tag -a v2.0.1 -m "Release v2.0.1 (hotfix)"
 git push origin main --tags
 ```
 
-ホットフィックスでも通常リリースと同様に、`v1` タグの更新（`git tag -f v1 v1.0.1^{}` + `git push origin v1 --force`）と `v1` Release ページの更新（`gh release edit v1`）が必要です。検証対象の浮動タグ（現行は `v2`）を進めた場合は、`mise run actions-lock:relock` も実行してください。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
+ホットフィックスでも通常リリースと同様に、`v2` タグの更新（`git tag -f v2 v2.0.1^{}` + `git push origin v2 --force`）と `v2` Release ページの更新（`gh release edit v2`）が必要です。検証対象の浮動タグ（現行は `v2`）を進めた場合は、`mise run actions-lock:relock` も実行してください。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
 
 ---
 

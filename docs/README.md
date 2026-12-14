@@ -9,13 +9,13 @@ This index organizes project documentation by audience (Users / Maintainers). Ea
 
 Documentation for people configuring or using the PR Insights Labeler GitHub Action.
 
-| Document                       | Languages                                                   | Description                                    |
-| ------------------------------ | ----------------------------------------------------------- | ---------------------------------------------- |
-| Configuration Guide            | [EN](./en/configuration.md)                                 | All configuration options and defaults.        |
-| Advanced Usage Guide           | [EN](./en/advanced-usage.md) / [JA](./ja/advanced-usage.md) | Advanced workflows and customization examples. |
-| Labeling Rules Quick Reference | [EN](./en/labeling-rules.md) / [JA](./ja/labeling-rules.md) | Quick reference for size/category/risk rules.  |
-| Category Labels                | [EN](./en/categories.md)                                    | Category label definitions and matching rules. |
-| Troubleshooting Guide          | [EN](./en/troubleshooting.md)                               | Common issues and how to resolve them.         |
+| Document                       | Languages                                                     | Description                                    |
+| ------------------------------ | ------------------------------------------------------------- | ---------------------------------------------- |
+| Configuration Guide            | [EN](./en/configuration.md)                                   | All configuration options and defaults.        |
+| Advanced Usage Guide           | [EN](./en/advanced-usage.md) / [JA](./ja/advanced-usage.md)   | Advanced workflows and customization examples. |
+| Labeling Rules Quick Reference | [EN](./en/labeling-rules.md) / [JA](./ja/labeling-rules.md)   | Quick reference for size/category/risk rules.  |
+| Category Labels                | [EN](./en/categories.md)                                      | Category label definitions and matching rules. |
+| Troubleshooting Guide          | [EN](./en/troubleshooting.md) / [JA](./ja/troubleshooting.md) | Common issues and how to resolve them.         |
 
 ## For Maintainers
 
@@ -40,8 +40,7 @@ Shared images live in [`docs/assets/`](./assets/).
 
 The following user-facing documents exist only in English. Japanese translations are not required by the policy above.
 
-| Document              | English | Japanese |
-| --------------------- | ------- | -------- |
-| Configuration Guide   | ✅      | 未翻訳   |
-| Category Labels       | ✅      | 未翻訳   |
-| Troubleshooting Guide | ✅      | 未翻訳   |
+| Document            | English | Japanese |
+| ------------------- | ------- | -------- |
+| Configuration Guide | ✅      | 未翻訳   |
+| Category Labels     | ✅      | 未翻訳   |

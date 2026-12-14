@@ -91,6 +91,7 @@ pr-insights-labeler/
 │   └── ja/                  # 日本語ドキュメント
 │       ├── advanced-usage.md
 │       ├── labeling-rules.md
+│       ├── troubleshooting.md
 │       ├── API.md
 │       ├── release-process.md
 │       ├── marketplace-release.md
@@ -123,6 +124,7 @@ pr-insights-labeler/
 | docs/en/troubleshooting.md            | EN    | `category/operations`, `audience/user`, `audience/developer`              | トラブルシューティング（英語）       | ✅ 作成済  |
 | docs/ja/advanced-usage.md             | JA    | `category/action`, `audience/developer`                                   | 高度な使用例（日本語）               | ✅ 作成済  |
 | docs/ja/labeling-rules.md             | JA    | `category/documentation`, `audience/developer`, `audience/contributor`    | ラベル判定サマリ（日本語）           | ✅ 作成済  |
+| docs/ja/troubleshooting.md            | JA    | `category/operations`, `audience/user`, `audience/developer`              | トラブルシューティング（日本語）     | ✅ 作成済  |
 | docs/ja/API.md                        | JA    | `category/api`, `audience/developer`, `environment/development`           | API 仕様書                           | ✅ 作成済  |
 | docs/ja/release-process.md            | JA    | `category/deployment`, `audience/maintainer`                              | リリース手順                         | ✅ 作成済  |
 | docs/ja/marketplace-release.md        | JA    | `category/deployment`, `audience/maintainer`, `environment/production`    | Marketplace 公開手順                 | ✅ 作成済  |
