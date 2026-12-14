@@ -16,74 +16,17 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
 
 ## 🚀 推奨: 自動リリース
 
-通常は自動リリーススクリプトを使用します。
-
-```bash
-# インタラクティブリリース
-mise run release
-
-# または
-bash scripts/release.sh
-```
-
-スクリプトは次の処理を自動で実行します。
-
-1. バージョン種別（patch / minor / major）を選択します
-2. 品質チェック（lint / test / build）を実行します
-3. Changelog を生成します
-4. タグ（`v1.9.0` および `v1`）を作成・更新します
-5. GitHub Release を作成します
+[リリース手順](release-process.md#自動化リリース推奨) に従って `/release` を使うか、対話式の `mise run release`（`bash scripts/release.sh`）を実行します。自動で GitHub Release を作成した場合、手動で再作成する必要はありません。
 
 ## 📝 手動リリース手順（スクリプトを使わない場合）
 
-### 1. ローカル品質チェック
+[リリース手順](release-process.md) の「リリース前チェックリスト」「バージョニング戦略」「手動リリース手順」に従い、品質確認からタグのプッシュまでを済ませます。検証対象の浮動タグを更新した場合は、同手順の Step 8 で `actions.lock` も更新します。
 
-リリース前に、すべての品質チェックが通ることを確認します。
+### Web UI で作成する場合
 
-```bash
-pnpm lint
-pnpm type-check
-pnpm test
-pnpm build
-```
+以下は `v1.9.0` の例です。タグとタイトルは今回のバージョンに置き換えます。
 
-### 2. バージョン番号の決定
-
-セマンティックバージョニングに従って、次のバージョン番号を決めます。
-
-- **Patch**（`v1.8.1` → `v1.8.2`）: バグ修正
-- **Minor**（`v1.8.1` → `v1.9.0`）: 後方互換性のある新機能追加
-- **Major**（`v1.8.1` → `v2.0.0`）: 破壊的変更
-
-### 3. タグの作成とプッシュ
-
-具体的なバージョンタグと、メジャーバージョンタグを作成してプッシュします。
-
-```bash
-# 次のバージョン（例: v1.9.0）
-NEXT_VERSION="1.9.0"
-
-# タグ作成
-git tag -a "v${NEXT_VERSION}" -m "v${NEXT_VERSION}
-
-## 変更内容
-- 新機能の説明
-- バグフィックスの説明
-"
-
-# メジャーバージョンタグ更新（重要！）
-git tag -f v1 "v${NEXT_VERSION}^{}"
-
-# プッシュ
-git push origin "v${NEXT_VERSION}"
-git push origin v1 --force
-```
-
-### 4. GitHub Release の作成
-
-#### Web UI で作成する場合
-
-1. [リリース作成ページ](https://github.com/jey3dayo/pr-insights-labeler/releases/new)を開きます
+1. [リリース作成ページ](https://github.com/jey3dayo/pr-insights-labeler/releases/new) を開きます
 2. **Tag** に `v1.9.0` を選択します
 3. **Target** に `main` を選択します
 4. **Title** に `v1.9.0` を入力します
@@ -91,53 +34,9 @@ git push origin v1 --force
 6. **Another Category** に `Code quality` を選択します
 7. **Release notes** に変更内容を記載して公開します
 
-#### CLI で作成する場合
+### CLI で作成する場合
 
-前の手順で設定した `NEXT_VERSION` に加え、差分比較リンク用に直前の安定版タグを `PREV_VERSION` として指定します。
-
-```bash
-PREV_VERSION="1.8.1"  # 直前の安定版タグ
-
-gh release create "v${NEXT_VERSION}" \
-  --title "v${NEXT_VERSION}" \
-  --notes "$(cat <<EOF
-## ⚠️ Breaking Changes (if applicable)
-
-- 破壊的変更の説明 (#PR)
-  - **Migration Guide**: 既存ユーザー向け移行手順
-  - **Affected**: 影響範囲
-  - **Action Required**: 必要なアクション
-
-## 🚀 What's New
-
-### ✨ Added
-- 新機能の説明 (#PR)
-
-### 🔄 Changed
-- 仕様変更・リファクタの説明 (#PR)
-
-### 🐛 Fixed
-- バグ修正の説明 (#PR)
-
-## 📊 Quality Metrics
-
-- ✅ [テスト数] tests passing (Vitest)
-- ✅ 0 ESLint errors/warnings
-- ✅ 0 TypeScript type errors
-- ✅ Build successful
-
-## 👥 Contributors
-
-This release was made possible by:
-- @contributor1
-- @contributor2
-
-## 🔗 Full Changelog
-
-**Full Changelog**: https://github.com/jey3dayo/pr-insights-labeler/compare/v${PREV_VERSION}...v${NEXT_VERSION}
-EOF
-)"
-```
+[GitHub CLI での作成手順](release-process.md#github-cli-で作成する場合) と [リリースノートのテンプレート](../../.github/RELEASE_TEMPLATE.md) を参照してください。比較リンクには、直前の安定版タグと今回のタグを指定します。
 
 ## 🏷️ Marketplace カテゴリの選択
 
@@ -166,7 +65,7 @@ EOF
    [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PR%20Insights%20Labeler-blue.svg)](https://github.com/marketplace/actions/pr-insights-labeler)
    ```
 
-3. **動作確認**
+3. **動作確認**（例の `@v1` は公開したメジャーに合わせます）
 
    ```yaml
    # 他のリポジトリでテスト
@@ -186,30 +85,7 @@ EOF
 - uses: jey3dayo/pr-insights-labeler@v1.9.0  # 具体的なバージョン
 ```
 
-### `v1` タグの更新方法
-
-マイナーリリースやパッチリリースのたびに、`v1` タグが最新リリースを指すよう更新します。
-
-```bash
-# v1.9.0 リリース時
-git tag -f v1 v1.9.0^{}
-git push origin v1 --force
-
-# v1.10.0 リリース時
-git tag -f v1 v1.10.0^{}
-git push origin v1 --force
-```
-
-### 破壊的変更を含むリリース時
-
-メジャーバージョンを上げる場合は、新しいメジャーバージョンタグを作成します。
-
-```bash
-# v2.0.0 リリース時
-git tag -a v2.0.0 -m "v2.0.0"
-git tag -f v2 v2.0.0^{}
-git push origin v2.0.0 v2
-```
+マイナー・パッチリリースでは同じメジャーのタグを更新します。破壊的変更でメジャーを上げる場合は、旧タグを動かさず、新しいメジャータグ（例: `v2`）を作成します。具体的なコマンドは [手動リリース手順](release-process.md#手動リリース手順) の Step 6〜7 を参照してください。
 
 ## 📚 参考資料
 

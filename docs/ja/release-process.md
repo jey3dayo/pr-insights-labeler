@@ -254,32 +254,6 @@ git push origin main
 
 リリースノートは統一されたフォーマットで記載してください。詳細は [.github/RELEASE_TEMPLATE.md](../../.github/RELEASE_TEMPLATE.md) を参照してください。
 
-### 標準フォーマット
-
-```markdown
-## 🚀 What's New
-
-### ✨ Added
-- 新機能の説明
-
-### 🔄 Changed
-- 変更内容の説明
-
-### 🐛 Fixed
-- バグ修正の説明
-
-## 📊 Quality Metrics
-
-- ✅ [N] tests passing
-- ✅ 0 ESLint errors/warnings
-- ✅ 0 TypeScript type errors
-- ✅ Build successful
-
-## 🔗 Full Changelog
-
-**Full Changelog**: https://github.com/jey3dayo/pr-insights-labeler/compare/v[PREVIOUS]...v[CURRENT]
-```
-
 **参考例**: [v1.5.0 Release](https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.5.0)
 
 ### 自動化スクリプトを使う場合
