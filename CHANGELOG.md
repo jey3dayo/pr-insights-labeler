@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-16
+
+### 🔄 Changed
+
+- the Job Summary no longer calls every label decision an applied label: each label now shows whether it was added in this step, was not newly added in this step, or is planned with the result unconfirmed. Dry run is still a preview, and the Summary says when the PR label list includes labels that already existed. Labels, API calls, failure handling and action outputs are unchanged (#251)
+- the PR comment now lists the exceeded items first with the matching action. A PR that only exceeds a per-file line limit is no longer called a large PR and no longer asks you to split it. Added lines are split into counted and excluded, the file count is labeled as analyzed files, and the Summary separates changed files from the analyzed subtotal. The fixed recommended line count and review-time hint were removed, and the notes on reading the result and on excluding generated files are collapsed. English and Japanese (#252)
+- the display names of the three default categories (new feature, infrastructure, security) moved into the shared dictionary with no visible change (#253)
+- dependency updates, a test that checks the YAML samples in the docs against the config loader, and a documentation cleanup including a Japanese troubleshooting guide (#243, #244, #245, #246, #247, #248, #249, #250)
+
 ## [2.0.0] - 2026-12-13
 
 ### ⚠️ Breaking Changes
@@ -685,6 +694,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 [1.0.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.0
+[2.1.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.1.0
 [2.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.0.0
 [1.17.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.17.0
 [1.16.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.16.0
