@@ -41,12 +41,12 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "bytes": "^3.1.2",
     "eslint": "^10.16.0",
     "i18next": "27.2.11",
     "js-yaml": "^5.5.1",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.11",
     "neverthrow": "^8.2.0",
     "p-limit": "3.1.0"
   },
@@ -68,7 +68,7 @@
     "rimraf": "^6.1.4",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
   "keywords": [
