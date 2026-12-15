@@ -2,44 +2,6 @@ import type { Violations } from '../../errors/index.js';
 import { t } from '../../i18n.js';
 import { hasViolations } from './violations.js';
 
-interface ActionSection {
-  emoji: string;
-  titleKey: string;
-  itemKeys: string[];
-  bold?: boolean;
-}
-
-const ACTION_SECTIONS: ActionSection[] = [
-  {
-    emoji: '📦',
-    titleKey: 'improvementActions.splitting.title',
-    itemKeys: [
-      'improvementActions.splitting.byFeature',
-      'improvementActions.splitting.byFileGroups',
-      'improvementActions.splitting.separateRefactoring',
-    ],
-    bold: true,
-  },
-  {
-    emoji: '🔨',
-    titleKey: 'improvementActions.refactoring.title',
-    itemKeys: [
-      'improvementActions.refactoring.splitFunctions',
-      'improvementActions.refactoring.extractCommon',
-      'improvementActions.refactoring.organizeByLayer',
-    ],
-  },
-  {
-    emoji: '📄',
-    titleKey: 'improvementActions.generated.title',
-    itemKeys: [
-      'improvementActions.generated.excludeLock',
-      'improvementActions.generated.manageArtifacts',
-      'improvementActions.generated.separateGenerated',
-    ],
-  },
-];
-
 const EXCLUDE_CONFIG_EXAMPLE = [
   '```yaml',
   '- uses: jey3dayo/pr-insights-labeler@v2',
@@ -52,19 +14,13 @@ const EXCLUDE_CONFIG_EXAMPLE = [
   '```',
 ].join('\n');
 
-function formatSection(section: ActionSection): string {
-  const items = section.itemKeys
-    .map(key => (section.bold ? `- **${t('summary', key)}**` : `- ${t('summary', key)}`))
-    .join('\n');
-  return `#### ${section.emoji} ${t('summary', section.titleKey)}\n${items}\n\n`;
-}
-
 function formatExcludeConfigSection(): string {
-  let output = `#### ⚙️ ${t('summary', 'improvementActions.excludeConfig.title')}\n`;
+  let output = '<details>\n';
+  output += `<summary>⚙️ ${t('summary', 'improvementActions.excludeConfig.title')}</summary>\n\n`;
   output += `${t('summary', 'improvementActions.excludeConfig.intro')}\n\n`;
   output += `${EXCLUDE_CONFIG_EXAMPLE}\n\n`;
   output += `${t('summary', 'improvementActions.excludeConfig.note')}\n\n`;
-  return output;
+  return output + '</details>\n\n';
 }
 
 export function formatImprovementActions(violations: Violations): string {
@@ -72,18 +28,18 @@ export function formatImprovementActions(violations: Violations): string {
     return '';
   }
 
-  const title = t('summary', 'improvementActions.title');
+  const fileLimitExceeded = violations.exceedsFileLines.length > 0 || violations.largeFiles.length > 0;
+  let output = `### 💡 ${t('summary', 'improvementActions.title')}\n\n`;
+  if (fileLimitExceeded) {
+    output += `- ${t('summary', 'improvementActions.file')}\n`;
+  }
+  if (violations.exceedsAdditions || violations.exceedsFileCount) {
+    output += `- ${t('summary', 'improvementActions.pr')}\n`;
+  }
+  output += '\n';
 
-  let output = '<details open>\n';
-  output += `<summary><strong>💡 ${title}</strong></summary>\n\n`;
-  output += `${t('summary', 'improvementActions.intro')}\n\n`;
-  output += ACTION_SECTIONS.map(formatSection).join('');
-
-  if (violations.exceedsFileLines.length > 0 || violations.largeFiles.length > 0) {
+  if (fileLimitExceeded) {
     output += formatExcludeConfigSection();
   }
-
-  output += '</details>\n\n';
-
   return output;
 }

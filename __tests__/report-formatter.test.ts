@@ -89,10 +89,10 @@ describe('ReportFormatter', () => {
 
       const result = formatBasicMetrics(metrics, { includeHeader: true });
 
-      expect(result).toContain('### 📈 Basic Metrics');
-      expect(result).toContain('Total Additions: **500**');
-      expect(result).toContain('Excluded Additions: **75**');
-      expect(result).toContain('Total Files Changed: **3**');
+      expect(result).toContain('### 📈 Change breakdown');
+      expect(result).toContain('Additions counted toward the limit: **500**');
+      expect(result).toContain('Additions not counted (exclusions or analysis errors): **75**');
+      expect(result).toContain('Files analyzed: **3**');
       expect(result).toContain('2025-10-18 15:30:00 (UTC)');
     });
 
@@ -110,9 +110,9 @@ describe('ReportFormatter', () => {
 
       const result = formatBasicMetrics(metrics, { includeHeader: false });
 
-      expect(result).not.toContain('### 📈 Basic Metrics');
-      expect(result).toContain('Total Additions: **200**');
-      expect(result).toContain('Total Files Changed: **1**');
+      expect(result).not.toContain('### 📈 Change breakdown');
+      expect(result).toContain('Additions counted toward the limit: **200**');
+      expect(result).toContain('Files analyzed: **1**');
     });
 
     it('should handle zero files', () => {
@@ -146,7 +146,7 @@ describe('ReportFormatter', () => {
 
       const result = formatBasicMetrics(metrics);
 
-      expect(result).toContain('Excluded from Analysis: **3**');
+      expect(result).toContain('Files matching exclusion patterns: **3**');
       expect(result).toContain('Binary files skipped: **2**');
     });
 
@@ -164,7 +164,7 @@ describe('ReportFormatter', () => {
 
       const result = formatBasicMetrics(metrics);
 
-      expect(result).toContain('Files with errors: **2** ⚠️');
+      expect(result).toContain('Files with analysis errors: **2** ⚠️');
     });
   });
 
@@ -183,9 +183,9 @@ describe('ReportFormatter', () => {
 
       const result = formatSummaryBasicMetrics(metrics);
 
-      expect(result).toContain('Total Files Changed: **8**');
-      expect(result).toContain('Excluded Additions: **30**');
-      expect(result).toContain('Files Analyzed: **4**');
+      expect(result).toContain('Files changed: **8**');
+      expect(result).toContain('Additions not counted (exclusions or analysis errors): **30**');
+      expect(result).toContain('Files analyzed: **4**');
     });
 
     it('should handle zero files gracefully', () => {
@@ -211,7 +211,7 @@ describe('ReportFormatter', () => {
       const result = formatExcludedFiles(['dist/index.js', 'node_modules/@types/index.d.ts']);
 
       expect(result).toContain('<details>');
-      expect(result).toContain('Excluded from Analysis');
+      expect(result).toContain('Files matching exclusion patterns');
       expect(result).toContain('dist/index.js');
       expect(result).toContain('node_modules/@types/index.d.ts');
     });
@@ -252,7 +252,7 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations, { includeHeader: true });
 
-      expect(result).toContain('**All files are within size limits** ✅');
+      expect(result).toContain('**No limit violations detected** ✅');
       expect(result).not.toContain('Violations');
     });
 
@@ -281,8 +281,8 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations);
 
-      expect(result).toContain('### 📊 Violations');
-      expect(result).toContain('2 file(s) exceed size limit');
+      expect(result).toContain('### 📊 Limits exceeded');
+      expect(result).toContain('Files over the size limit: 2');
       expect(result).not.toContain('### 🚫 Large Files Detected');
       expect(result).not.toContain('| File Name | Size | Limit | Status |');
     });
@@ -305,8 +305,8 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations);
 
-      expect(result).toContain('### 📊 Violations');
-      expect(result).toContain('1 file(s) exceed line limit');
+      expect(result).toContain('### 📊 Limits exceeded');
+      expect(result).toContain('Files over the line limit: 1');
       expect(result).not.toContain('### ⚠️ Files Exceed Line Limit');
       expect(result).not.toContain('| File Name | Lines | Limit | Status |');
     });
@@ -321,8 +321,8 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations);
 
-      expect(result).toContain('### 📊 Violations');
-      expect(result).toContain('Total additions exceed limit');
+      expect(result).toContain('### 📊 Limits exceeded');
+      expect(result).toContain('Counted additions exceed the limit');
     });
 
     it('should format file count violation', () => {
@@ -335,8 +335,8 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations);
 
-      expect(result).toContain('### 📊 Violations');
-      expect(result).toContain('File count exceeds limit');
+      expect(result).toContain('### 📊 Limits exceeded');
+      expect(result).toContain('The number of changed files exceeds the limit');
     });
 
     it('should format all violations combined', () => {
@@ -365,11 +365,11 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations);
 
-      expect(result).toContain('### 📊 Violations');
-      expect(result).toContain('1 file(s) exceed size limit');
-      expect(result).toContain('1 file(s) exceed line limit');
-      expect(result).toContain('Total additions exceed limit');
-      expect(result).toContain('File count exceeds limit');
+      expect(result).toContain('### 📊 Limits exceeded');
+      expect(result).toContain('Files over the size limit: 1');
+      expect(result).toContain('Files over the line limit: 1');
+      expect(result).toContain('Counted additions exceed the limit');
+      expect(result).toContain('The number of changed files exceeds the limit');
       expect(result).not.toContain('### 🚫 Large Files Detected');
       expect(result).not.toContain('### ⚠️ Files Exceed Line Limit');
     });
@@ -384,8 +384,8 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations, { includeHeader: false });
 
-      expect(result).not.toContain('### 📊 Violations');
-      expect(result).toContain('Total additions exceed limit');
+      expect(result).not.toContain('### 📊 Limits exceeded');
+      expect(result).toContain('Counted additions exceed the limit');
     });
   });
 

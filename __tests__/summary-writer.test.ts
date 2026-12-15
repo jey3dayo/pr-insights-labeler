@@ -108,7 +108,7 @@ describe('summary-writer', () => {
     expect(summaryMock.addRaw).toHaveBeenCalledTimes(1);
     const markdown = summaryMock.addRaw.mock.calls[0][0] as string;
     expect(markdown).toContain('# 📊 Custom Title');
-    expect(markdown).toContain('Files Analyzed');
+    expect(markdown).toContain('Files analyzed');
     expect(markdown).toContain('<details>');
     expect(markdown).toContain('### 🏷️');
     expect(markdown).toContain('size/large');

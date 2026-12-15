@@ -102,9 +102,8 @@ describe('ReportFormatter (label groups)', () => {
       const result = formatLabelFileGroups(reasoning, fileMetrics, 120);
 
       expect(result).toContain('size/large');
-      expect(result).toContain('Total Additions');
-      expect(result).toContain('excluding 120 lines from excluded files');
-      expect(result).toContain('500');
+      expect(result).toContain('Additions in analyzed files:** 500');
+      expect(result).toContain('Additions not counted (exclusions or analysis errors):** 120');
       expect(result).toContain('Analyzed Files');
       expect(result).toContain('src/index.ts');
       expect(result).toContain('+250');

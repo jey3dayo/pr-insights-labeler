@@ -114,7 +114,7 @@ describe('CommentManager (comment body details)', () => {
 
       const body = generateCommentBody(analysisResult);
 
-      expect(body).toContain('### 📊 File Analysis');
+      expect(body).toContain('### 📊 Files by size');
       expect(body).toContain('| File Name | Size | Lines | Changes | Status |');
       expect(body).toContain('src/file1.ts');
       expect(body).toContain('48.8 KB');
@@ -177,7 +177,7 @@ describe('CommentManager (comment body details)', () => {
 
       const body = generateCommentBody(analysisResult);
 
-      expect(body).toContain('✅ PR Size Check Passed');
+      expect(body).toContain('✅ PR check: no limit violations detected');
       expect(body).toContain('No files to display');
     });
 
@@ -203,7 +203,7 @@ describe('CommentManager (comment body details)', () => {
 
       const body = generateCommentBody(analysisResult);
 
-      expect(body).toContain('Files with errors: **2**');
+      expect(body).toContain('Files with analysis errors: **2**');
       expect(body).toContain('### ⚠️ Analysis Errors');
       expect(body).toContain('Some files could not be analyzed:');
     });

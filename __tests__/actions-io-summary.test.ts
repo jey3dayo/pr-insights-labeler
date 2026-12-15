@@ -105,8 +105,8 @@ describe('GitHub Actions I/O (summary)', () => {
 
       const markdown = mockSummary.addRaw.mock.calls[0][0];
       expect(markdown).toContain('# 📊 PR Metrics Overview');
-      expect(markdown).toContain('### 📈 Basic Metrics');
-      expect(markdown).toContain('Total Additions:');
+      expect(markdown).toContain('### 📈 Change breakdown');
+      expect(markdown).toContain('Additions counted toward the limit:');
     });
 
     it('should handle summary write errors gracefully', async () => {
@@ -214,7 +214,7 @@ describe('GitHub Actions I/O (summary)', () => {
 
       expect(result.isOk()).toBe(true);
       const markdown = mockSummary.addRaw.mock.calls[0][0];
-      expect(markdown).toContain('### 📊 Violations');
+      expect(markdown).toContain('### 📊 Limits exceeded');
       expect(markdown).not.toContain('### 🚫 Large Files Detected');
     });
   });

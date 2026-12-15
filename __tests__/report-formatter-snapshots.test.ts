@@ -138,8 +138,8 @@ describe('ReportFormatter (snapshots)', () => {
       const output2 = formatBasicMetrics(context.analysisResult.metrics);
 
       expect(output1).toBe(output2);
-      expect(output1).toContain('Total Additions');
-      expect(output1).not.toContain('合計追加行数');
+      expect(output1).toContain('Additions counted toward the limit');
+      expect(output1).not.toContain('判定対象の追加行数');
     });
 
     it('should detect regression in Japanese output', () => {
@@ -151,8 +151,8 @@ describe('ReportFormatter (snapshots)', () => {
       const output2 = formatBasicMetrics(context.analysisResult.metrics);
 
       expect(output1).toBe(output2);
-      expect(output1).toContain('総追加行数');
-      expect(output1).not.toContain('Total Additions');
+      expect(output1).toContain('判定対象の追加行数');
+      expect(output1).not.toContain('Additions counted toward the limit');
     });
   });
 
@@ -194,7 +194,7 @@ describe('ReportFormatter (snapshots)', () => {
 
       const result = formatFileAnalysis(violations, files, 10);
 
-      expect(result).toContain('### 📊 File Analysis');
+      expect(result).toContain('### 📊 Files by size');
       expect(result).toContain('src/index.ts');
       expect(result).toContain('18.9 KB');
       expect(result).toContain('501');
@@ -240,7 +240,7 @@ describe('ReportFormatter (snapshots)', () => {
       const result = formatFileAnalysis(violations, files, 10);
 
       expect(result).toContain('src/index.ts');
-      expect(result).toContain('⚠️ Line Exceed (500)');
+      expect(result).toContain('⚠️ Over line limit (500)');
       expect(result).toContain('src/utils.ts');
       expect(result).toContain('✅ OK');
     });
@@ -279,7 +279,7 @@ describe('ReportFormatter (snapshots)', () => {
       const result = formatFileAnalysis(violations, files, 10);
 
       expect(result).toContain('src/large.ts');
-      expect(result).toContain('🚫 Size Exceed (9.8 KB)');
+      expect(result).toContain('🚫 Over size limit (9.8 KB)');
       expect(result).toContain('src/small.ts');
       expect(result).toContain('✅ OK');
     });
@@ -317,8 +317,8 @@ describe('ReportFormatter (snapshots)', () => {
 
       const result = formatFileAnalysis(violations, files, 10);
 
-      expect(result).toContain('⚠️ Line Exceed (500)');
-      expect(result).not.toContain('Size Exceed');
+      expect(result).toContain('⚠️ Over line limit (500)');
+      expect(result).not.toContain('Over size limit');
     });
 
     it('should sort files by size descending', () => {
@@ -413,10 +413,10 @@ describe('ReportFormatter (snapshots)', () => {
 
       const result = formatFileAnalysis(violations, files, 10);
 
-      expect(result).toContain('### 📊 ファイル分析結果');
-      expect(result).toContain('⚠️ 行数超過 (500)');
-      expect(result).not.toContain('File Analysis');
-      expect(result).not.toContain('Line Exceed');
+      expect(result).toContain('### 📊 ファイル別の結果（サイズ順）');
+      expect(result).toContain('⚠️ 行数超過（上限 500 行）');
+      expect(result).not.toContain('Files by size');
+      expect(result).not.toContain('Over line limit');
 
       changeLanguage('en');
     });
