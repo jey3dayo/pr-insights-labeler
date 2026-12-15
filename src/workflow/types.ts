@@ -21,5 +21,6 @@ export interface AnalysisArtifacts {
   analysis: AnalysisResult;
   hasViolations: boolean;
   labelDecisions?: LabelDecisions;
+  addedLabels?: string[];
   directoryDecisions?: LabelDecision[];
 }

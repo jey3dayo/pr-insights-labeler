@@ -250,6 +250,7 @@ export function applyLabelsStage(
             }
           } else {
             const update = applyResult.value;
+            artifacts.addedLabels = update.added;
             logInfoI18n('labels.applied', { added: update.added.length, removed: update.removed.length });
             logInfoI18n('labels.apiCalls', { count: update.apiCalls });
           }

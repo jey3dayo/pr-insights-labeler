@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match English snapshot > applied-labels-en 1`] = `
-"### 🏷️ Applied Labels
+"### 🏷️ Current PR Labels (including pre-existing labels)
 
 - \`size/large\`
 - \`risk/medium\`
@@ -107,7 +107,7 @@ exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) >
 `;
 
 exports[`ReportFormatter (snapshots) > Summary Output Snapshots (Multilingual) > should match Japanese snapshot > applied-labels-ja 1`] = `
-"### 🏷️ 適用されたラベル
+"### 🏷️ 現在のPRラベル（既存のラベルを含む）
 
 - \`size/large\`
 - \`risk/medium\`

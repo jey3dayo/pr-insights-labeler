@@ -52,7 +52,7 @@ describe('ReportFormatter (label groups)', () => {
 
       const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
 
-      expect(result).toContain('### 🏷️ Applied Labels and Files');
+      expect(result).toContain('### 🏷️ Label Decisions and Files');
       expect(result).toContain('<details>');
       expect(result).toContain('category/tests');
       expect(result).toContain('1 file');
@@ -123,7 +123,7 @@ describe('ReportFormatter (label groups)', () => {
 
       const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
 
-      expect(result).toContain('### 🏷️ Applied Labels and Files');
+      expect(result).toContain('### 🏷️ Label Decisions and Files');
       expect(result).not.toContain('category/tests');
     });
 
@@ -139,7 +139,7 @@ describe('ReportFormatter (label groups)', () => {
 
       const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
 
-      expect(result).toContain('### 🏷️ Applied Labels and Files');
+      expect(result).toContain('### 🏷️ Label Decisions and Files');
       expect(result).not.toContain('category/tests');
     });
 
@@ -190,7 +190,7 @@ describe('ReportFormatter (label groups)', () => {
 
       const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
 
-      expect(result).toContain('適用されたラベルとファイル');
+      expect(result).toContain('付与予定（適用結果は未確認）');
       expect(result).toContain('category/tests');
       expect(result).toContain('`__tests__/test.ts`');
 
