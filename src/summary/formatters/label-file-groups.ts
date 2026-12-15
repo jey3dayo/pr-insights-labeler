@@ -113,9 +113,9 @@ function formatSizeLabel(
 
   let output = openDetails(heading);
 
-  output += `**${t('summary', 'labelFileGroups.totalAdditions')}:** ${totalAdditions} lines`;
+  output += `**${t('summary', 'labelFileGroups.totalAdditions')}:** ${totalAdditions}`;
   if (excludedAdditions > 0) {
-    output += ` (excluding ${excludedAdditions} lines from excluded files)`;
+    output += `\n\n**${t('summary', 'basicMetrics.excludedAdditions')}:** ${excludedAdditions}`;
   }
   output += '\n\n';
 

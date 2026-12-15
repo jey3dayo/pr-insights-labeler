@@ -69,8 +69,8 @@ function renderBasicMetrics(metrics: AnalysisResult['metrics'], options: RenderB
 export function formatBasicMetrics(metrics: AnalysisResult['metrics'], options?: FormatBasicMetricsOptions): string {
   return renderBasicMetrics(metrics, {
     ...options,
-    totalFilesLine: {
-      label: options?.filesAnalyzedLabel ?? t('summary', 'basicMetrics.totalFiles'),
+    filesAnalyzedLine: {
+      label: options?.filesAnalyzedLabel ?? t('summary', 'basicMetrics.filesAnalyzed'),
       value: metrics.filesAnalyzed.length,
     },
   });

@@ -91,7 +91,7 @@ describe('i18n Core Functions', () => {
 
     it('should translate basic keys in English', () => {
       const result = t('summary', 'basicMetrics.title');
-      expect(result).toBe('Basic Metrics');
+      expect(result).toBe('Change breakdown');
     });
 
     it('should handle nested keys', () => {
@@ -102,7 +102,7 @@ describe('i18n Core Functions', () => {
     it('should support interpolation', () => {
       const result = t('summary', 'violations.filesExceedSize', { count: 5 });
       expect(result).toContain('5');
-      expect(result).toContain('file(s) exceed size limit');
+      expect(result).toContain('Files over the size limit:');
     });
 
     it('should return fallback for invalid keys', () => {

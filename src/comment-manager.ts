@@ -33,11 +33,12 @@ export const COMMENT_SIGNATURE = '<!-- pr-labeler -->';
 export function generateCommentBody(analysisResult: AnalysisResult, gateFailures: readonly GateFailure[] = []): string {
   const { metrics, violations } = analysisResult;
 
+  const exceeded = hasViolations(violations);
   let body = '';
 
   if (gateFailures.length > 0) {
     body += `## 🚫 ${t('common', 'comment.headerFailed')}\n\n`;
-  } else if (hasViolations(violations)) {
+  } else if (exceeded) {
     body += `## 📊 ${t('common', 'comment.headerViolation')}\n\n`;
   } else {
     body += `## ✅ ${t('common', 'comment.headerPassed')}\n\n`;
@@ -45,16 +46,17 @@ export function generateCommentBody(analysisResult: AnalysisResult, gateFailures
 
   body += formatGateFailures(gateFailures);
 
-  const metricsSection = formatBasicMetrics(metrics, { includeTimestamp: false });
-  body += metricsSection;
+  if (exceeded) {
+    body += formatViolations(violations, { includeHeader: gateFailures.length > 0 });
+    body += formatImprovementActions(violations);
+  }
 
-  body += formatViolations(violations);
+  body += formatBasicMetrics(metrics, { includeTimestamp: false });
 
   if (metrics.filesAnalyzed.length > 0) {
     body += formatFileAnalysis(violations, metrics.filesAnalyzed, 10);
   }
 
-  body += formatImprovementActions(violations);
   body += formatBestPractices(violations, metrics);
 
   if (metrics.filesWithErrors.length > 0) {

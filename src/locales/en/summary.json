@@ -14,26 +14,26 @@
     "message": "Analysis skipped as this PR is in draft status."
   },
   "basicMetrics": {
-    "title": "Basic Metrics",
-    "totalAdditions": "Total Additions",
-    "excludedAdditions": "Excluded Additions",
-    "totalFiles": "Total Files Changed",
-    "filesAnalyzed": "Files Analyzed",
-    "excludedFiles": "Excluded from Analysis",
-    "excludedFilesDetail": "Excluded from Analysis ({{count}})",
+    "title": "Change breakdown",
+    "totalAdditions": "Additions counted toward the limit",
+    "excludedAdditions": "Additions not counted (exclusions or analysis errors)",
+    "totalFiles": "Files changed",
+    "filesAnalyzed": "Files analyzed",
+    "excludedFiles": "Files matching exclusion patterns",
+    "excludedFilesDetail": "Files matching exclusion patterns ({{count}})",
     "binaryFilesSkipped": "Binary files skipped",
-    "filesWithErrors": "Files with errors",
-    "filesSkippedByLimit": "Skipped due to file count limit",
-    "analysisTime": "Analysis Time"
+    "filesWithErrors": "Files with analysis errors",
+    "filesSkippedByLimit": "Files skipped at the file limit (additions still counted)",
+    "analysisTime": "Analysis time"
   },
   "violations": {
     "title": "Violations",
-    "sizeSummary": "Violations",
-    "allWithinLimits": "All files are within size limits",
-    "filesExceedSize": "{{count}} file(s) exceed size limit",
-    "filesExceedLines": "{{count}} file(s) exceed line limit",
-    "totalAdditionsExceed": "Total additions exceed limit",
-    "fileCountExceed": "File count exceeds limit",
+    "sizeSummary": "Limits exceeded",
+    "allWithinLimits": "No limits exceeded",
+    "filesExceedSize": "Files over the size limit: {{count}}",
+    "filesExceedLines": "Files over the line limit: {{count}}",
+    "totalAdditionsExceed": "Counted additions exceed the limit",
+    "fileCountExceed": "The number of changed files exceeds the limit",
     "largeFilesDetected": "Large Files Detected",
     "filesExceedLineLimit": "Files Exceed Line Limit",
     "statusCritical": "Critical",
@@ -61,10 +61,10 @@
     "noFiles": "No files to display"
   },
   "fileAnalysis": {
-    "title": "File Analysis",
+    "title": "Files by size",
     "status": {
-      "lineExceed": "Line Exceed ({{limit}})",
-      "sizeExceed": "Size Exceed ({{limit}})",
+      "lineExceed": "Over line limit ({{limit}})",
+      "sizeExceed": "Over size limit ({{limit}})",
       "ok": "OK"
     }
   },
@@ -79,65 +79,25 @@
     "unconfirmed": "Planned · application unconfirmed",
     "reason": "Reason",
     "affectedFiles": "Affected Files",
-    "totalAdditions": "Total Additions",
+    "totalAdditions": "Additions in analyzed files",
     "analyzedFiles": "Analyzed Files"
   },
   "improvementActions": {
-    "title": "Improvement Actions",
-    "intro": "Here are some ways to reduce your PR size:",
-    "splitting": {
-      "title": "PR Splitting Strategies",
-      "byFeature": "Split by feature: Create separate PRs for independent features",
-      "byFileGroups": "Split by file groups: Group related files and merge incrementally",
-      "separateRefactoring": "Separate refactoring and new features: Keep code improvements and new functionality in different PRs"
-    },
-    "refactoring": {
-      "title": "Large File Refactoring",
-      "splitFunctions": "Split functions or classes into multiple files",
-      "extractCommon": "Extract common logic into separate modules",
-      "organizeByLayer": "Organize files by layer (utils, services, components)"
-    },
-    "generated": {
-      "title": "Handling Generated/Lock Files",
-      "excludeLock": "Lock files (package-lock.json, yarn.lock, etc.) are excluded from analysis by the default patterns",
-      "manageArtifacts": "Manage build artifacts (dist/, build/) with `.gitignore`",
-      "separateGenerated": "Consider updating auto-generated code in separate PRs"
-    },
+    "title": "Suggested next steps",
+    "file": "Move self-contained logic or data into separate files by responsibility.",
+    "pr": "Move unrelated features or refactoring to a separate PR.",
     "excludeConfig": {
-      "title": "Excluding Files from Analysis",
-      "intro": "If generated or non-reviewable files are causing the limit violations, you can exclude them from analysis with the `additional_exclude_patterns` workflow input:",
-      "note": "Default exclude patterns (lock files, node_modules, dist, etc.) are applied when `use_default_excludes: \"true\"` (the default)."
+      "title": "Example: exclude generated files",
+      "intro": "Use `additional_exclude_patterns` only for generated files that do not need review.",
+      "note": "With `use_default_excludes: \"true\"` (the default), the action also skips lock files, `node_modules`, and `dist`, among others."
     }
   },
   "bestPractices": {
-    "title": "Best Practices",
-    "expandHint": "Click to expand",
-    "keepSmall": "Keep PRs small and focused",
-    "splitLogical": "Split large changes into logical commits",
-    "documentChanges": "Document significant changes in commit messages",
-    "reviewBefore": "Review your own code before requesting review",
-    "prSize": {
-      "title": "Recommended PR Size",
-      "recommended": "Recommended: Under 400 lines",
-      "recommendedTime": "Review time: 15-30 minutes",
-      "recommendedBugRate": "Bug detection rate: High",
-      "acceptable": "Acceptable: 400-1000 lines",
-      "acceptableTime": "Review time: 1-2 hours",
-      "acceptableAdvice": "Incremental review recommended",
-      "avoid": "Avoid: Over 1000 lines",
-      "avoidEfficiency": "Review efficiency significantly decreases",
-      "avoidRisk": "Higher risk of missing bugs"
-    },
-    "fileSize": {
-      "title": "File Size Guidelines",
-      "under500": "Aim for under 500 lines per file",
-      "under300": "For complex files, under 300 lines is ideal"
-    },
-    "reviewTips": {
-      "title": "Review Efficiency Tips",
-      "smallerFaster": "Smaller PRs merge faster and reduce CI/CD load",
-      "largeMultiple": "Large PRs tend to require multiple review rounds",
-      "groupRelated": "Group related changes together to minimize context switching"
-    }
+    "title": "How to review these findings",
+    "file": "Line and size limits apply to the entire file after the change, not just the diff.",
+    "additions": "Additions in excluded files and files that could not be analyzed do not count toward the limit.",
+    "fileCount": "The file count includes changed files before exclusions are applied.",
+    "review": "When splitting a change, keep its tests with the code they cover.",
+    "generated": "For generated files, check the source and output before deciding whether to exclude them."
   }
 }

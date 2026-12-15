@@ -14,26 +14,26 @@
     "message": "Draft PRのため分析をスキップしました。"
   },
   "basicMetrics": {
-    "title": "基本メトリクス",
-    "totalAdditions": "総追加行数",
-    "excludedAdditions": "除外ファイルの追加行数",
+    "title": "集計結果",
+    "totalAdditions": "判定対象の追加行数",
+    "excludedAdditions": "判定対象外の追加行数（除外設定・解析エラー）",
     "totalFiles": "変更ファイル数",
-    "filesAnalyzed": "解析対象ファイル数",
-    "excludedFiles": "分析除外ファイル数",
-    "excludedFilesDetail": "分析除外ファイル ({{count}})",
-    "binaryFilesSkipped": "バイナリファイルをスキップ",
-    "filesWithErrors": "エラーのあるファイル",
-    "filesSkippedByLimit": "ファイル数上限によりスキップ",
-    "analysisTime": "分析時刻"
+    "filesAnalyzed": "解析済みファイル数",
+    "excludedFiles": "除外設定に一致したファイル数",
+    "excludedFilesDetail": "除外設定に一致したファイル（{{count}}件）",
+    "binaryFilesSkipped": "スキップしたバイナリファイル数",
+    "filesWithErrors": "解析に失敗したファイル数",
+    "filesSkippedByLimit": "件数上限で解析を省略したファイル数（追加行は集計）",
+    "analysisTime": "解析時刻"
   },
   "violations": {
     "title": "違反",
-    "sizeSummary": "違反",
-    "allWithinLimits": "すべてのファイルがサイズ制限内です",
-    "filesExceedSize": "{{count}}個のファイルがサイズ制限を超過",
-    "filesExceedLines": "{{count}}個のファイルが行数制限を超過",
-    "totalAdditionsExceed": "総追加行数が制限を超過",
-    "fileCountExceed": "ファイル数が制限を超過",
+    "sizeSummary": "上限を超えた項目",
+    "allWithinLimits": "上限の超過は検出されませんでした。",
+    "filesExceedSize": "サイズ上限を超えたファイル：{{count}}件",
+    "filesExceedLines": "行数上限を超えたファイル：{{count}}件",
+    "totalAdditionsExceed": "判定対象の追加行数が上限を超えています",
+    "fileCountExceed": "変更ファイル数が上限を超えています",
     "largeFilesDetected": "大規模ファイルを検出",
     "filesExceedLineLimit": "行数制限超過ファイル",
     "statusCritical": "クリティカル",
@@ -61,10 +61,10 @@
     "noFiles": "表示するファイルがありません"
   },
   "fileAnalysis": {
-    "title": "ファイル分析結果",
+    "title": "ファイル別の結果（サイズ順）",
     "status": {
-      "lineExceed": "行数超過 ({{limit}})",
-      "sizeExceed": "サイズ超過 ({{limit}})",
+      "lineExceed": "行数超過（上限 {{limit}} 行）",
+      "sizeExceed": "サイズ超過（上限 {{limit}}）",
       "ok": "OK"
     }
   },
@@ -79,65 +79,25 @@
     "unconfirmed": "付与予定（適用結果は未確認）",
     "reason": "理由",
     "affectedFiles": "影響を受けたファイル",
-    "totalAdditions": "総追加行数",
-    "analyzedFiles": "解析対象ファイル"
+    "totalAdditions": "解析済みファイルの追加行数",
+    "analyzedFiles": "解析済みファイル"
   },
   "improvementActions": {
-    "title": "改善アクション",
-    "intro": "PRサイズを削減する方法をいくつか紹介します：",
-    "splitting": {
-      "title": "PR分割戦略",
-      "byFeature": "機能別に分割: 独立した機能ごとに別々のPRを作成",
-      "byFileGroups": "ファイルグループ別に分割: 関連ファイルをグループ化して段階的にマージ",
-      "separateRefactoring": "リファクタリングと新機能を分離: コード改善と新機能を別々のPRに分ける"
-    },
-    "refactoring": {
-      "title": "大規模ファイルのリファクタリング",
-      "splitFunctions": "関数やクラスを複数のファイルに分割",
-      "extractCommon": "共通ロジックを別モジュールに抽出",
-      "organizeByLayer": "レイヤー別にファイルを整理（utils、services、components）"
-    },
-    "generated": {
-      "title": "生成ファイル/ロックファイルの扱い",
-      "excludeLock": "ロックファイル（package-lock.json、yarn.lock など）はデフォルトの除外パターンで分析対象外",
-      "manageArtifacts": "`.gitignore`でビルド成果物（dist/、build/）を管理",
-      "separateGenerated": "自動生成コードの更新は別PRで行うことを検討"
-    },
+    "title": "対応のヒント",
+    "file": "ファイル内で独立している処理やデータを、役割ごとに別ファイルに切り出してください。",
+    "pr": "独立した機能やリファクタリングを別のPRに分けてください。",
     "excludeConfig": {
-      "title": "分析対象からの除外設定",
-      "intro": "自動生成ファイルなどレビュー対象外のファイルが制限超過の原因の場合は、ワークフローの`additional_exclude_patterns`入力で分析対象から除外できます：",
-      "note": "ロックファイルや node_modules、dist などのデフォルト除外パターンは`use_default_excludes: \"true\"`（既定値）のとき適用されます。"
+      "title": "生成ファイルを除外する場合の設定例",
+      "intro": "レビューが不要な生成物だけを `additional_exclude_patterns` に指定します。",
+      "note": "`use_default_excludes: \"true\"`（既定）では、ロックファイルや `node_modules`、`dist` なども除外されます。"
     }
   },
   "bestPractices": {
-    "title": "ベストプラクティス",
-    "expandHint": "クリックして展開",
-    "keepSmall": "PRは小さく、焦点を絞った内容に保つ",
-    "splitLogical": "大きな変更を論理的なコミットに分割する",
-    "documentChanges": "重要な変更をコミットメッセージに記録する",
-    "reviewBefore": "レビューを依頼する前に自分でコードをレビューする",
-    "prSize": {
-      "title": "推奨PRサイズ",
-      "recommended": "推奨: 400行未満",
-      "recommendedTime": "レビュー時間: 15-30分",
-      "recommendedBugRate": "バグ検出率: 高",
-      "acceptable": "許容範囲: 400-1000行",
-      "acceptableTime": "レビュー時間: 1-2時間",
-      "acceptableAdvice": "段階的なレビューを推奨",
-      "avoid": "避けるべき: 1000行超",
-      "avoidEfficiency": "レビュー効率が大幅に低下",
-      "avoidRisk": "バグ見逃しのリスクが高まる"
-    },
-    "fileSize": {
-      "title": "ファイルサイズガイドライン",
-      "under500": "1ファイルあたり500行未満を目指す",
-      "under300": "複雑なファイルの場合、300行未満が理想的"
-    },
-    "reviewTips": {
-      "title": "レビュー効率向上のヒント",
-      "smallerFaster": "小さなPRはマージが早く、CI/CD負荷も軽減",
-      "largeMultiple": "大きなPRは複数回のレビューが必要になりがち",
-      "groupRelated": "関連する変更をまとめてコンテキスト切り替えを最小化"
-    }
+    "title": "判定基準と見直しのポイント",
+    "file": "行数とサイズは差分ではなく、変更後のファイル全体で判定します。",
+    "additions": "除外設定に一致したファイルと解析に失敗したファイルの追加行は、判定対象に含めません。",
+    "fileCount": "変更ファイル数は、除外設定を適用する前に数えます。",
+    "review": "分割する場合も、実装と対応するテストは一緒にレビューできるようにします。",
+    "generated": "生成物が含まれている場合は、生成元と出力を確認してから除外の要否を判断してください。"
   }
 }

@@ -376,7 +376,7 @@ describe('Integration Tests', () => {
         '`fail_on_large_files` — A file measures 49 bytes (limit: 20).',
         '`fail_on_large_files` — A file has at least 2 lines (limit: 1).',
         '`fail_on_too_many_files` — Changed file count is 2 (limit: 1).',
-        '`fail_on_pr_size` — Added line count is 150 (limit: 100).',
+        '`fail_on_pr_size` — Additions counted toward the limit: 150 (limit: 100).',
       ]) {
         expect(markdown).toContain(reason);
         expect(mockOctokit.rest.issues.createComment).toHaveBeenCalledWith(
