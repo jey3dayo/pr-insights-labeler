@@ -38,6 +38,7 @@ export interface SummaryWriteOptions {
   disabledFeatures?: string[];
   title?: string;
   appliedLabels?: string[] | undefined;
+  addedLabels?: readonly string[];
   reasoning?: import('../labeler-types').LabelReasoning[];
 }
 
@@ -73,6 +74,7 @@ function buildSummaryMarkdown(analysis: AnalysisResult, options?: SummaryWriteOp
           options.reasoning,
           analysis.metrics.filesAnalyzed,
           analysis.metrics.excludedAdditions,
+          options.addedLabels,
         );
         if (labelFileGroupsSection) {
           markdown += labelFileGroupsSection;

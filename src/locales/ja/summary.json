@@ -69,11 +69,14 @@
     }
   },
   "labels": {
-    "applied": "適用されたラベル",
-    "noLabels": "ラベルは適用されていません"
+    "applied": "現在のPRラベル（既存のラベルを含む）",
+    "noLabels": "このPRにラベルはありません。"
   },
   "labelFileGroups": {
-    "title": "適用されたラベルとファイル",
+    "title": "ラベルの判定結果とファイル",
+    "added": "このステップで付与済み",
+    "unchanged": "このステップでの新規付与なし",
+    "unconfirmed": "付与予定（適用結果は未確認）",
     "reason": "理由",
     "affectedFiles": "影響を受けたファイル",
     "totalAdditions": "総追加行数",

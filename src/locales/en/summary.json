@@ -69,11 +69,14 @@
     }
   },
   "labels": {
-    "applied": "Applied Labels",
-    "noLabels": "No labels applied"
+    "applied": "Current PR Labels (including pre-existing labels)",
+    "noLabels": "This PR has no labels."
   },
   "labelFileGroups": {
-    "title": "Applied Labels and Files",
+    "title": "Label Decisions and Files",
+    "added": "Added in this step",
+    "unchanged": "Not newly added in this step",
+    "unconfirmed": "Planned · application unconfirmed",
     "reason": "Reason",
     "affectedFiles": "Affected Files",
     "totalAdditions": "Total Additions",

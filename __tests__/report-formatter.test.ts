@@ -233,7 +233,7 @@ describe('ReportFormatter', () => {
     it('should show no labels message when array is empty', () => {
       const result = formatAppliedLabels([]);
 
-      expect(result).toContain('No labels applied');
+      expect(result).toContain('This PR has no labels.');
     });
 
     it('should render nothing when labels are undefined', () => {

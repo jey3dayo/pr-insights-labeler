@@ -86,6 +86,7 @@ export function finalizeAction(
             gateFailures: failures,
             disabledFeatures,
             appliedLabels,
+            ...(artifacts.addedLabels ? { addedLabels: artifacts.addedLabels } : {}),
             ...(dryRun ? { dryRun: { directoryLabels: artifacts.directoryDecisions ?? [] } } : {}),
             ...(labelDecisions?.reasoning ? { reasoning: labelDecisions.reasoning } : {}),
             ...(labelerConfig.summary?.title ? { title: labelerConfig.summary.title } : {}),

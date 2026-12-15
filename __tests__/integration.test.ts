@@ -256,7 +256,7 @@ describe('Integration Tests', () => {
         }
         const markdown = summary.mock.calls.flat().join('');
         expect(markdown).toContain(language === 'ja' ? 'ドライラン' : 'Dry run');
-        expect(markdown).not.toContain('Applied Labels');
+        expect(markdown).not.toContain(language === 'ja' ? 'このステップで付与済み' : 'Added in this step');
         expect(markdown).toContain('size/small');
         expect(markdown).not.toContain('category/security');
         expect(markdown).toContain(language === 'ja' ? '追加行数 (50)' : 'additions (50)');
@@ -449,6 +449,35 @@ describe('Integration Tests', () => {
 
       expect(core.setFailed).not.toHaveBeenCalled();
       expect(issues.removeLabel.mock.calls.map(([params]) => params.name).sort()).toEqual(staleLabels.sort());
+    });
+
+    it.each([false, true])('reports confirmed additions separately from planned labels (denied: %s)', async denied => {
+      inputOverrides = { risk_enabled: 'false', comment_on_pr: 'never', language: 'en' };
+      fs.writeFileSync(path.join(fixtureDir, 'README.md'), '# Guide\n');
+      mockListFilesSinglePage([
+        { filename: 'README.md', additions: 50, deletions: 0, changes: 50, status: 'modified' },
+      ]);
+      const issues = mockOctokit.rest.issues;
+      issues.listLabelsOnIssue.mockResolvedValue({ data: [{ name: 'size/small' }] });
+      if (denied) {
+        issues.addLabels.mockRejectedValueOnce({ status: 403 });
+      } else {
+        issues.addLabels.mockResolvedValueOnce({ data: [] });
+      }
+      const summary = vi.spyOn(core.summary, 'addRaw');
+
+      await run();
+
+      const markdown = summary.mock.calls.flat().join('');
+      expect(markdown).toContain(
+        denied ? 'application unconfirmed' : 'category/documentation</strong> · Added in this step',
+      );
+      expect(markdown).not.toContain('size/small</strong> · Added in this step');
+      if (denied) {
+        expect(markdown).not.toContain('Added in this step');
+      } else {
+        expect(markdown).toContain('size/small</strong> · Not newly added in this step');
+      }
     });
 
     it('should not duplicate labels', async () => {

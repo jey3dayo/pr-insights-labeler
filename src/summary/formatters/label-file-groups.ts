@@ -7,6 +7,7 @@ export function formatLabelFileGroups(
   reasoning: LabelReasoning[],
   fileMetrics: FileMetrics[],
   excludedAdditions: number,
+  addedLabels?: readonly string[],
 ): string {
   if (reasoning.length === 0) {
     return '';
@@ -15,22 +16,31 @@ export function formatLabelFileGroups(
   let output = `### 🏷️ ${t('summary', 'labelFileGroups.title')}\n\n`;
 
   const categoryGroups = groupByCategory(reasoning);
+  const labelHeading = ({ label }: LabelReasoning): string => {
+    const status =
+      addedLabels === undefined
+        ? t('summary', 'labelFileGroups.unconfirmed')
+        : addedLabels.includes(label)
+          ? t('summary', 'labelFileGroups.added')
+          : t('summary', 'labelFileGroups.unchanged');
+    return `<strong>${escapeMarkdown(label)}</strong> · ${status}`;
+  };
 
   if (categoryGroups.category.length > 0) {
     for (const item of categoryGroups.category) {
-      output += formatCategoryLabel(item);
+      output += formatCategoryLabel(item, labelHeading(item));
     }
   }
 
   if (categoryGroups.risk.length > 0) {
     for (const item of categoryGroups.risk) {
-      output += formatRiskLabel(item);
+      output += formatRiskLabel(item, labelHeading(item));
     }
   }
 
   if (categoryGroups.size.length > 0) {
     for (const item of categoryGroups.size) {
-      output += formatSizeLabel(item, fileMetrics, excludedAdditions);
+      output += formatSizeLabel(item, labelHeading(item), fileMetrics, excludedAdditions);
     }
   }
 
@@ -61,15 +71,13 @@ function groupByCategory(reasoning: LabelReasoning[]): {
   return groups;
 }
 
-function formatCategoryLabel(item: LabelReasoning): string {
+function formatCategoryLabel(item: LabelReasoning, heading: string): string {
   const files = item.matchedFiles || [];
   if (files.length === 0) {
     return '';
   }
 
-  let output = openDetails(
-    `<strong>${escapeMarkdown(item.label)}</strong> (${files.length} ${files.length === 1 ? 'file' : 'files'})`,
-  );
+  let output = openDetails(`${heading} (${files.length} ${files.length === 1 ? 'file' : 'files'})`);
 
   for (const file of files) {
     output += `- \`${file}\`\n`;
@@ -79,10 +87,10 @@ function formatCategoryLabel(item: LabelReasoning): string {
   return output;
 }
 
-function formatRiskLabel(item: LabelReasoning): string {
+function formatRiskLabel(item: LabelReasoning, heading: string): string {
   const files = item.matchedFiles || [];
 
-  let output = openDetails(`<strong>${escapeMarkdown(item.label)}</strong>`);
+  let output = openDetails(heading);
   output += `**${t('summary', 'labelFileGroups.reason')}:** ${escapeMarkdown(item.reason)}\n\n`;
 
   if (files.length > 0) {
@@ -94,11 +102,16 @@ function formatRiskLabel(item: LabelReasoning): string {
   return output + closeDetails();
 }
 
-function formatSizeLabel(item: LabelReasoning, fileMetrics: FileMetrics[], excludedAdditions: number): string {
+function formatSizeLabel(
+  item: LabelReasoning,
+  heading: string,
+  fileMetrics: FileMetrics[],
+  excludedAdditions: number,
+): string {
   const files = item.matchedFiles || [];
   const totalAdditions = fileMetrics.reduce((sum, f) => sum + f.additions, 0);
 
-  let output = openDetails(`<strong>${escapeMarkdown(item.label)}</strong>`);
+  let output = openDetails(heading);
 
   output += `**${t('summary', 'labelFileGroups.totalAdditions')}:** ${totalAdditions} lines`;
   if (excludedAdditions > 0) {
