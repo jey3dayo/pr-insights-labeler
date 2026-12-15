@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { DEFAULT_CATEGORIES } from '../src/configs/categories';
 import {
   changeLanguage,
   getCurrentLanguage,
@@ -172,6 +173,19 @@ describe('i18n Core Functions', () => {
 
       const result = getLabelDisplayName('category/custom', [category]);
       expect(result).toBe('category/custom');
+    });
+
+    it.each([
+      ['category/feature', 'Feature', '新機能'],
+      ['category/infrastructure', 'Infrastructure', 'インフラ'],
+      ['category/security', 'Security', 'セキュリティ'],
+    ])('keeps the default names and custom-label fallback for %s', (label, en, ja) => {
+      expect(getLabelDisplayName(label, DEFAULT_CATEGORIES)).toBe(en);
+      expect(getLabelDisplayName(label, [{ label }])).toBe(label);
+
+      changeLanguage('ja');
+      expect(getLabelDisplayName(label, DEFAULT_CATEGORIES)).toBe(ja);
+      expect(getLabelDisplayName(label, [{ label }])).toBe(label);
     });
 
     it('should handle empty categories array', () => {
