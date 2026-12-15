@@ -1,3 +1,5 @@
+import commonEn from '../locales/en/common.json';
+import commonJa from '../locales/ja/common.json';
 import type { CategoryConfig } from '../types/config.js';
 
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
@@ -83,8 +85,8 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
     patterns: ['src/features/**', 'features/**', 'src/components/**'],
     exclude: ['**/*.test.*', '**/*.spec.*', '**/__tests__/**'],
     display_name: {
-      en: 'Feature',
-      ja: '新機能',
+      en: commonEn.defaultCategoryDisplayNames.feature,
+      ja: commonJa.defaultCategoryDisplayNames.feature,
     },
   },
   {
@@ -102,8 +104,8 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
       'ansible/**',
     ],
     display_name: {
-      en: 'Infrastructure',
-      ja: 'インフラ',
+      en: commonEn.defaultCategoryDisplayNames.infrastructure,
+      ja: commonJa.defaultCategoryDisplayNames.infrastructure,
     },
   },
   {
@@ -119,8 +121,8 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
       'secrets/**',
     ],
     display_name: {
-      en: 'Security',
-      ja: 'セキュリティ',
+      en: commonEn.defaultCategoryDisplayNames.security,
+      ja: commonJa.defaultCategoryDisplayNames.security,
     },
   },
 ];

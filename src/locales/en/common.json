@@ -16,5 +16,10 @@
     "additions": "Additions counted toward the limit: {{actual}} (limit: {{limit}}).",
     "prSize": "PR size category is {{size}} (failure threshold: {{threshold}} or larger).",
     "labelPresent": "The PR has the configured label “{{label}}”."
+  },
+  "defaultCategoryDisplayNames": {
+    "feature": "Feature",
+    "infrastructure": "Infrastructure",
+    "security": "Security"
   }
 }
