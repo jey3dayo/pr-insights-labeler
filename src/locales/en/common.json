@@ -1,7 +1,7 @@
 {
   "comment": {
     "headerViolation": "PR check: limits exceeded",
-    "headerPassed": "PR check: no limits exceeded",
+    "headerPassed": "PR check: no limit violations detected",
     "headerFailed": "PR check failed",
     "analysisErrors": "Analysis Errors",
     "filesNotAnalyzed": "Some files could not be analyzed:",

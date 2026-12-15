@@ -1,7 +1,7 @@
 {
   "comment": {
     "headerViolation": "PRチェック：上限を超えた項目があります",
-    "headerPassed": "PRチェック：上限の超過はありません",
+    "headerPassed": "PRチェック：上限超過は検出されませんでした",
     "headerFailed": "PRチェック：失敗条件に該当しました",
     "analysisErrors": "解析エラー",
     "filesNotAnalyzed": "次のファイルを解析できませんでした。",

@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`CommentManager > generateCommentBody > snapshot tests (for refactoring safety) > should match snapshot: large PR with many files 1`] = `
-"## ✅ PR check: no limits exceeded
+"## ✅ PR check: no limit violations detected
 
 ### 📈 Change breakdown
 
@@ -27,7 +27,7 @@ exports[`CommentManager > generateCommentBody > snapshot tests (for refactoring 
 `;
 
 exports[`CommentManager > generateCommentBody > snapshot tests (for refactoring safety) > should match snapshot: no violations 1`] = `
-"## ✅ PR check: no limits exceeded
+"## ✅ PR check: no limit violations detected
 
 ### 📈 Change breakdown
 
@@ -43,7 +43,7 @@ exports[`CommentManager > generateCommentBody > snapshot tests (for refactoring 
 `;
 
 exports[`CommentManager > generateCommentBody > snapshot tests (for refactoring safety) > should match snapshot: with errors 1`] = `
-"## ✅ PR check: no limits exceeded
+"## ✅ PR check: no limit violations detected
 
 ### 📈 Change breakdown
 

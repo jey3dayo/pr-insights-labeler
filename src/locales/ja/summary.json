@@ -29,7 +29,7 @@
   "violations": {
     "title": "違反",
     "sizeSummary": "上限を超えた項目",
-    "allWithinLimits": "上限の超過は検出されませんでした。",
+    "allWithinLimits": "上限超過は検出されませんでした。",
     "filesExceedSize": "サイズ上限を超えたファイル：{{count}}件",
     "filesExceedLines": "行数上限を超えたファイル：{{count}}件",
     "totalAdditionsExceed": "判定対象の追加行数が上限を超えています",

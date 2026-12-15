@@ -252,7 +252,7 @@ describe('ReportFormatter', () => {
 
       const result = formatViolations(violations, { includeHeader: true });
 
-      expect(result).toContain('**No limits exceeded** ✅');
+      expect(result).toContain('**No limit violations detected** ✅');
       expect(result).not.toContain('Violations');
     });
 

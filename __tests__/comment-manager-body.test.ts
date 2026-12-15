@@ -177,7 +177,7 @@ describe('CommentManager (comment body details)', () => {
 
       const body = generateCommentBody(analysisResult);
 
-      expect(body).toContain('✅ PR check: no limits exceeded');
+      expect(body).toContain('✅ PR check: no limit violations detected');
       expect(body).toContain('No files to display');
     });
 

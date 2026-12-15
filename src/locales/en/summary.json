@@ -29,7 +29,7 @@
   "violations": {
     "title": "Violations",
     "sizeSummary": "Limits exceeded",
-    "allWithinLimits": "No limits exceeded",
+    "allWithinLimits": "No limit violations detected",
     "filesExceedSize": "Files over the size limit: {{count}}",
     "filesExceedLines": "Files over the line limit: {{count}}",
     "totalAdditionsExceed": "Counted additions exceed the limit",
