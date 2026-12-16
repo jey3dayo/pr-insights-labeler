@@ -173,25 +173,33 @@ describe('DiffStrategy', () => {
       }
     });
 
-    it('should filter out removed files', async () => {
-      const gitOutput = `100\t0\tsrc/added.ts
-50\t10\tsrc/modified.ts
-0\t100\tsrc/removed.ts
-10\t0\tsrc/renamed.ts`;
-
-      mockExecAsync.mockResolvedValue({
-        stdout: gitOutput,
+    it('should count the same changed paths with local git and the GitHub API', async () => {
+      mockExecAsync.mockResolvedValueOnce({
+        stdout: `-\t-\tassets/logo.png
+0\t100\tsrc/trimmed.ts
+0\t0\tsrc/{old.ts => renamed.ts}
+-\t-\told.png => new.png`,
         stderr: '',
       });
+      mockExecAsync.mockRejectedValueOnce(new Error('Git not available'));
 
-      const result = await getDiffFiles(context, 'test-token');
+      const expectedFiles = [
+        { filename: 'assets/logo.png', additions: 0, deletions: 0, status: 'modified' },
+        { filename: 'src/trimmed.ts', additions: 0, deletions: 100, status: 'modified' },
+        { filename: 'src/renamed.ts', additions: 0, deletions: 0, status: 'renamed' },
+        { filename: 'new.png', additions: 0, deletions: 0, status: 'renamed' },
+      ];
+      mockListFiles
+        .mockResolvedValueOnce({
+          data: [...expectedFiles, { filename: 'src/removed.ts', additions: 0, deletions: 100, status: 'removed' }],
+        })
+        .mockResolvedValueOnce({ data: [] });
 
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        expect(result.value.files).toHaveLength(3);
-        const filenames = result.value.files.map(f => f.filename);
-        expect(filenames).not.toContain('src/removed.ts');
-      }
+      const local = await getDiffFiles(context, 'test-token');
+      const api = await getDiffFiles(context, 'test-token');
+
+      expect(local._unsafeUnwrap()).toEqual({ strategy: 'local-git', files: expectedFiles });
+      expect(api._unsafeUnwrap()).toEqual({ strategy: 'github-api', files: expectedFiles });
     });
 
     it('should return DiffError when both strategies fail', async () => {
