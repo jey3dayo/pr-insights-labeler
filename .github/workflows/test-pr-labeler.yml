@@ -58,6 +58,12 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.workflow_sha || github.sha }}
+
+      - name: Verify bundled failure control with a fixture
+        env:
+          GH_TOKEN: ""
+        run: node scripts/check-failure-control.mjs
 
       - name: Checkout PR branch (manual trigger)
         if: github.event_name == 'workflow_dispatch'
@@ -78,15 +84,26 @@ jobs:
           enable_summary: "true"
           language: "ja"
 
-      - name: Check Failure Control
-        if: always()
+      - name: Report live failure control outcome
+        env:
+          OUTCOME: ${{ steps.pr-labeler.outcome }}
+          ANALYSIS_RESULT: ${{ steps.pr-labeler.outputs.has_violations }}
         run: |
-          echo "PR Insights Labeler exit code: ${{ steps.pr-labeler.outcome }}"
-          if [ "${{ steps.pr-labeler.outcome }}" == "failure" ]; then
-            echo "✅ Workflow failure control is working as expected"
-          else
-            echo "ℹ️ No failure conditions were met"
-          fi
+          case "$OUTCOME:$ANALYSIS_RESULT" in
+            failure:true|failure:false)
+              echo "Live action failed after analysis completed." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            success:true|success:false)
+              echo "Live PR did not trigger failure control; fixed-input checks verified it separately." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            success:)
+              echo "Live action returned no analysis; only the fixed-input checks ran the failure contract." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "::error::Live action did not complete analysis (outcome: $OUTCOME)."
+              exit 1
+              ;;
+          esac
 
   test-all-features:
     name: Test - All Features
