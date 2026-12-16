@@ -146,14 +146,23 @@ jobs:
           install: true
           cache: true
 
-      - name: Check documentation quality
+      - name: Lint Markdown
         run: |
           echo "## 📝 Documentation Quality Check" >> "$GITHUB_STEP_SUMMARY"
-          if mise run docs:check; then
-            echo "✅ Markdown lint and links check passed" >> "$GITHUB_STEP_SUMMARY"
+          mise run docs:lint
+          echo "✅ Markdown lint passed" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check Markdown links (advisory)
+        run: |
+          mise tasks info docs:links > /dev/null
+          mise exec -- fd --version
+          mise exec -- pnpx markdown-link-check --version
+          mise exec -- node -e 'JSON.parse(require("node:fs").readFileSync(".markdown-link-check.json", "utf8"))'
+          if mise run docs:links; then
+            echo "✅ Markdown links check passed" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "⚠️ Some checks failed (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
-            # Link checkは警告のみ（失敗させない）
+            echo "::warning::Markdown links could not be verified (advisory)"
+            echo "⚠️ Markdown links could not be verified (advisory)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
   code-quality:
@@ -348,23 +357,34 @@ jobs:
 
     steps:
       - name: Determine overall result
+        env:
+          DETECT_RESULT: ${{ needs.detect-changes.result }}
+          DOCS_ONLY: ${{ needs.detect-changes.outputs['docs-only'] }}
+          MARKDOWN_CHANGED: ${{ needs.detect-changes.outputs['markdown-changed'] }}
+          DOCS_RESULT: ${{ needs.docs-quality.result }}
+          CODE_RESULT: ${{ needs.code-quality.result }}
+          INTEGRATION_RESULT: ${{ needs.integration-test.result }}
+          SELF_CHECK_RESULT: ${{ needs.self-check.result }}
         run: |
-          docs_only="${{ needs.detect-changes.outputs['docs-only'] }}"
-          markdown_changed="${{ needs.detect-changes.outputs['markdown-changed'] }}"
-          docs_result="${{ needs.docs-quality.result }}"
-          code_result="${{ needs.code-quality.result }}"
-          integration_result="${{ needs.integration-test.result }}"
-          self_check_result="${{ needs.self-check.result }}"
+          if [[ "$DETECT_RESULT" != "success" || ! "$DOCS_ONLY" =~ ^(true|false)$ || ! "$MARKDOWN_CHANGED" =~ ^(true|false)$ ]]; then
+            echo "❌ Change detection failed or returned an invalid plan" >> "$GITHUB_STEP_SUMMARY"
+            echo "result=failure" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
 
           echo "## 🎯 Quality Gate Summary" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
 
-          if [[ "$docs_only" == "true" ]]; then
+          if [[ "$DOCS_ONLY" == "true" ]]; then
             # ドキュメントのみの変更
             echo "📝 **Documentation-only PR detected**" >> "$GITHUB_STEP_SUMMARY"
 
-            if [[ "$docs_result" == "success" ]] || [[ "$docs_result" == "skipped" ]]; then
+            if [[ "$MARKDOWN_CHANGED" == "true" && "$DOCS_RESULT" == "success" ]]; then
               echo "✅ Documentation quality checks passed" >> "$GITHUB_STEP_SUMMARY"
+              echo "result=success" >> "$GITHUB_OUTPUT"
+              exit 0
+            elif [[ "$MARKDOWN_CHANGED" == "false" && "$DOCS_RESULT" == "skipped" ]]; then
+              echo "⏭️ Documentation quality checks skipped: no Markdown changed" >> "$GITHUB_STEP_SUMMARY"
               echo "result=success" >> "$GITHUB_OUTPUT"
               exit 0
             else
@@ -379,7 +399,7 @@ jobs:
             all_success=true
 
             # コード品質チェック結果
-            if [[ "$code_result" == "success" ]]; then
+            if [[ "$CODE_RESULT" == "success" ]]; then
               echo "✅ Code quality checks passed" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "❌ Code quality checks failed" >> "$GITHUB_STEP_SUMMARY"
@@ -387,7 +407,7 @@ jobs:
             fi
 
             # 統合テスト結果
-            if [[ "$integration_result" == "success" ]]; then
+            if [[ "$INTEGRATION_RESULT" == "success" ]]; then
               echo "✅ Integration tests passed" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "❌ Integration tests failed" >> "$GITHUB_STEP_SUMMARY"
@@ -395,16 +415,16 @@ jobs:
             fi
 
             # 自己チェック結果（PR時のみ）
-            if [[ "$self_check_result" == "success" ]]; then
+            if [[ "$SELF_CHECK_RESULT" == "success" ]]; then
               echo "✅ PR Insights Labeler self-check passed" >> "$GITHUB_STEP_SUMMARY"
-            elif [[ "$self_check_result" == "failure" ]]; then
+            elif [[ "$SELF_CHECK_RESULT" == "failure" ]]; then
               echo "❌ PR Insights Labeler self-check failed" >> "$GITHUB_STEP_SUMMARY"
               all_success=false
             fi
 
             # Markdownファイルも変更されている場合
-            if [[ "$markdown_changed" == "true" ]]; then
-              if [[ "$docs_result" == "success" ]]; then
+            if [[ "$MARKDOWN_CHANGED" == "true" ]]; then
+              if [[ "$DOCS_RESULT" == "success" ]]; then
                 echo "✅ Documentation quality checks passed" >> "$GITHUB_STEP_SUMMARY"
               else
                 echo "❌ Documentation quality checks failed" >> "$GITHUB_STEP_SUMMARY"
