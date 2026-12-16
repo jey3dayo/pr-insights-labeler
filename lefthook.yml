@@ -33,6 +33,7 @@ pre-push:
 
     - name: type-check
       glob:
+        - "{src,__tests__,scripts}/*.ts"
         - "{src,__tests__,scripts}/**/*.ts"
         - "tsconfig*.json"
         - "vitest.config.ts"
@@ -41,6 +42,7 @@ pre-push:
 
     - name: knip
       glob:
+        - "{src,__tests__,scripts}/*.ts"
         - "{src,__tests__,scripts}/**/*.ts"
         - "package.json"
         - "knip.json"
@@ -48,12 +50,14 @@ pre-push:
 
     - name: depcruise
       glob:
+        - "src/*.ts"
         - "src/**/*.ts"
         - ".dependency-cruiser.js"
       run: pnpm depcruise
 
     - name: test
       glob:
+        - "{src,__tests__}/*.ts"
         - "{src,__tests__}/**/*.ts"
         - "vitest.config.ts"
         - "action.yml"
