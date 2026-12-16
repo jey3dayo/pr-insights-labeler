@@ -74,9 +74,14 @@ describe('DiffStrategy', () => {
     };
 
     it('should use local git strategy when available', async () => {
-      const gitOutput = `100\t0\tsrc/file1.ts
-50\t10\tsrc/file2.ts
-0\t0\tsrc/file3.md`;
+      const gitOutput = [
+        '100\t0\tsrc/file1.ts',
+        '50\t10\tsrc/file2.ts',
+        '0\t0\t',
+        'src/old.md',
+        'src/file3.md',
+        '',
+      ].join('\0');
 
       mockExecAsync.mockResolvedValue({
         stdout: gitOutput,
@@ -175,10 +180,17 @@ describe('DiffStrategy', () => {
 
     it('should count the same changed paths with local git and the GitHub API', async () => {
       mockExecAsync.mockResolvedValueOnce({
-        stdout: `-\t-\tassets/logo.png
-0\t100\tsrc/trimmed.ts
-0\t0\tsrc/{old.ts => renamed.ts}
--\t-\told.png => new.png`,
+        stdout: [
+          '-\t-\tassets/logo.png',
+          '0\t100\tsrc/trimmed.ts',
+          '0\t0\t',
+          'src/old.ts',
+          'src/renamed.ts',
+          '-\t-\t',
+          'old.png',
+          'new.png',
+          '',
+        ].join('\0'),
         stderr: '',
       });
       mockExecAsync.mockRejectedValueOnce(new Error('Git not available'));
@@ -230,35 +242,15 @@ describe('DiffStrategy', () => {
       }
     });
 
-    it('should parse git diff with various statuses correctly', async () => {
-      const gitOutput = `100\t0\tsrc/added.ts
-0\t0\tsrc/renamed.ts
-50\t20\tsrc/modified.ts
-30\t30\tsrc/changed.ts`;
-
-      mockExecAsync.mockResolvedValue({
-        stdout: gitOutput,
-        stderr: '',
-      });
-
-      const result = await getDiffFiles(context, 'test-token');
-
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        const files = result.value.files;
-        expect(files[0]?.status).toBe('added');
-        expect(files[1]?.status).toBe('renamed');
-        expect(files[2]?.status).toBe('modified');
-        expect(files[3]?.status).toBe('modified');
-      }
-    });
-
     it('should handle malformed git output gracefully', async () => {
-      const gitOutput = `100\t0\tsrc/valid.ts
-invalid line
-50\tsrc/missing-field.ts
-\t\t
-100\t0\tsrc/another-valid.ts`;
+      const gitOutput = [
+        '100\t0\tsrc/valid.ts',
+        'invalid record',
+        '50\tsrc/missing-field.ts',
+        '\t\t',
+        '100\t0\tsrc/another-valid.ts',
+        '',
+      ].join('\0');
 
       mockExecAsync.mockResolvedValue({
         stdout: gitOutput,
@@ -275,62 +267,28 @@ invalid line
       }
     });
 
-    it('should handle rename format {old => new} correctly', async () => {
-      const gitOutput = `141\t0\tsrc/{pattern-matcher.ts => configs/default-excludes.ts}
-50\t30\t{old-file.ts => new-file.ts}
-100\t0\tpath/to/{old.ts => new.ts}
-20\t10\tregular-file.ts`;
-
+    it('preserves literal arrow, braces, tab and newline in changed paths', async () => {
+      const regularPath = 'src/{literal => arrow}\t日本語\n.ts  ';
+      const binaryPath = 'assets/a => b.png';
+      const renamedPath = 'src/ new\tname\n.ts ';
       mockExecAsync.mockResolvedValue({
-        stdout: gitOutput,
+        stdout: ['1\t0\t' + regularPath, '-\t-\t' + binaryPath, '2\t1\t', 'src/old\tname.ts', renamedPath, ''].join(
+          '\0',
+        ),
         stderr: '',
       });
 
       const result = await getDiffFiles(context, 'test-token');
 
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        expect(result.value.files).toHaveLength(4);
-
-        expect(result.value.files[0]?.filename).toBe('src/configs/default-excludes.ts');
-        expect(result.value.files[0]?.additions).toBe(141);
-        expect(result.value.files[0]?.deletions).toBe(0);
-
-        expect(result.value.files[1]?.filename).toBe('new-file.ts');
-        expect(result.value.files[1]?.additions).toBe(50);
-        expect(result.value.files[1]?.deletions).toBe(30);
-
-        expect(result.value.files[2]?.filename).toBe('path/to/new.ts');
-        expect(result.value.files[2]?.additions).toBe(100);
-        expect(result.value.files[2]?.deletions).toBe(0);
-
-        expect(result.value.files[3]?.filename).toBe('regular-file.ts');
-        expect(result.value.files[3]?.additions).toBe(20);
-        expect(result.value.files[3]?.deletions).toBe(10);
-      }
-    });
-
-    it('should handle rename format with empty old name { => new}', async () => {
-      const gitOutput = `10\t5\tsrc/app/{ => (dashboard)}/dashboard/DashboardClient.tsx`;
-
-      mockExecAsync.mockResolvedValue({
-        stdout: gitOutput,
-        stderr: '',
-      });
-
-      const result = await getDiffFiles(context, 'test-token');
-
-      expect(result.isOk()).toBe(true);
-      if (result.isOk()) {
-        expect(result.value.files).toHaveLength(1);
-        expect(result.value.files[0]?.filename).toBe('src/app/(dashboard)/dashboard/DashboardClient.tsx');
-        expect(result.value.files[0]?.additions).toBe(10);
-        expect(result.value.files[0]?.deletions).toBe(5);
-      }
+      expect(result._unsafeUnwrap().files).toEqual([
+        { filename: regularPath, additions: 1, deletions: 0, status: 'added' },
+        { filename: binaryPath, additions: 0, deletions: 0, status: 'modified' },
+        { filename: renamedPath, additions: 2, deletions: 1, status: 'modified' },
+      ]);
     });
 
     it('should use correct git command with diff-filter', async () => {
-      const gitOutput = '10\t0\tfile.ts';
+      const gitOutput = '10\t0\tfile.ts\0';
       mockExecAsync.mockResolvedValue({
         stdout: gitOutput,
         stderr: '',
@@ -340,7 +298,7 @@ invalid line
 
       expect(mockExecAsync).toHaveBeenCalledWith(
         'git',
-        ['diff', '--numstat', '-M', '-C', '--diff-filter=ACMR', `${context.baseSha}...${context.headSha}`],
+        ['diff', '--numstat', '-z', '-M', '-C', '--diff-filter=ACMR', `${context.baseSha}...${context.headSha}`],
         expect.objectContaining({
           cwd: expect.any(String),
           maxBuffer: 16 * 1024 * 1024,
@@ -418,23 +376,9 @@ describe('DiffStrategy (mutation audit survivors)', () => {
     vi.resetAllMocks();
   });
 
-  it('should trim trailing whitespace from parsed filenames', async () => {
-    mockExecAsync.mockResolvedValue({
-      stdout: '10\t5\tsrc/padded.ts  \n20\t0\tsrc/normal.ts',
-      stderr: '',
-    });
-
-    const result = await getDiffFiles(context, 'test-token');
-
-    expect(result.isOk()).toBe(true);
-    if (result.isOk()) {
-      expect(result.value.files.map(f => f.filename)).toEqual(['src/padded.ts', 'src/normal.ts']);
-    }
-  });
-
   it('should reject lines where only one of additions or deletions is not a number', async () => {
     mockExecAsync.mockResolvedValue({
-      stdout: 'abc\t5\tsrc/bad-additions.ts\n5\txyz\tsrc/bad-deletions.ts\n10\t5\tsrc/good.ts',
+      stdout: 'abc\t5\tsrc/bad-additions.ts\0' + '5\txyz\tsrc/bad-deletions.ts\0' + '10\t5\tsrc/good.ts\0',
       stderr: '',
     });
 
