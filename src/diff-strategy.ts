@@ -30,47 +30,46 @@ export interface PullRequestContext {
   headSha: string;
 }
 
-function parseGitDiffLine(line: string): DiffFile | null {
-  const parts = line.trim().split('\t');
-  if (parts.length !== 3) {
-    return null;
+function parseGitNumstat(stdout: string): DiffFile[] {
+  const records = stdout.split('\0');
+  const files: DiffFile[] = [];
+
+  for (let i = 0; i < records.length; i++) {
+    const fields = records[i]?.match(/^(-|\d+)\t(-|\d+)\t(.*)$/s);
+    if (!fields) {
+      continue;
+    }
+
+    const [, added, deleted, path] = fields;
+    const hasPathPair = path === '';
+    const filename = hasPathPair ? records[i + 2] : path;
+    if (hasPathPair) {
+      if (!records[i + 1] || !filename) {
+        break;
+      }
+      i += 2;
+    }
+
+    const isBinary = added === '-' && deleted === '-';
+    if (!filename || (!isBinary && (added === '-' || deleted === '-'))) {
+      continue;
+    }
+
+    const additions = isBinary ? 0 : Number(added);
+    const deletions = isBinary ? 0 : Number(deleted);
+    let status: DiffFile['status'];
+    if (deletions === 0 && additions > 0) {
+      status = 'added';
+    } else if (additions === 0 && deletions === 0 && (!isBinary || hasPathPair)) {
+      status = 'renamed';
+    } else {
+      status = 'modified';
+    }
+
+    files.push({ filename, additions, deletions, status });
   }
 
-  const isBinary = parts[0] === '-' && parts[1] === '-';
-  const additions = isBinary ? 0 : parseInt(parts[0] ?? '', 10);
-  const deletions = isBinary ? 0 : parseInt(parts[1] ?? '', 10);
-  let filename = parts[2] ?? '';
-
-  if (isNaN(additions) || isNaN(deletions) || !filename) {
-    return null;
-  }
-
-  const renameMatch = filename.match(/^(.*)\{(.*) => (.+)\}(.*)$/);
-  const binaryRename = isBinary && !renameMatch ? filename.match(/^.+ => (.+)$/)?.[1] : undefined;
-  if (renameMatch) {
-    const prefix = renameMatch[1] ?? '';
-    const newName = renameMatch[3] ?? '';
-    const suffix = renameMatch[4] ?? '';
-    filename = prefix + newName + suffix;
-  } else if (binaryRename) {
-    filename = binaryRename;
-  }
-
-  let status: DiffFile['status'];
-  if (deletions === 0 && additions > 0) {
-    status = 'added';
-  } else if (additions === 0 && deletions === 0 && (!isBinary || renameMatch || binaryRename)) {
-    status = 'renamed';
-  } else {
-    status = 'modified';
-  }
-
-  return {
-    filename,
-    additions,
-    deletions,
-    status,
-  };
+  return files;
 }
 
 async function getLocalGitDiff(context: PullRequestContext): Promise<Result<DiffFile[], DiffError>> {
@@ -79,7 +78,7 @@ async function getLocalGitDiff(context: PullRequestContext): Promise<Result<Diff
 
     const { stdout, stderr } = await execFileAsync(
       'git',
-      ['diff', '--numstat', '-M', '-C', '--diff-filter=ACMR', `${context.baseSha}...${context.headSha}`],
+      ['diff', '--numstat', '-z', '-M', '-C', '--diff-filter=ACMR', `${context.baseSha}...${context.headSha}`],
       {
         cwd: getEnvVar('GITHUB_WORKSPACE') || process.cwd(),
         maxBuffer: 16 * 1024 * 1024,
@@ -90,18 +89,7 @@ async function getLocalGitDiff(context: PullRequestContext): Promise<Result<Diff
       logWarning(`Git command stderr: ${stderr}`);
     }
 
-    const lines = stdout
-      .trim()
-      .split('\n')
-      .filter(line => line.length > 0);
-    const files: DiffFile[] = [];
-
-    for (const line of lines) {
-      const file = parseGitDiffLine(line);
-      if (file) {
-        files.push(file);
-      }
-    }
+    const files = parseGitNumstat(stdout);
 
     logInfo(`Successfully retrieved ${files.length} files using local git`);
     return ok(files);
