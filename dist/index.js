@@ -40830,24 +40830,29 @@ function parseGitDiffLine(line) {
     if (parts.length !== 3) {
         return null;
     }
-    const additions = parseInt(parts[0] ?? '', 10);
-    const deletions = parseInt(parts[1] ?? '', 10);
+    const isBinary = parts[0] === '-' && parts[1] === '-';
+    const additions = isBinary ? 0 : parseInt(parts[0] ?? '', 10);
+    const deletions = isBinary ? 0 : parseInt(parts[1] ?? '', 10);
     let filename = parts[2] ?? '';
     if (isNaN(additions) || isNaN(deletions) || !filename) {
         return null;
     }
     const renameMatch = filename.match(/^(.*)\{(.*) => (.+)\}(.*)$/);
+    const binaryRename = isBinary && !renameMatch ? filename.match(/^.+ => (.+)$/)?.[1] : undefined;
     if (renameMatch) {
         const prefix = renameMatch[1] ?? '';
         const newName = renameMatch[3] ?? '';
         const suffix = renameMatch[4] ?? '';
         filename = prefix + newName + suffix;
     }
+    else if (binaryRename) {
+        filename = binaryRename;
+    }
     let status;
     if (deletions === 0 && additions > 0) {
         status = 'added';
     }
-    else if (additions === 0 && deletions === 0) {
+    else if (additions === 0 && deletions === 0 && (!isBinary || renameMatch || binaryRename)) {
         status = 'renamed';
     }
     else {
@@ -40878,9 +40883,6 @@ async function getLocalGitDiff(context) {
         for (const line of lines) {
             const file = parseGitDiffLine(line);
             if (file) {
-                if (file.additions === 0 && file.deletions > 0) {
-                    continue;
-                }
                 files.push(file);
             }
         }
