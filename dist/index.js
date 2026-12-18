@@ -40414,11 +40414,11 @@ function formatExcludedFiles(files) {
 ;// CONCATENATED MODULE: ./src/summary/formatters/files.ts
 
 
-function createBaseFileColumns() {
+function createBaseFileColumns(formatPath = path => path) {
     return [
         {
             header: i18n_t('summary', 'fileDetails.fileName'),
-            render: file => `\`${file.path}\``,
+            render: file => `\`${formatPath(file.path)}\``,
         },
         {
             header: i18n_t('summary', 'fileDetails.size'),
@@ -40476,7 +40476,7 @@ function formatFileAnalysis(violations, files, limit = 10) {
             return `✅ ${i18n_t('summary', 'fileAnalysis.status.ok')}`;
         },
     };
-    return formatFileTable(`### 📊 ${i18n_t('summary', 'fileAnalysis.title')}`, files, [...createBaseFileColumns(), statusColumn], limit);
+    return formatFileTable(`### 📊 ${i18n_t('summary', 'fileAnalysis.title')}`, files, [...createBaseFileColumns(path => path.replaceAll('|', escapeMarkdown)), statusColumn], limit);
 }
 
 
