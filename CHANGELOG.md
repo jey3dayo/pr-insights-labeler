@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-12-18
+
+### 🐛 Fixed
+
+- the local git diff now counts binary files and changes that only delete lines, so `pr_files` matches the GitHub API path. Files that are deleted outright are still not counted. A PR that has such files can now show a higher `pr_files`, which can change the size label or the file-count limit result (#254)
+- file names that contain tabs, `=>` or other special characters are read correctly from the local git diff, which also fixes the rename parsing for them (#256)
+- the Markdown lint step now fails the CI when it does not pass, the labeler failure-control check uses fixed inputs, and the pre-push hook also covers TypeScript files directly under the checked paths (#257, #258, #259)
+
+### 🔄 Changed
+
+- the documentation was consolidated: duplicated guides were merged into single sources, the user-facing parts of the Japanese API document moved into the English configuration, categories, advanced-usage and troubleshooting guides, and tool versions are no longer pinned in prose (#262, #263, #264, #265)
+- mirror and duplicated integrity tests were removed, the Node version used for development is pinned to 26.15.1, and the unreferenced create-test-tag script was deleted (#260, #261, #266)
+
 ## [2.1.0] - 2026-12-16
 
 ### 🔄 Changed
@@ -694,6 +707,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 [1.0.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.0
+[2.1.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.1.1
 [2.1.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.1.0
 [2.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.0.0
 [1.17.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.17.0
