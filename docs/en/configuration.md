@@ -27,6 +27,8 @@ Complete reference for all input parameters, output variables, and configuration
 
 ### Basic Limits
 
+Set these inputs under `with:` in your workflow, not in `.github/pr-labeler.yml`. Only `github_token` is required by [the action](../../action.yml). Pass it explicitly: setting an environment variable alone does not satisfy the workflow input.
+
 | Parameter | Required | Default | Description |
 | -------------------- | -------- | ------- | --------------------------------------------------------------------- |
 | `github_token` | ✅ | - | GitHub token for API access (`${{ secrets.GITHUB_TOKEN }}`) |
@@ -39,6 +41,8 @@ Complete reference for all input parameters, output variables, and configuration
 | `pr_files_limit` | ❌ | `50` | Maximum number of files in PR (excluding removed files) |
 | `pr_files_limit_enabled` | ❌ | `true` | Enable per-PR file count checks (set to `false` to skip file-count violations and labels) |
 
+Use one non-negative size per file limit: a byte count or a value with a case-insensitive unit (`B`, `KB`, `MB`, `GB`). For line and file counts, use whole numbers. A value equal to the limit is allowed. Disable a check with its `*_limit_enabled` switch, not by setting the limit to zero.
+
 ### Examples
 
 ```yaml
@@ -46,13 +50,9 @@ Complete reference for all input parameters, output variables, and configuration
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}
     file_size_limit: "500KB"      # 500 kilobytes
-    file_size_limit_enabled: "false" # Disable per-file size checks
     file_lines_limit: "1000"      # 1000 lines
-    file_lines_limit_enabled: "false"  # Skip per-file line limit checks
-    pr_additions_limit: "2000"    # 2000 added lines
     pr_additions_limit_enabled: "false" # Skip additions-limit checks
     pr_files_limit: "30"          # 30 files maximum
-    pr_files_limit_enabled: "false"    # Skip per-PR file count checks
 ```
 
 ### Label Settings
@@ -118,6 +118,8 @@ Control which label types are applied (unified naming: `*_enabled` and `*_thresh
 
 `fail_on_large_files` and `fail_on_too_many_files` accept `true`, `1`, `yes`, and `on` to enable failure, or `false`, `0`, `no`, and `off` to disable it. Values are case-insensitive and surrounding whitespace is ignored. An omitted or blank value disables the check. Any other value causes a configuration error at startup.
 
+With `comment_on_pr: "auto"`, the action posts or updates a comment for violations or failed gates and removes its comment when both clear. Use `"always"` for a report on every analyzed PR, or `"never"` to skip comment management. Neither setting controls the job summary. To avoid both comment and label changes, use [Summary Only Mode](advanced-usage.md#summary-only-mode).
+
 ### Label-Based Workflow Failure Control
 
 These parameters control workflow failures based on applied labels or actual violations.
@@ -157,9 +159,11 @@ When a quality gate fails, the PR comment and GitHub Actions Job Summary show wh
 
 ### Exclusion Settings
 
+Use `minimatch` globs. The parser trims entries, ignores blank entries and those starting with `#`, and removes duplicates. See [monorepo exclusions](advanced-usage.md#monorepo-exclusions).
+
 | Parameter | Required | Default | Description |
 | ----------------------------- | -------- | ------- | ---------------------------------------------------------------- |
-| `additional_exclude_patterns` | ❌ | - | Additional file patterns to exclude (comma or newline separated) |
+| `additional_exclude_patterns` | ❌ | `""` | Additional file patterns to exclude (comma or newline separated) |
 | `use_default_excludes` | ❌ | `true` | Use default exclude patterns (node_modules, dist, etc.) |
 
 ### Examples
@@ -249,6 +253,8 @@ See [Advanced Usage Guide](advanced-usage.md#multi-language-support) for detaile
 - `size/xxlarge`: additions ≥ 3000
 
 ### Customization
+
+Pass `size_thresholds` as a JSON string under `with:`. Supply all four keys as non-negative numbers in strictly increasing order: `small < medium < large < xlarge`. The last value starts the `xxlarge` range; there is no separate `xxlarge` threshold.
 
 ```yaml
 size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
@@ -360,7 +366,7 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 
 | Variable | Type | Description | Example |
 | -------------------- | ------ | ----------------------------------------- | ----------------------------------------------------- |
-| `large_files` | string | JSON array of files exceeding the file size limit | `[{"file":"src/large.ts","actualValue":2000000,...}]` |
+| `large_files` | string | JSON array of files exceeding the file size limit | `[]` |
 | `pr_additions` | string | Total lines added in PR (files excluded by patterns, binary files, and files that failed analysis are not counted; files skipped by the file-count limit are counted) | `"150"` |
 | `pr_files` | string | Total number of files (excluding removed) | `"10"` |
 | `exceeds_file_size` | string | Whether any file exceeds size limit | `"true"` / `"false"` |
@@ -368,6 +374,22 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
 | `exceeds_additions` | string | Whether PR exceeds total additions limit | `"true"` / `"false"` |
 | `exceeds_file_count` | string | Whether PR exceeds file count limit | `"true"` / `"false"` |
 | `has_violations` | string | Whether analysis detected a file size, file line count, PR additions, or PR file count violation | `"true"` / `"false"` |
+
+Read outputs as strings. Compare a flag with `'true'` rather than testing the string for truthiness. `has_violations` is the logical OR of the four `exceeds_*` flags, not the result of the [workflow failure rules](#label-based-workflow-failure-control).
+
+`large_files` contains **size violations only**. Both `actualValue` and `limit` are in bytes. A file over the line limit alone sets `exceeds_file_lines` but does not appear in this array.
+
+```json
+[
+  {
+    "file": "src/large.ts",
+    "actualValue": 2000000,
+    "limit": 1000000,
+    "violationType": "size",
+    "severity": "critical"
+  }
+]
+```
 
 ### Usage Example
 
@@ -381,6 +403,13 @@ For large PRs (thousands of lines, hundreds of files), consider disabling or lim
   run: |
     echo "PR Additions: ${{ steps.pr-check.outputs.pr_additions }}"
     echo "Has Violations: ${{ steps.pr-check.outputs.has_violations }}"
+
+- name: List oversized files
+  if: steps.pr-check.outputs.exceeds_file_size == 'true'
+  env:
+    LARGE_FILES: ${{ steps.pr-check.outputs.large_files }}
+  run: jq '.[] | {file, actualValue, limit}' <<< "$LARGE_FILES"
+  shell: bash
 ```
 
 ## Default Exclude Patterns
@@ -490,13 +519,7 @@ Use the YAML booleans `true` and `false` for `runtime.dry_run`. A value of the w
 
 ### Display Name Priority
 
-Label display names are determined by the following priority:
-
-1. `display_name` in `.github/pr-labeler.yml` (custom translation)
-2. Built-in translation resources (`labels` namespace)
-3. Label name as-is
-
-**Note:** GitHub API calls always use the English label name (`label` field). `display_name` is used for display only.
+See [category display names](categories.md#display_name) for language fallback and validation. `display_name` never changes the `label` sent to GitHub.
 
 ### Configuration Without File
 

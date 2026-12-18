@@ -342,7 +342,7 @@ categories:
 - `label` (required): The label name (must follow `category/*` format)
 - `patterns` (required): Array of glob patterns to match files
 - `exclude` (optional): Array of glob patterns to exclude files
-- `display_name` (optional): Multilingual display names
+- `display_name` (optional): [Localized names](#display_name) for the category
 
 #### Pattern Syntax
 
@@ -350,6 +350,18 @@ categories:
 - `**` matches any number of directories
 - `*` matches any characters within a directory level
 - `?` matches a single character
+
+### `display_name`
+
+Keep `label` stable for GitHub and any workflows that match it. Use `display_name` on the same category rule to give readers a localized name. In the example above, the Japanese name is `パフォーマンス`, but the label sent to GitHub is still `category/performance`.
+
+For the [active language](configuration.md#language-decision-priority), the display name resolver checks:
+
+1. The matching `display_name.en` or `display_name.ja` on the rule.
+2. The built-in translation in the `labels` namespace.
+3. The literal `label` if no translation exists.
+
+Both values are strings. You can supply just one language: the other follows the fallback order, not the custom name for the first language. A non-string value triggers a warning and is ignored without discarding the valid translation.
 
 ## Multiple Category Application
 

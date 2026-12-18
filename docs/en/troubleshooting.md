@@ -9,6 +9,7 @@ Common issues and solutions for PR Insights Labeler.
 
 ## Table of Contents
 
+- [Diagnose a run](#diagnose-a-run)
 - [Permission Errors](#permission-errors)
 - [Labels Not Applied](#labels-not-applied)
 - [Configuration File Not Taking Effect](#configuration-file-not-taking-effect)
@@ -17,6 +18,17 @@ Common issues and solutions for PR Insights Labeler.
 - [Summary Output Missing](#summary-output-missing)
 - [Debug Tips](#debug-tips)
 - [Support](#support)
+
+## Diagnose a run
+
+First check whether analysis started. Invalid inputs and missing PR context stop initialization. Use a PR event or [pass a PR number for a manual run](advanced-usage.md#manual-pr-analysis).
+
+- **`ConfigurationError`**: For `GitHub token is required`, pass `github_token` under `with:`. For a non-numeric line or file limit, use an integer such as `"500"`. Check [the input table](configuration.md#basic-limits) before rerunning.
+- **`ParseError`**: Use a single size such as `"10KB"`, not `"10KB 20MB"`. For [size thresholds](configuration.md#customization), check JSON syntax, all four numeric keys and their order. Equal thresholds are invalid.
+- **`GitHubAPIError`**: For `Resource not accessible by integration`, check [permissions](#permission-errors). For a rate limit, wait for the reset and reduce repeated runs. For network errors, check [GitHub Status](https://www.githubstatus.com/) before retrying.
+- **`FileAnalysisError`**: A failed file read (for example, `ENOENT`) does not stop the other files. Check that the path exists at the checked-out PR head. Binary files are skipped separately; see [File Count Mismatch](#file-count-mismatch).
+
+If analysis finished, distinguish warnings from [quality gate failures](configuration.md#label-based-workflow-failure-control). A failed comment or summary write logs a warning; check the failing step for a gate or a separate [merge check](advanced-usage.md#notifications-and-merge-checks). On large PRs, check the [summary limits](configuration.md#size-limits-and-behavior) before retrying.
 
 ## Permission Errors
 
