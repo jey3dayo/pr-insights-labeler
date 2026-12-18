@@ -433,4 +433,22 @@ describe('workflow/stages/labeling', () => {
       reason: 'failed',
     });
   });
+  it('retains directory decisions without writing labels in dry run', async () => {
+    context.labelerConfig.runtime.dry_run = true;
+    const plan = structuredClone(artifacts);
+    vi.mocked(decideLabels).mockReturnValue(ok({ labelsToAdd: ['size/L'], labelsToRemove: [], reasoning: [] }));
+    expect((await applyLabelsStage(context, plan)).isOk()).toBe(true);
+    expect(plan.directoryDecisions).toMatchObject([{ label: 'scope/api' }]);
+    expect(applyLabels).not.toHaveBeenCalled();
+    expect(applyDirectoryLabels).not.toHaveBeenCalled();
+  });
+  it.each([429, 500])('warns and continues labeling after commit lookup fails with %i', async status => {
+    vi.mocked(getCIStatus).mockReturnValue(
+      okAsync({ tests: 'passed', typeCheck: 'passed', build: 'passed', lint: 'passed' }),
+    );
+    octokitMock.paginate.mockRejectedValueOnce(Object.assign(new Error('unavailable'), { status }));
+    expect((await applyLabelsStage(context, structuredClone(artifacts))).isOk()).toBe(true);
+    expect(logWarning).toHaveBeenCalledWith(expect.stringContaining('Failed to fetch commit messages'));
+    expect(applyLabels).toHaveBeenCalled();
+  });
 });

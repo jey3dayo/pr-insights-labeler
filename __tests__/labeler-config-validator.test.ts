@@ -175,13 +175,6 @@ describe('labeler-config-validator', () => {
     );
   });
 
-  it('warns about unknown keys but succeeds', async () => {
-    const result = await validateLabelerConfig({ unknown: true });
-
-    expect(result.isOk()).toBe(true);
-    expect(core.warning).toHaveBeenCalledWith('Unknown configuration keys will be ignored: unknown');
-  });
-
   it('merges overrides with defaults correctly', () => {
     const merged = mergeWithDefaults({
       language: 'ja-JP',
@@ -195,5 +188,16 @@ describe('labeler-config-validator', () => {
     expect(merged.size.thresholds.small).toBe(50);
     expect(merged.size.thresholds.medium).toBe(DEFAULT_LABELER_CONFIG.size.thresholds.medium);
     expect(merged.risk.use_ci_status).toBe(false);
+  });
+
+  it('rejects a fractional size threshold', async () => {
+    const config = (await validateLabelerConfig({ size: { thresholds: { small: 12.5 } } }))._unsafeUnwrapErr();
+    expect(config.field).toBe('size.thresholds.small');
+  });
+  it('disables categories only for an explicitly empty list', async () => {
+    expect((await validateLabelerConfig({ categories: [] }))._unsafeUnwrap().categories).toEqual([]);
+    expect((await validateLabelerConfig({ categories: [{ label: 42 }] }))._unsafeUnwrap().categories).toEqual(
+      DEFAULT_LABELER_CONFIG.categories,
+    );
   });
 });

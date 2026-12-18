@@ -1,4 +1,4 @@
-import { errAsync, ok, okAsync } from 'neverthrow';
+import { err, errAsync, ok, okAsync } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getEnvVar, getPullRequestContext, logInfoI18n, logWarningI18n } from '../../src/actions-io';
@@ -7,6 +7,7 @@ import { getDefaultLabelerConfig, loadConfig } from '../../src/config-loader';
 import { loadEnvironmentConfig } from '../../src/environment-loader.js';
 import { initializeI18n } from '../../src/i18n.js';
 import { parseActionInputs } from '../../src/input-parser.js';
+import { DEFAULT_LABELER_CONFIG } from '../../src/labeler-types';
 import { initializeAction } from '../../src/workflow/stages/initialization';
 
 vi.mock('../../src/actions-io', () => ({
@@ -120,5 +121,28 @@ describe('workflow/stages/initialization', () => {
       expect(logWarningI18n).not.toHaveBeenCalledWith('initialization.configLoadFailed', expect.anything());
       expect(getDefaultLabelerConfig).toHaveBeenCalled();
     });
+  });
+  it('stops before reading PR data on invalid inputs', async () => {
+    vi.mocked(parseActionInputs).mockReturnValue(
+      err({ type: 'ConfigurationError', field: 'github_token', value: undefined, message: 'missing token' }),
+    );
+    expect((await initializeAction())._unsafeUnwrapErr()).toMatchObject({ field: 'github_token' });
+    expect(getPullRequestContext).not.toHaveBeenCalled();
+  });
+  it('preserves dry run when falling back after a configuration error', async () => {
+    const failure = { type: 'ConfigurationError', field: 'size', value: 0, message: 'invalid', dryRun: true } as const;
+    vi.mocked(loadConfig).mockReturnValue(errAsync(failure));
+    vi.mocked(getDefaultLabelerConfig).mockReturnValue(structuredClone(DEFAULT_LABELER_CONFIG));
+    expect((await initializeAction())._unsafeUnwrap().labelerConfig.runtime.dry_run).toBe(true);
+  });
+
+  it.each([
+    [true, true, true],
+    [true, false, false],
+    [false, true, false],
+  ])('handles draft=%s with skipDraftPr=%s', async (isDraft, skipDraftPr, expected) => {
+    vi.mocked(getPullRequestContext).mockResolvedValue({ ...prContext, isDraft });
+    vi.mocked(buildCompleteConfig, { partial: true }).mockReturnValue({ language: 'en', skipDraftPr });
+    expect((await initializeAction())._unsafeUnwrap().skipDraft).toBe(expected);
   });
 });

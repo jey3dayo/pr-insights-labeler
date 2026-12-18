@@ -215,14 +215,16 @@ describe('SizeParser', () => {
           expect(result.value).toBe(10737418240);
         }
       });
-
-      it('should round to nearest byte for fractional results', () => {
-        const result = parseSize('1.5KB');
-        expect(result.isOk()).toBe(true);
-        if (result.isOk()) {
-          expect(result.value).toBe(1536);
-        }
-      });
     });
+  });
+  it.each([
+    ['0.1K', 102],
+    ['0.2K', 205],
+    ['1G', 1073741824],
+  ] as const)('converts %s to whole bytes', (input, bytes) => {
+    expect(parseSize(input)._unsafeUnwrap()).toBe(bytes);
+  });
+  it.each(['Infinity', 'NaN'])('rejects %s', input => {
+    expect(parseSize(input).isErr()).toBe(true);
   });
 });

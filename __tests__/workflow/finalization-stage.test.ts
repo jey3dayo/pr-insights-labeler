@@ -1,4 +1,4 @@
-import { errAsync, ok, okAsync } from 'neverthrow';
+import { err, errAsync, ok, okAsync } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logInfoI18n, logWarningI18n, setActionOutputs } from '../../src/actions-io';
@@ -173,5 +173,31 @@ describe('workflow/stages/finalization', () => {
     const error = result._unsafeUnwrapErr();
     expect(error.type).toBe('ViolationError');
     expect(error.message).toContain('PR size exceeds threshold');
+  });
+  it.each(['dry run', 'never'])('suppresses comments for %s', async mode => {
+    const ctx = structuredClone(context);
+    if (mode === 'never') {
+      ctx.config.commentOnPr = 'never';
+    } else {
+      ctx.labelerConfig.runtime.dry_run = true;
+    }
+    vi.mocked(getCurrentPRLabels).mockResolvedValue([]);
+    vi.mocked(evaluatePRFailures).mockReturnValue([]);
+    vi.mocked(writeSummaryWithAnalysis).mockReturnValue(okAsync({ action: 'written', bytesWritten: 1 }));
+    expect((await finalizeAction(ctx, artifacts)).isOk()).toBe(true);
+    expect(manageComment).not.toHaveBeenCalled();
+    expect(writeSummaryWithAnalysis).toHaveBeenCalled();
+  });
+  it('reads labels for the size gate and continues after a comment failure', async () => {
+    const ctx = structuredClone(context);
+    ctx.config.enableSummary = false;
+    ctx.config.failOnPrSize = 'large';
+    vi.mocked(getCurrentPRLabels).mockResolvedValue(['size/L']);
+    vi.mocked(evaluatePRFailures).mockReturnValue([]);
+    vi.mocked(manageComment).mockResolvedValue(err({ type: 'GitHubAPIError', message: 'denied' }));
+    expect((await finalizeAction(ctx, artifacts)).isOk()).toBe(true);
+    expect(getCurrentPRLabels).toHaveBeenCalled();
+    expect(logWarningI18n).toHaveBeenCalledWith('comment.manageFailed', { message: 'denied' });
+    expect(setActionOutputs).toHaveBeenCalled();
   });
 });

@@ -9,7 +9,9 @@ import {
   formatBasicMetrics,
   formatBytes,
   formatExcludedFiles,
+  formatFileAnalysis,
   formatFileDetails,
+  formatGateFailures,
   formatNumber,
   formatSummaryBasicMetrics,
   formatViolations,
@@ -478,5 +480,44 @@ describe('ReportFormatter', () => {
     it('should handle empty string', () => {
       expect(escapeMarkdown('')).toBe('');
     });
+  });
+  it('reports skipped files without a timestamp', () => {
+    const output = formatBasicMetrics(
+      {
+        totalFiles: 1,
+        totalAdditions: 10,
+        excludedAdditions: 0,
+        filesAnalyzed: [],
+        filesExcluded: [],
+        filesSkippedBinary: [],
+        filesSkippedByLimit: ['a'],
+        filesWithErrors: [],
+      },
+      { includeTimestamp: false },
+    );
+    expect(output).toContain('Files skipped at the file limit');
+    expect(output).not.toContain('(UTC)');
+  });
+  it('marks capped lines and keeps the warning on the matching table row', () => {
+    const file = { path: 'ab.ts', size: 100, lines: 101, isLineCountCapped: true, additions: 10, deletions: 0 };
+    const output = formatFileAnalysis(
+      {
+        largeFiles: [],
+        exceedsFileLines: [
+          { file: file.path, actualValue: 101, limit: 100, violationType: 'lines', severity: 'warning' },
+        ],
+        exceedsAdditions: false,
+        exceedsFileCount: false,
+      },
+      [file],
+    );
+    expect(output).toMatch(/ab\.ts.*101\+.*⚠️/);
+  });
+  it('escapes table delimiters', () => {
+    expect(escapeMarkdown('a|b')).toBe('a\\|b');
+  });
+  it('keeps gate reasons on one line and escapes HTML', () => {
+    const output = formatGateFailures([{ gate: 'fail_on_pr_size', reason: 'one\r\n<b>&', logMessage: 'failed' }]);
+    expect(output).toContain('one &#60;b&#62;&#38;');
   });
 });

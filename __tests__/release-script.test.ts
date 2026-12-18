@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -160,5 +160,20 @@ describe('scripts/release.sh commit classification', () => {
     expect(breaking).toContain('- second description');
     expect(breaking).not.toContain('first description\nsecond description');
     expect(breaking).not.toMatch(/^second description$/m);
+  });
+  it.each([
+    ['major', '2.0.0'],
+    ['minor', '1.3.0'],
+    ['patch', '1.2.4'],
+  ])('increments %s and resets lower components', (kind, version) => {
+    expect(runShellFunction(repoDir, 'increment_version', ['1.2.3', kind]).trim()).toBe(version);
+  });
+  it('keeps unreleased notes and adds only uncovered PRs', () => {
+    writeFileSync(join(repoDir, 'CHANGELOG.md'), '## [Unreleased]\n### Fixed\n- Manual (#11)\n## [1.0.0]\n- Old\n');
+    writeFileSync(join(repoDir, 'hand'), runShellFunction(repoDir, 'extract_unreleased', []));
+    writeFileSync(join(repoDir, 'generated'), '### Fixed\n- Duplicate (#11)\n- New (#12)\n');
+    const result = runShellFunction(repoDir, 'merge_changelog', ['hand', 'generated']);
+    expect(sectionLines(result, '### Fixed')).toEqual(['- Manual (#11)', '- New (#12)']);
+    expect(result).not.toContain('Old');
   });
 });

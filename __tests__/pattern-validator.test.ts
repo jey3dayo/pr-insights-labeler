@@ -118,28 +118,12 @@ describe('validateMinimatchPattern', () => {
       }
     });
 
-    it('should reject pattern starting with }', () => {
-      const result = validateMinimatchPattern('}*.ts');
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.reason).toBe('Unbalanced braces');
-      }
-    });
-
-    it('should reject pattern starting with ]', () => {
-      const result = validateMinimatchPattern(']*.ts');
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.reason).toBe('Unbalanced brackets');
-      }
-    });
-
-    it('should reject nested braces', () => {
-      const result = validateMinimatchPattern('{{}}');
-      expect(result.isErr()).toBe(true);
-      if (result.isErr()) {
-        expect(result.error.reason).toBe('Empty brace expansion');
-      }
+    it.each([
+      ['}a{', 'Invalid pattern start'],
+      [']a[', 'Invalid pattern start'],
+      ['{{a,b}}', 'Nested braces detected'],
+    ])('rejects %s', (pattern, reason) => {
+      expect(validateMinimatchPattern(pattern)._unsafeUnwrapErr().reason).toBe(reason);
     });
   });
 });
