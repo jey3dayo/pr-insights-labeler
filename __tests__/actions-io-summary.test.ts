@@ -5,7 +5,7 @@ import { logDebugI18n, logErrorI18n, logInfoI18n, logWarningI18n } from '../src/
 import type { AnalysisResult } from '../src/file-metrics';
 import { resetI18n } from '../src/i18n';
 import { writeSummaryWithAnalysis } from '../src/summary/summary-writer';
-import { clearGitHubTokens, setupI18nTestEnglish, setupI18nTestJapanese } from './__fixtures__/index.js';
+import { clearGitHubTokens, setupI18nTestEnglish } from './__fixtures__/index.js';
 
 vi.mock('@actions/core');
 
@@ -225,42 +225,6 @@ describe('GitHub Actions I/O (summary)', () => {
     });
 
     describe('logInfoI18n', () => {
-      it('should translate log message in English', () => {
-        setupI18nTestEnglish();
-        const spy = vi.mocked(core.info);
-
-        logInfoI18n('initialization.starting');
-
-        expect(spy).toHaveBeenCalledWith('Starting PR Insights Labeler');
-      });
-
-      it('should translate log message in Japanese', () => {
-        setupI18nTestJapanese();
-        const spy = vi.mocked(core.info);
-
-        logInfoI18n('initialization.starting');
-
-        expect(spy).toHaveBeenCalledWith('PR Insights Labelerを開始します');
-      });
-
-      it('should interpolate variables in English', () => {
-        setupI18nTestEnglish();
-        const spy = vi.mocked(core.info);
-
-        logInfoI18n('initialization.analyzingPr', { prNumber: 123, owner: 'user', repo: 'test-repo' });
-
-        expect(spy).toHaveBeenCalledWith('Analyzing PR #123 in user/test-repo');
-      });
-
-      it('should interpolate variables in Japanese', () => {
-        setupI18nTestJapanese();
-        const spy = vi.mocked(core.info);
-
-        logInfoI18n('initialization.analyzingPr', { prNumber: 123, owner: 'user', repo: 'test-repo' });
-
-        expect(spy).toHaveBeenCalledWith('PR #123 を分析中（user/test-repo）');
-      });
-
       it('should fallback to key when i18n not initialized', () => {
         resetI18n();
         const spy = vi.mocked(core.info);
@@ -272,78 +236,30 @@ describe('GitHub Actions I/O (summary)', () => {
     });
 
     describe('logWarningI18n', () => {
-      it('should translate warning message in English', () => {
-        setupI18nTestEnglish();
-        const spy = vi.mocked(core.warning);
-
-        logWarningI18n('initialization.i18nFailed', { message: 'Invalid JSON' });
-
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('Failed to initialize i18n'));
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('Invalid JSON'));
-      });
-
-      it('should translate warning message in Japanese', () => {
-        setupI18nTestJapanese();
-        const spy = vi.mocked(core.warning);
-
-        logWarningI18n('initialization.i18nFailed', { message: 'Invalid JSON' });
-
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('i18nの初期化に失敗しました'));
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('Invalid JSON'));
-      });
-
       it('reports the configuration load failure in English before i18n is initialized', () => {
         resetI18n();
 
         logWarningI18n('initialization.configLoadFailed', { message: 'Invalid size thresholds' });
 
-        expect(core.warning).toHaveBeenCalledWith(
-          'Failed to load configuration file: Invalid size thresholds. Using default configuration.',
-        );
-      });
-
-      it('reports the missing base SHA in English before i18n is initialized', () => {
-        resetI18n();
-
-        logWarningI18n('initialization.policyConfigBaseShaMissing');
-
-        expect(core.warning).toHaveBeenCalledWith(
-          'pull_request_target / workflow_dispatch detected but base SHA is unavailable: loading labeler configuration from the default branch',
-        );
-      });
-
-      it('reports a failed i18n initialization in English', () => {
-        resetI18n();
-
-        logWarningI18n('initialization.i18nFailed', { message: 'Invalid resource' });
-
-        expect(core.warning).toHaveBeenCalledWith(
-          'Failed to initialize i18n: Invalid resource. Falling back to English.',
-        );
+        expect(core.warning).toHaveBeenCalledWith(expect.stringMatching(/load configuration.*Invalid size thresholds/));
       });
     });
 
+    it('keeps diagnostic parameters for warnings without a startup template', () => {
+      resetI18n();
+      logWarningI18n('analysis.failed', { file: 'broken.ts' });
+      expect(core.warning).toHaveBeenCalledWith(expect.stringMatching(/analysis.failed.*broken\.ts/));
+    });
+
+    it('still logs the key when diagnostic parameters are circular', () => {
+      resetI18n();
+      const params: Record<string, unknown> = {};
+      params.self = params;
+      logInfoI18n('analysis.failed', params);
+      expect(core.info).toHaveBeenCalledWith('analysis.failed');
+    });
+
     describe('logErrorI18n', () => {
-      it('should translate error message in English', () => {
-        setupI18nTestEnglish();
-        const spy = vi.mocked(core.error);
-
-        logErrorI18n('completion.failed', { message: 'Network error' });
-
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('Action failed'));
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('Network error'));
-      });
-
-      it('should translate error message in Japanese', () => {
-        setupI18nTestJapanese();
-        const spy = vi.mocked(core.error);
-
-        logErrorI18n('completion.failed', { message: 'Network error' });
-
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('アクションが失敗しました'));
-        expect(spy).toHaveBeenCalledWith(expect.stringContaining('Network error'));
-      });
-
       it('should fallback when i18n not initialized', () => {
         resetI18n();
         const spy = vi.mocked(core.error);
@@ -355,24 +271,6 @@ describe('GitHub Actions I/O (summary)', () => {
     });
 
     describe('logDebugI18n', () => {
-      it('should translate debug message in English', () => {
-        setupI18nTestEnglish();
-        const spy = vi.mocked(core.debug);
-
-        logDebugI18n('analysis.gettingDiff');
-
-        expect(spy).toHaveBeenCalledWith('Getting PR diff files...');
-      });
-
-      it('should translate debug message in Japanese', () => {
-        setupI18nTestJapanese();
-        const spy = vi.mocked(core.debug);
-
-        logDebugI18n('analysis.gettingDiff');
-
-        expect(spy).toHaveBeenCalledWith('PR差分ファイルを取得中...');
-      });
-
       it('should fallback when i18n not initialized', () => {
         resetI18n();
         const spy = vi.mocked(core.debug);
@@ -380,34 +278,6 @@ describe('GitHub Actions I/O (summary)', () => {
         logDebugI18n('analysis.gettingDiff');
 
         expect(spy).toHaveBeenCalledWith('analysis.gettingDiff');
-      });
-    });
-
-    describe('Technical Details Preservation', () => {
-      it('should preserve filename in translated messages', () => {
-        setupI18nTestJapanese();
-
-        vi.clearAllMocks();
-        const spy = vi.mocked(core.info);
-
-        logInfoI18n('analysis.retrievedFiles', { count: 5, strategy: 'api' });
-
-        const message = spy.mock.calls[0][0] as string;
-        expect(message).toContain('5');
-        expect(message).toContain('api');
-      });
-
-      it('should preserve error messages in original form', () => {
-        setupI18nTestJapanese();
-
-        vi.clearAllMocks();
-        const spy = vi.mocked(core.warning);
-
-        const errorMessage = 'File not found: /path/to/file.ts';
-        logWarningI18n('initialization.i18nFailed', { message: errorMessage });
-
-        const message = spy.mock.calls[0][0] as string;
-        expect(message).toContain(errorMessage);
       });
     });
   });

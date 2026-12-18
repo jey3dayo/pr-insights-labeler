@@ -123,58 +123,45 @@ describe('CommentManager (comment body details)', () => {
       expect(body).toContain('✅ OK');
     });
 
-    it('should format bytes correctly', () => {
-      const analysisResult: AnalysisResult = {
-        metrics: {
-          totalFiles: 1,
-          totalAdditions: 10,
-          excludedAdditions: 0,
-          filesAnalyzed: [
-            {
-              path: 'small.ts',
-              size: 512,
-              lines: 10,
-              additions: 10,
-              deletions: 0,
-            },
-          ],
-          filesExcluded: [],
-          filesSkippedBinary: [],
-          filesSkippedByLimit: [],
-          filesWithErrors: [],
-        },
-        violations: {
-          largeFiles: [],
-          exceedsFileLines: [],
-          exceedsAdditions: false,
-          exceedsFileCount: false,
-        },
-      };
+    const emptyAnalysis: AnalysisResult = {
+      metrics: {
+        totalFiles: 0,
+        totalAdditions: 0,
+        excludedAdditions: 0,
+        filesAnalyzed: [],
+        filesExcluded: [],
+        filesSkippedBinary: [],
+        filesSkippedByLimit: [],
+        filesWithErrors: [],
+      },
+      violations: {
+        largeFiles: [],
+        exceedsFileLines: [],
+        exceedsAdditions: false,
+        exceedsFileCount: false,
+      },
+    };
 
-      const body = generateCommentBody(analysisResult);
-      expect(body).toContain('512 B');
+    it('shows a failed check instead of success for a gate failure alone', () => {
+      const body = generateCommentBody(emptyAnalysis, [
+        { gate: 'fail_on_pr_size', reason: 'PR exceeds budget', logMessage: 'limit exceeded' },
+      ]);
+      expect(body).toMatch(/^## 🚫/m);
+      expect(body).toContain('PR exceeds budget');
     });
 
+    it('lists only the first ten analysis errors and counts the rest', () => {
+      const filesWithErrors = Array.from({ length: 12 }, (_, i) => `error-${i}.ts`);
+      const body = generateCommentBody({
+        ...emptyAnalysis,
+        metrics: { ...emptyAnalysis.metrics, totalFiles: 12, filesWithErrors },
+      });
+      expect(body).toContain('error-9.ts');
+      expect(body).not.toContain('error-10.ts');
+      expect(body).toContain('2 more');
+    });
     it('should handle empty analysis result', () => {
-      const analysisResult: AnalysisResult = {
-        metrics: {
-          totalFiles: 0,
-          totalAdditions: 0,
-          excludedAdditions: 0,
-          filesAnalyzed: [],
-          filesExcluded: [],
-          filesSkippedBinary: [],
-          filesSkippedByLimit: [],
-          filesWithErrors: [],
-        },
-        violations: {
-          largeFiles: [],
-          exceedsFileLines: [],
-          exceedsAdditions: false,
-          exceedsFileCount: false,
-        },
-      };
-
+      const analysisResult = emptyAnalysis;
       const body = generateCommentBody(analysisResult);
 
       expect(body).toContain('✅ PR check: no limit violations detected');

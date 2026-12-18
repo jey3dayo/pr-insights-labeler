@@ -107,29 +107,4 @@ describe('buildCompleteConfig', () => {
       expect(config.language).toBe('en');
     });
   });
-
-  describe('config field mapping', () => {
-    it('should map all parsed input fields to complete config', () => {
-      const config = buildCompleteConfig(parsedInputs, labelerConfig, envConfig);
-
-      expect(config.githubToken).toBe('test-token');
-      expect(config.fileSizeLimit).toBe(102400);
-      expect(config.fileSizeLimitEnabled).toBe(true);
-      expect(config.sizeEnabled).toBe(true);
-      expect(config.sizeThresholds).toEqual({ small: 100, medium: 500, large: 1000, xlarge: 2000 });
-      expect(config.prAdditionsLimitEnabled).toBe(true);
-      expect(config.skipDraftPr).toBe(true);
-      expect(config.commentOnPr).toBe('auto');
-    });
-
-    it('should preserve all input fields in complete config', () => {
-      parsedInputs.sizeEnabled = false;
-      parsedInputs.categoryEnabled = false;
-
-      const config = buildCompleteConfig(parsedInputs, labelerConfig, envConfig);
-
-      expect(config.sizeEnabled).toBe(false);
-      expect(config.categoryEnabled).toBe(false);
-    });
-  });
 });

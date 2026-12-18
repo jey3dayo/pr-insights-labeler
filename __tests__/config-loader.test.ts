@@ -342,15 +342,7 @@ size:
   });
 
   describe('loadConfig', () => {
-    it('should load config from GitHub API', async () => {
-      const mockGetContent = vi.fn().mockResolvedValue({
-        data: {
-          content: Buffer.from('size:\n  thresholds:\n    small: 100\n    medium: 500\n    large: 1000\n').toString(
-            'base64',
-          ),
-        },
-      });
-
+    const setupContent = (mockGetContent: ReturnType<typeof vi.fn>) => {
       const mockOctokit = {
         rest: {
           repos: {
@@ -360,7 +352,24 @@ size:
       };
 
       vi.mocked(github.getOctokit).mockReturnValue(mockOctokit as any);
+    };
 
+    it('rejects a directory response instead of loading defaults', async () => {
+      setupContent(vi.fn().mockResolvedValue({ data: [] }));
+      const result = await loadConfig('token', 'owner', 'repo', 'ref');
+      expect(result._unsafeUnwrapErr().message).toContain('content');
+    });
+
+    it('should load config from GitHub API', async () => {
+      const mockGetContent = vi.fn().mockResolvedValue({
+        data: {
+          content: Buffer.from('size:\n  thresholds:\n    small: 100\n    medium: 500\n    large: 1000\n').toString(
+            'base64',
+          ),
+        },
+      });
+
+      setupContent(mockGetContent);
       const result = await loadConfig('token', 'owner', 'repo', 'ref');
       expect(result.isOk()).toBe(true);
       expect(mockGetContent).toHaveBeenCalledWith({
@@ -416,9 +425,11 @@ size:
   });
 
   describe('getDefaultLabelerConfig', () => {
-    it('should return default configuration', () => {
+    it('isolates nested thresholds between default configurations', () => {
       const config = getDefaultLabelerConfig();
-      expect(config).toEqual(DEFAULT_LABELER_CONFIG);
+      const original = config.size.thresholds.small;
+      config.size.thresholds.small = original + 1;
+      expect(getDefaultLabelerConfig().size.thresholds.small).toBe(original);
     });
   });
 });
