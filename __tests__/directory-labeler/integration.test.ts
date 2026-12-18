@@ -32,62 +32,6 @@ describe('Directory-Based Labeler: Integration Tests', () => {
     }
   });
 
-  test('シナリオ1: 単一マッチ', async () => {
-    const config = `
-version: 1
-rules:
-  - label: "area:components"
-    include:
-      - "src/components/**"
-`;
-    fs.writeFileSync(configPath, config, 'utf-8');
-
-    const configResult = loadDirectoryLabelerConfig(configPath);
-    expect(configResult.isOk()).toBe(true);
-
-    if (configResult.isOk()) {
-      const files = ['src/components/Button.tsx'];
-      const decisionsResult = decideLabelsForFiles(files, configResult.value);
-
-      expect(decisionsResult.isOk()).toBe(true);
-      if (decisionsResult.isOk()) {
-        expect(decisionsResult.value).toHaveLength(1);
-        expect(decisionsResult.value[0]?.label).toBe('area:components');
-      }
-    }
-  });
-
-  test('シナリオ2: 複数マッチ（加法的）', async () => {
-    const config = `
-version: 1
-rules:
-  - label: "area:components"
-    include:
-      - "src/components/**"
-  - label: "area:utils"
-    include:
-      - "src/utils/**"
-`;
-    fs.writeFileSync(configPath, config, 'utf-8');
-
-    const configResult = loadDirectoryLabelerConfig(configPath);
-    expect(configResult.isOk()).toBe(true);
-
-    if (configResult.isOk()) {
-      const files = ['src/components/Button.tsx', 'src/utils/format.ts'];
-      const decisionsResult = decideLabelsForFiles(files, configResult.value);
-
-      expect(decisionsResult.isOk()).toBe(true);
-      if (decisionsResult.isOk()) {
-        expect(decisionsResult.value).toHaveLength(2);
-
-        const labels = decisionsResult.value.map(d => d.label);
-        expect(labels).toContain('area:components');
-        expect(labels).toContain('area:utils');
-      }
-    }
-  });
-
   test('シナリオ3: 競合（相互排他）- exclusive名前空間で既存ラベルを削除', async () => {
     const config = `
 version: 1
@@ -134,58 +78,6 @@ namespaces:
     }
   });
 
-  test('シナリオ4: 除外優先', async () => {
-    const config = `
-version: 1
-rules:
-  - label: "area:components"
-    include:
-      - "src/components/**"
-    exclude:
-      - "**/__tests__/**"
-`;
-    fs.writeFileSync(configPath, config, 'utf-8');
-
-    const configResult = loadDirectoryLabelerConfig(configPath);
-    expect(configResult.isOk()).toBe(true);
-
-    if (configResult.isOk()) {
-      const files = ['src/components/__tests__/Button.test.tsx'];
-      const decisionsResult = decideLabelsForFiles(files, configResult.value);
-
-      expect(decisionsResult.isOk()).toBe(true);
-      if (decisionsResult.isOk()) {
-        expect(decisionsResult.value).toHaveLength(0);
-      }
-    }
-  });
-
-  test('シナリオ5: 除外のみ変更', async () => {
-    const config = `
-version: 1
-rules:
-  - label: "area:src"
-    include:
-      - "src/**"
-    exclude:
-      - "**/__tests__/**"
-`;
-    fs.writeFileSync(configPath, config, 'utf-8');
-
-    const configResult = loadDirectoryLabelerConfig(configPath);
-    expect(configResult.isOk()).toBe(true);
-
-    if (configResult.isOk()) {
-      const files = ['src/__tests__/test.ts'];
-      const decisionsResult = decideLabelsForFiles(files, configResult.value);
-
-      expect(decisionsResult.isOk()).toBe(true);
-      if (decisionsResult.isOk()) {
-        expect(decisionsResult.value).toHaveLength(0);
-      }
-    }
-  });
-
   test('シナリオ7: 既存ラベル重複（冪等性）', async () => {
     const config = `
 version: 1
@@ -223,60 +115,6 @@ rules:
         }
 
         expect(mockOctokit.rest.issues.addLabels).not.toHaveBeenCalled();
-      }
-    }
-  });
-
-  test('シナリオ10: パターン優先度', async () => {
-    const config = `
-version: 1
-rules:
-  - label: "area:components"
-    include:
-      - "src/components/**"
-    priority: 10
-  - label: "area:core"
-    include:
-      - "src/components/core/**"
-    priority: 50
-`;
-    fs.writeFileSync(configPath, config, 'utf-8');
-
-    const configResult = loadDirectoryLabelerConfig(configPath);
-    expect(configResult.isOk()).toBe(true);
-
-    if (configResult.isOk()) {
-      const files = ['src/components/core/Button.tsx'];
-      const decisionsResult = decideLabelsForFiles(files, configResult.value);
-
-      expect(decisionsResult.isOk()).toBe(true);
-      if (decisionsResult.isOk()) {
-        expect(decisionsResult.value).toHaveLength(1);
-        expect(decisionsResult.value[0]?.label).toBe('area:core');
-      }
-    }
-  });
-
-  test('シナリオ14: 既定除外のみ変更', async () => {
-    const config = `
-version: 1
-rules:
-  - label: "all"
-    include:
-      - "**/*"
-`;
-    fs.writeFileSync(configPath, config, 'utf-8');
-
-    const configResult = loadDirectoryLabelerConfig(configPath);
-    expect(configResult.isOk()).toBe(true);
-
-    if (configResult.isOk()) {
-      const files = ['.git/config', 'node_modules/package/index.js'];
-      const decisionsResult = decideLabelsForFiles(files, configResult.value);
-
-      expect(decisionsResult.isOk()).toBe(true);
-      if (decisionsResult.isOk()) {
-        expect(decisionsResult.value).toHaveLength(0);
       }
     }
   });

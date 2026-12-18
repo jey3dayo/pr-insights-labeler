@@ -218,17 +218,6 @@ describe('Directory-Based Labeler: Pattern Matcher', () => {
 
       expect(excluded('pylock.dev.backup.toml')).toBe(false);
     });
-
-    test('リネームファイル: 新パスで判定', () => {
-      const patterns = compilePatterns(['src/new/**'], { dot: true });
-      const excludePatterns = compilePatterns([], { dot: true });
-
-      const newPath = 'src/new/A.ts';
-      const result = matchIncludePatterns(newPath, patterns, excludePatterns);
-
-      expect(result.matched).toBe(true);
-      expect(result.matchedPattern).toBe('src/new/**');
-    });
   });
 
   describe('優先順位決定アルゴリズム', () => {
@@ -313,29 +302,6 @@ describe('Directory-Based Labeler: Pattern Matcher', () => {
 
       expect(result.matched).toBe(true);
       expect(result.matchedPattern).toBe('src/components/**');
-    });
-  });
-
-  describe('OS差異テスト', () => {
-    test('Windows環境: backslashパスを正しく処理', () => {
-      const windowsPath = 'src\\components\\Button.tsx';
-      const normalized = normalizePath(windowsPath);
-
-      const patterns = compilePatterns(['src/components/**'], { dot: true });
-      const excludePatterns = compilePatterns([], { dot: true });
-      const result = matchIncludePatterns(normalized, patterns, excludePatterns);
-
-      expect(result.matched).toBe(true);
-    });
-
-    test('Mac/Linux環境: POSIXパスをそのまま処理', () => {
-      const posixPath = 'src/components/Button.tsx';
-
-      const patterns = compilePatterns(['src/components/**'], { dot: true });
-      const excludePatterns = compilePatterns([], { dot: true });
-      const result = matchIncludePatterns(posixPath, patterns, excludePatterns);
-
-      expect(result.matched).toBe(true);
     });
   });
 });

@@ -220,6 +220,19 @@ namespaces:
   });
 
   describe('validateDirectoryLabelerConfig', () => {
+    test.each([
+      ['rules[0].exclude', { rules: [{ label: 'ui', include: ['src/**'], exclude: 'tmp/**' }] }],
+      ['options.dot', { options: { dot: 'false' } }],
+      ['namespaces.exclusive', { namespaces: { exclusive: 'area' } }],
+      ['useDefaultExcludes', { useDefaultExcludes: 1 }],
+    ])('rejects invalid %s', (field, override) => {
+      const result = validateDirectoryLabelerConfig({
+        version: 1,
+        rules: [{ label: 'ui', include: ['src/**'] }],
+        ...override,
+      });
+      expect(result._unsafeUnwrapErr().field).toBe(field);
+    });
     test('versionフィールドが必須', () => {
       const invalidConfig = {
         rules: [

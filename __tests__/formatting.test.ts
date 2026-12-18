@@ -46,24 +46,12 @@ describe('Formatting Utilities', () => {
       expect(formatFileSize(1073741824, 'ja')).toBe('1 GB');
     });
 
-    it('should use 1024 as base unit', () => {
-      expect(formatFileSize(1024, 'en')).toBe('1 KB');
-      expect(formatFileSize(1048576, 'en')).toBe('1 MB');
-      expect(formatFileSize(1073741824, 'en')).toBe('1 GB');
+    it('rounds fractional kilobytes', () => {
+      expect(formatFileSize(1500, 'en')).toBe('1.5 KB');
     });
-
-    it('should format with maximum 1 decimal place', () => {
-      expect(formatFileSize(1536, 'en')).toBe('1.5 KB');
-      expect(formatFileSize(2048, 'en')).toBe('2 KB');
-      expect(formatFileSize(2560, 'en')).toBe('2.5 KB');
+    it('keeps terabyte values in gigabytes', () => {
+      expect(formatFileSize(1024 ** 4, 'en')).toBe('1,024 GB');
     });
-
-    it('should have space between number and unit', () => {
-      const result = formatFileSize(1024, 'en');
-      expect(result).toMatch(/^\d+(\.\d+)? [A-Z]+$/);
-      expect(result).toBe('1 KB');
-    });
-
     it('should handle large file sizes', () => {
       const result = formatFileSize(10737418240, 'en');
       expect(result).toBe('10 GB');

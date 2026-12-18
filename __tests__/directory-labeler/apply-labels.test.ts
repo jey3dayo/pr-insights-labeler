@@ -1,6 +1,7 @@
+import { getOctokit } from '@actions/github';
 import { describe, expect, it, vi } from 'vitest';
 
-import { applyDirectoryLabels, type ApplyResult } from '../../src/directory-labeler/label-applicator';
+import { applyDirectoryLabels } from '../../src/directory-labeler/label-applicator';
 import { createGitHubAPIError, createPermissionError, createRateLimitError } from '../../src/errors/index.js';
 
 vi.mock('@actions/core', () => ({
@@ -34,19 +35,6 @@ const createOctokit = () => ({
 describe('directory-labeler/applyDirectoryLabels', () => {
   afterEach(() => {
     vi.clearAllMocks();
-  });
-
-  it('returns ok when there are no decisions', async () => {
-    const octokit = createOctokit();
-
-    const result = await applyDirectoryLabels(octokit as any, baseContext, [], baseNamespaces);
-
-    expect(result.isOk()).toBe(true);
-    if (result.isOk()) {
-      const value: ApplyResult = result.value;
-      expect(value.applied).toHaveLength(0);
-      expect(value.skipped).toHaveLength(0);
-    }
   });
 
   it('converts permission errors from listing labels', async () => {
@@ -127,71 +115,36 @@ describe('directory-labeler/applyDirectoryLabels', () => {
     }
   });
 
-  it('creates missing labels when addLabels returns 422', async () => {
+  it.each([500, 422])('handles bulk add status %i', async status => {
     const octokit = createOctokit();
-    octokit.rest.issues.listLabelsOnIssue.mockResolvedValue({ data: [] });
-
-    octokit.rest.issues.addLabels
-      .mockImplementationOnce(() => {
-        const err = new Error('missing') as Error & { status?: number };
-        err.status = 422;
-        throw err;
-      })
-      .mockImplementationOnce(() => {
-        const err = new Error('still missing') as Error & { status?: number };
-        err.status = 422;
-        throw err;
-      })
-      .mockResolvedValue({});
-
-    octokit.rest.issues.createLabel.mockResolvedValue({});
-
-    const result = await applyDirectoryLabels(
-      octokit as any,
-      baseContext,
-      [{ label: 'scope/api', reason: '' }],
-      baseNamespaces,
-    );
-
-    expect(result.isOk()).toBe(true);
-    if (result.isOk()) {
-      expect(result.value.applied).toContain('scope/api');
-    }
-  });
-
-  it('records failures when label creation fails', async () => {
-    const octokit = createOctokit();
-    octokit.rest.issues.listLabelsOnIssue.mockResolvedValue({ data: [] });
-
-    octokit.rest.issues.addLabels
-      .mockImplementationOnce(() => {
-        const err = new Error('missing') as Error & { status?: number };
-        err.status = 422;
-        throw err;
-      })
-      .mockImplementationOnce(() => {
-        const err = new Error('still missing') as Error & { status?: number };
-        err.status = 422;
-        throw err;
-      })
-      .mockResolvedValue({});
-
-    const createFailure = new Error('create failed') as Error & { status?: number };
-    createFailure.status = 500;
-    octokit.rest.issues.createLabel.mockRejectedValue(createFailure);
-
-    const result = await applyDirectoryLabels(
-      octokit as any,
-      baseContext,
-      [{ label: 'scope/api', reason: '' }],
-      baseNamespaces,
-    );
-
-    expect(result.isOk()).toBe(true);
-    if (result.isOk()) {
-      expect(result.value.failed).toHaveLength(1);
-      expect(result.value.failed[0].label).toBe('scope/api');
-      expect(result.value.failed[0].reason).toContain('Failed to create');
+    const issues = octokit.rest.issues;
+    issues.listLabelsOnIssue.mockResolvedValue({ data: [] });
+    const failure = Object.assign(new Error('failed'), { status });
+    issues.addLabels.mockRejectedValueOnce(failure).mockRejectedValueOnce(failure).mockResolvedValue({});
+    issues.createLabel.mockRejectedValue(failure);
+    const labels = status === 500 ? ['scope/api', 'scope/ui'] : ['scope/api'];
+    const client = getOctokit('test-token');
+    Object.assign(client.rest.issues, issues);
+    const result = (
+      await applyDirectoryLabels(
+        client,
+        baseContext,
+        labels.map(label => ({
+          label,
+          matchedPattern: 'src/**',
+          matchedFiles: ['src/a'],
+          priority: 0,
+          matchLength: 3,
+        })),
+        baseNamespaces,
+      )
+    )._unsafeUnwrap();
+    if (status === 500) {
+      expect(result.failed.map(item => item.label)).toEqual(labels);
+      expect(result.applied).toEqual([]);
+    } else {
+      expect(result.applied).toEqual(labels);
+      expect(result.failed).toEqual([]);
     }
   });
 });

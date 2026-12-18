@@ -73,6 +73,21 @@ describe('DiffStrategy', () => {
       headSha: 'head-sha',
     };
 
+    it('requests NUL-delimited non-deleted changes since the merge base', async () => {
+      mockExecAsync.mockResolvedValue({ stdout: '1\t0\tfile.ts\0', stderr: '' });
+      await getDiffFiles(context, 'test-token');
+      expect(mockExecAsync.mock.calls[0]?.[1]).toEqual(
+        expect.arrayContaining(['-z', '--diff-filter=ACMR', `${context.baseSha}...${context.headSha}`]),
+      );
+    });
+    it('ignores partial binary counts and stops at a broken path pair', async () => {
+      mockExecAsync.mockResolvedValue({
+        stdout: ['1\t2\tok.ts', '-\t1\ta', '1\t-\tb', '0\t0\t', '', 'bad', '2\t1\tafter'].join('\0'),
+        stderr: '',
+      });
+      const result = await getDiffFiles(context, 'test-token');
+      expect(result._unsafeUnwrap().files.map(file => file.filename)).toEqual(['ok.ts']);
+    });
     it('should use local git strategy when available', async () => {
       const gitOutput = [
         '100\t0\tsrc/file1.ts',
@@ -285,25 +300,6 @@ describe('DiffStrategy', () => {
         { filename: binaryPath, additions: 0, deletions: 0, status: 'modified' },
         { filename: renamedPath, additions: 2, deletions: 1, status: 'modified' },
       ]);
-    });
-
-    it('should use correct git command with diff-filter', async () => {
-      const gitOutput = '10\t0\tfile.ts\0';
-      mockExecAsync.mockResolvedValue({
-        stdout: gitOutput,
-        stderr: '',
-      });
-
-      await getDiffFiles(context, 'test-token');
-
-      expect(mockExecAsync).toHaveBeenCalledWith(
-        'git',
-        ['diff', '--numstat', '-z', '-M', '-C', '--diff-filter=ACMR', `${context.baseSha}...${context.headSha}`],
-        expect.objectContaining({
-          cwd: expect.any(String),
-          maxBuffer: 16 * 1024 * 1024,
-        }),
-      );
     });
 
     it('should handle GitHub API with removed files', async () => {

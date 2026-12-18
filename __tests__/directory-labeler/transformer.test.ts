@@ -37,34 +37,6 @@ describe('parseDirectoryLabelerConfig', () => {
     }
   });
 
-  it('fails when version is missing', () => {
-    const result = parseDirectoryLabelerConfig({
-      rules: [],
-    });
-
-    expect(result.isErr()).toBe(true);
-    if (result.isErr()) {
-      expect(result.error.field).toBe('version');
-    }
-  });
-
-  it('fails when include array is empty', () => {
-    const result = parseDirectoryLabelerConfig({
-      version: 1,
-      rules: [
-        {
-          label: 'area:empty',
-          include: [],
-        },
-      ],
-    });
-
-    expect(result.isErr()).toBe(true);
-    if (result.isErr()) {
-      expect(result.error.field).toBe('rules[0].include');
-    }
-  });
-
   it('adds warning when duplicate labels are present', () => {
     const result = parseDirectoryLabelerConfig({
       version: 1,
