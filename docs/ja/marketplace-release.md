@@ -16,7 +16,7 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
 
 ## 🚀 推奨: 自動リリース
 
-[リリース手順](release-process.md#自動化リリース推奨) に従って `/release` を使うか、対話式の `mise run release`（`bash scripts/release.sh`）を実行します。自動で GitHub Release を作成した場合、手動で再作成する必要はありません。
+[自動リリース手順](release-process.md#自動化リリース推奨)で GitHub Release を作成した場合は、Marketplace の公開設定に進みます。
 
 ## 📝 手動リリース手順（スクリプトを使わない場合）
 
@@ -30,9 +30,8 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
 2. **Tag** に `v2.0.0` を選択します
 3. **Target** に `main` を選択します
 4. **Title** に `v2.0.0` を入力します
-5. **Primary Category** に `Continuous integration` を選択します
-6. **Another Category** に `Code quality` を選択します
-7. **Release notes** に変更内容を記載して公開します
+5. 下記の「Marketplace カテゴリの選択」に従ってカテゴリを指定します
+6. **Release notes** に変更内容を記載して公開します
 
 ### CLI で作成する場合
 
@@ -74,21 +73,8 @@ Marketplace へ公開する前に、以下の準備が整っていることを�
 
 ## 🔄 メジャーバージョンタグの管理
 
-**重要**: GitHub Actions では、`@v2` のようにメジャーバージョンでアクションを参照する使い方が一般的です。
-
-### `v2` タグが必要な理由
-
-利用者は次のようにバージョンを指定してアクションを呼び出します。
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v2      # メジャーバージョン
-- uses: jey3dayo/pr-insights-labeler@v2.0.0  # 具体的なバージョン
-```
-
-マイナー・パッチリリースでは同じメジャーのタグを更新します。破壊的変更でメジャーを上げる場合は、旧タグを動かさず、新しいメジャータグ（例: `v3`）を作成します。具体的なコマンドは [手動リリース手順](release-process.md#手動リリース手順) の Step 6〜7 を参照してください。
+利用者は `@v2` のようなメジャーバージョンタグか、`@v2.0.0` のようなバージョンタグを指定します。マイナー・パッチリリースでは同じメジャーのタグを更新します。メジャーリリースでは旧タグを維持し、新しいメジャータグを作成します。タグの操作は[手動リリース手順](release-process.md#手動リリース手順)の Step 6〜7 を参照してください。
 
 ## 📚 参考資料
 
 - [GitHub Actions - Publishing actions in GitHub Marketplace](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace)
-- [Semantic Versioning](https://semver.org/)
-- [リリース手順](release-process.md)

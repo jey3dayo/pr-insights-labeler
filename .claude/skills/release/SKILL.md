@@ -81,15 +81,11 @@ Both the script and the manual workflow collect and include:
 - **TypeScript status**: Verified via type checking
 - **Build status**: Verified via `pnpm build`
 
-These metrics are included in the GitHub Release notes. (`scripts/release.sh` generates the notes from the Added/Changed/Fixed sections only; there is no contributors section.)
+The script includes these metrics in the release notes and generates a contributors section when it finds contributors.
 
 ### 4. Release Notes Structure
 
-Release notes are automatically generated following `.github/RELEASE_TEMPLATE.md`,
-which is the single source of truth for the format. Do not duplicate the template
-here — when manually editing release notes, read `.github/RELEASE_TEMPLATE.md` directly.
-
-The `## 🚀 What's New` heading is always present regardless of change type; sub-headings with nothing to report are omitted. Classify `git log vPREV..HEAD --pretty=format:"%s"` commits into that heading's sections using the prefix → section mapping in `.github/RELEASE_TEMPLATE.md`; `scripts/release.sh`'s `generate_changelog` implements the same mapping.
+Use the [release notes template](../../../.github/RELEASE_TEMPLATE.md) for headings and commit classification. The release script always emits the What's New section and omits empty subsections.
 
 ### 5. Breaking Changes Detection
 
@@ -281,12 +277,7 @@ These apply to both the manual workflow and any agent-driven invocation of this 
 
 ## Changelog Generation Rules
 
-The script follows Conventional Commits for changelog categorization. The
-commit prefix → section mapping is defined in `.github/RELEASE_TEMPLATE.md`
-(`### 🚀 What's New` section), which is the source of truth; it is not
-duplicated here.
-
-**PR number extraction**: Automatically extracts `(#123)` from commit messages.
+The script follows the [release notes template](../../../.github/RELEASE_TEMPLATE.md) for Conventional Commit categories and extracts PR numbers in the form `(#123)`.
 
 ## Version Strategies
 

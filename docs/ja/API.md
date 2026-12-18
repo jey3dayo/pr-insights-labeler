@@ -25,10 +25,10 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  file_size_limit: "100KB"    # 100キロバイト
-  file_size_limit: "1.5MB"    # 1.5メガバイト
-  file_size_limit: "500000"   # 500,000バイト
+  file_size_limit: "100KB"
   ```
+
+  `"1.5MB"`（1.5メガバイト）や `"500000"`（500,000バイト）も指定できます。
 
 #### `file_size_limit_enabled`
 
@@ -54,7 +54,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  file_lines_limit: "500"
   file_lines_limit: "1000"
   ```
 
@@ -80,7 +79,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  pr_additions_limit: "5000"
   pr_additions_limit: "1000"
   ```
 
@@ -106,7 +104,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  pr_files_limit: "50"
   pr_files_limit: "100"
   ```
 
@@ -169,7 +166,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  large_files_label: "auto/large-files"
   large_files_label: "needs-splitting"
   ```
 
@@ -182,7 +178,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  too_many_files_label: "auto/too-many-files"
   too_many_files_label: "too-large-pr"
   ```
 
@@ -220,9 +215,10 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  skip_draft_pr: "true"   # Draft PRをスキップ
-  skip_draft_pr: "false"  # Draft PRも分析
+  skip_draft_pr: "false"
   ```
+
+  ドラフト PR も解析する例です。
 
 #### `comment_on_pr`
 
@@ -237,9 +233,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  comment_on_pr: "auto"     # 違反時のみコメント
-  comment_on_pr: "always"   # 常にコメント
-  comment_on_pr: "never"    # コメントなし
+  comment_on_pr: "always"
   ```
 
 #### `fail_on_large_files`
@@ -252,8 +246,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  fail_on_large_files: "true"   # 大きなファイル検出時に失敗
-  fail_on_large_files: ""       # 無効（デフォルト）
+  fail_on_large_files: "true"
   ```
 
 #### 🆕 `fail_on_too_many_files`
@@ -266,8 +259,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  fail_on_too_many_files: "true"  # ファイル数超過時に失敗
-  fail_on_too_many_files: ""      # 無効（デフォルト）
+  fail_on_too_many_files: "true"
   ```
 
 #### 🆕 `fail_on_pr_size`
@@ -284,10 +276,10 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  fail_on_pr_size: "large"      # PRサイズがlarge以上で失敗
-  fail_on_pr_size: "xlarge"     # PRサイズがxlarge以上で失敗
-  fail_on_pr_size: ""           # 無効（デフォルト）
+  fail_on_pr_size: "large"
   ```
+
+  `"xlarge"` を指定すると、`xlarge` 以上で失敗します。
 
 - **サイズ順序**: `small < medium < large < xlarge < xxlarge`
 - **しきい値の例**（デフォルト設定）:
@@ -309,8 +301,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - 使用例:
 
   ```yaml
-  enable_summary: "true"   # Summary出力を有効化（デフォルト）
-  enable_summary: "false"  # Summary出力を無効化
+  enable_summary: "false"
   ```
 
 - 注意:
@@ -382,7 +373,7 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
 - **必須**: ❌
 - **デフォルト**: なし（優先順位チェーンの最終段で `'en'` を使用します）
 - **説明**: 出力メッセージ、エラーメッセージ、ログ、PR コメントの表示言語を指定します
-- **サポート言語**: `"en"` (English)、`"ja"` (日本語)
+- **サポート言語**: 英語（`en`）と日本語（`ja`）。`en-US` や `ja-JP` もそれぞれ `en`、`ja` として扱います
 - 優先順位:
   1. GitHub Actions ワークフローの `with.language`
   2. `.github/pr-labeler.yml` の `language` フィールド
@@ -393,12 +384,6 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
   ```yaml
   # .github/pr-labeler.yml
   language: ja  # 日本語で出力
-
-  size:
-    thresholds:
-      small: 200
-      medium: 500
-      large: 1000
   ```
 
   環境変数で指定する場合の例です。
@@ -411,6 +396,8 @@ PR Insights Labeler の入力・出力仕様、エラー種別、およびエラ
     env:
       LANGUAGE: ja  # workflow input / pr-labeler.yml 未指定時のフォールバック
   ```
+
+  サイズしきい値はワークフローの [`size_thresholds` 入力](../en/configuration.md#size-labels-size_thresholds)で指定します。
 
 - 動作:
   - GitHub Actions Summary、エラーメッセージ、ログ、PR コメントが指定した言語で出力されます
@@ -1463,4 +1450,4 @@ t('errors', 'myError', { file: 'test.ts', line: 42, message: 'syntax error' });
 - [default-excludes.ts](../../src/configs/default-excludes.ts) - デフォルト除外パターン一覧
 - [src/errors/factories.ts](../../src/errors/factories.ts) - エラーファクトリー実装
 - [src/locales/](../../src/locales/) - 翻訳リソース
-- [**tests**/error-factories-i18n.test.ts](../../__tests__/error-factories-i18n.test.ts) - i18n テスト
+- [error-factories-i18n.test.ts](../../__tests__/error-factories-i18n.test.ts) - i18n テスト
