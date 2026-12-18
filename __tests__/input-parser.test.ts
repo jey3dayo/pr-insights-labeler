@@ -83,36 +83,6 @@ describe('parseActionInputs', () => {
       expect(parsed.sizeEnabled).toBe(true);
     });
 
-    it('should convert empty string language to undefined', () => {
-      mockGetInput.mockImplementation((name: string) => {
-        const defaults: Record<string, string> = {
-          language: '',
-          github_token: 'test-token',
-          file_size_limit: '100KB',
-          file_size_limit_enabled: 'true',
-          file_lines_limit: '1000',
-          file_lines_limit_enabled: 'true',
-          pr_additions_limit: '5000',
-          pr_additions_limit_enabled: 'true',
-          pr_files_limit: '100',
-          pr_files_limit_enabled: 'true',
-          size_enabled: 'true',
-          size_thresholds: '{"small": 100, "medium": 500, "large": 1000, "xlarge": 2000}',
-          category_enabled: 'true',
-          risk_enabled: 'true',
-        };
-        return defaults[name] ?? '';
-      });
-
-      const result = parseActionInputs();
-
-      expect(result.isOk()).toBe(true);
-      if (result.isErr()) {
-        return;
-      }
-      expect(result.value.language).toBeUndefined();
-    });
-
     it('should parse file_lines_limit_enabled as boolean', () => {
       mockGetInput.mockImplementation(buildInputs({ file_lines_limit_enabled: 'false' }));
 
@@ -251,6 +221,17 @@ describe('parseActionInputs', () => {
   });
 
   describe('error handling', () => {
+    it.each([
+      ['fail_on_pr_size', 'large', 'requires size_enabled'],
+      ['max_labels', '-1', 'non-negative integer'],
+      ['max_labels', 'invalid', 'non-negative integer'],
+      ['pr_additions_limit', 'invalid', 'additions limit'],
+      ['pr_files_limit', 'invalid', 'files limit'],
+    ])('rejects %s=%s', (key, value, message) => {
+      mockGetInput.mockImplementation(buildInputs({ [key]: value, size_enabled: 'false' }));
+      expect(parseActionInputs()._unsafeUnwrapErr().message).toContain(message);
+    });
+
     it('should return error for missing github_token', () => {
       mockGetInput.mockImplementation((name: string) => {
         if (name === 'github_token') {

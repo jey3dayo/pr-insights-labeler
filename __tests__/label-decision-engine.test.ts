@@ -93,6 +93,9 @@ describe('Label Decision Engine', () => {
       expect(decideRiskLabel(files, config)).toBeNull();
     });
 
+    it('allows untested core changes when the high risk rule is disabled', () => {
+      expect(decideRiskLabel(['src/index.ts'], { ...config, high_if_no_tests_for_core: false })).toBeNull();
+    });
     it('should return risk/high for core changes without tests', () => {
       const files = ['src/index.ts', 'src/utils.ts'];
       expect(decideRiskLabel(files, config)).toBe('risk/high');
@@ -124,21 +127,25 @@ describe('Label Decision Engine', () => {
         use_ci_status: true,
       };
 
-      it('should return null for refactoring with all CI passed', () => {
+      it.each([
+        ['refactor: improve code structure', 'passed', null],
+        ['refactor(core): simplify', 'passed', null],
+        ['refactor: simplify', 'pending', 'risk/high'],
+      ] as const)('evaluates %s with tests %s', (message, tests, expected) => {
         const files = ['src/index.ts', 'src/utils.ts'];
         const prContext = {
           owner: 'test',
           repo: 'test',
           pullNumber: 1,
           ciStatus: {
-            tests: 'passed' as const,
+            tests,
             typeCheck: 'passed' as const,
             build: 'passed' as const,
             lint: 'passed' as const,
           },
-          commitMessages: ['refactor: improve code structure'],
+          commitMessages: [message],
         };
-        expect(decideRiskLabel(files, configWithCI, prContext)).toBeNull();
+        expect(decideRiskLabel(files, configWithCI, prContext)).toBe(expected);
       });
 
       it('should return risk/high for feature without tests', () => {
