@@ -8,11 +8,11 @@ interface FileTableColumn {
   render: (file: FileMetrics) => string;
 }
 
-function createBaseFileColumns(): FileTableColumn[] {
+function createBaseFileColumns(formatPath: (path: string) => string = path => path): FileTableColumn[] {
   return [
     {
       header: t('summary', 'fileDetails.fileName'),
-      render: file => `\`${file.path}\``,
+      render: file => `\`${formatPath(file.path)}\``,
     },
     {
       header: t('summary', 'fileDetails.size'),
@@ -85,7 +85,7 @@ export function formatFileAnalysis(violations: Violations, files: FileMetrics[],
   return formatFileTable(
     `### 📊 ${t('summary', 'fileAnalysis.title')}`,
     files,
-    [...createBaseFileColumns(), statusColumn],
+    [...createBaseFileColumns(path => path.replaceAll('|', escapeMarkdown)), statusColumn],
     limit,
   );
 }

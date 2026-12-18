@@ -513,6 +513,18 @@ describe('ReportFormatter', () => {
     );
     expect(output).toMatch(/ab\.ts.*101\+.*⚠️/);
   });
+  it('keeps pipes inside the filename cell without changing ordinary code spans', () => {
+    const metrics = { size: 100, lines: 10, additions: 2, deletions: 1 };
+    const output = formatFileAnalysis(
+      { largeFiles: [], exceedsFileLines: [], exceedsAdditions: false, exceedsFileCount: false },
+      ['a|b|c.ts', 'my_file[1].ts'].map(path => ({ ...metrics, path })),
+    );
+    const rows = output.trim().split('\n').slice(-2);
+    expect(rows).toEqual([
+      '| `a\\|b\\|c.ts` | 100 B | 10 | +2/-1 | ✅ OK |',
+      '| `my_file[1].ts` | 100 B | 10 | +2/-1 | ✅ OK |',
+    ]);
+  });
   it('escapes table delimiters', () => {
     expect(escapeMarkdown('a|b')).toBe('a\\|b');
   });
