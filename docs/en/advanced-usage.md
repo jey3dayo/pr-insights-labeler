@@ -12,12 +12,16 @@ Real-world examples and advanced configurations for PR Insights Labeler.
 - [Fork PR Handling](#fork-pr-handling)
 - [Manual PR Analysis](#manual-pr-analysis)
 - [Conditional Execution](#conditional-execution)
+- [Monorepo exclusions](#monorepo-exclusions)
+- [Notifications and merge checks](#notifications-and-merge-checks)
 - [Strict Mode](#strict-mode)
 - [Summary Only Mode](#summary-only-mode)
 - [Selective Label Enabling](#selective-label-enabling)
 - [PR Insights Labeler YAML Configuration](#pr-insights-labeler-yaml-configuration)
 - [Directory-Based Labeling](#directory-based-labeling)
 - [Multi-language Support](#multi-language-support)
+
+For a first run, pass only `github_token` in the [basic workflow](../../README.md). Prefer the job's `GITHUB_TOKEN` to a personal token. Grant `contents: read` for checkout and only the write permissions needed for labels and comments. The [default limits](configuration.md#basic-limits) report violations without failing the step. Use [Summary Only Mode](#summary-only-mode) to preview results without writing to the PR.
 
 ## Fork PR Handling
 
@@ -33,7 +37,7 @@ When handling PRs from forks, permissions are restricted. Use the `pull_request_
 
 #### Check out the base repository, then the PR head for analysis
 
-Under `pull_request_target`, local diff computation needs both the base and head commits — and the merge-base between them — in the checked-out object database. The default `actions/checkout@v7` (`fetch-depth: 1`) does not have this history, and `fetch-depth: 0` only guarantees the full history of the **checkout's own remote**: with the base repository as origin (the safe default), that still excludes the fork's head commit, which lives outside any branch ref. So the fork head must be fetched explicitly. When the required history isn't available, this action falls back to computing the diff via the GitHub API instead of failing outright.
+Under `pull_request_target`, local diff computation needs both the base and head commits — and the merge-base between them — in the checked-out object database. The default `actions/checkout` (`fetch-depth: 1`) does not have this history, and `fetch-depth: 0` only guarantees the full history of the **checkout's own remote**: with the base repository as origin (the safe default), that still excludes the fork's head commit, which lives outside any branch ref. So the fork head must be fetched explicitly. When the required history isn't available, this action falls back to computing the diff via the GitHub API instead of failing outright.
 
 ```yaml
       - uses: actions/checkout@v7
@@ -55,7 +59,7 @@ Under `pull_request_target`, local diff computation needs both the base and head
           git checkout --detach "$FETCHED_SHA"
 ```
 
-The head SHA is passed to `git fetch`/`git checkout`, never to `actions/checkout` itself — `actions/checkout`'s own `pull_request_target` safeguards (such as `allow-unsafe-pr-checkout` in recent releases, which by default refuses to check out a fork head under this event) apply to what you pass to the `checkout` action, not to a plain `git checkout` run afterward. When the documented version was bumped to v7, this distinction was re-verified against the v7 source: its unsafe-checkout guard refuses a checkout only when `repository`, `ref`, or the resolved commit points at the fork's PR head, none of which this procedure passes to the action. Note that this verification is from reading the v7 source, not from a live fork-PR run.
+The head SHA is passed to `git fetch`/`git checkout`, never to `actions/checkout` itself — `actions/checkout`'s own `pull_request_target` safeguards (such as `allow-unsafe-pr-checkout` in recent releases, which by default refuses to check out a fork head under this event) apply to what you pass to the `checkout` action, not to a plain `git checkout` run afterward. Never execute code from the fetched head in this privileged job.
 
 This step only analyzes the head SHA recorded in the `pull_request_target` event payload, never a live ref. `refs/pull/${PR_NUMBER}/head` is mutable: if the PR is updated after this run was queued, the fetched commit will no longer match `HEAD_SHA`, and the step deliberately fails rather than checking out the wrong revision. This is self-healing — the `synchronize` run triggered by that update analyzes the new head.
 
@@ -228,6 +232,58 @@ jobs:
       - uses: jey3dayo/pr-insights-labeler@v2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+## Monorepo exclusions
+
+To skip generated files without skipping an entire package, scope each [exclusion](configuration.md#exclusion-settings) to its path. Replace `<reviewed-ref>` with the action ref approved for your repository.
+
+```yaml
+- uses: jey3dayo/pr-insights-labeler@<reviewed-ref>
+  with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+    additional_exclude_patterns: |
+      # Package-specific artifacts
+      packages/project-a/generated/**
+      packages/project-b/migrations/**
+      # Shared test data
+      **/fixtures/**
+      **/__mocks__/**
+```
+
+## Notifications and merge checks
+
+Start with the [output example](configuration.md#usage-example) (`id: pr-check`). Append either or both steps below in the same job. Leave `fail_on_*` unset so that a built-in failure does not skip the notification.
+
+### Notify Slack
+
+For a trusted `pull_request` workflow on a Linux runner with `jq` and `curl`, store the incoming webhook as the `SLACK_WEBHOOK_URL` secret. The step skips delivery when the secret is unavailable. Do not expose secrets to fork code to enable notifications.
+
+```yaml
+- name: Notify Slack on violations
+  if: steps.pr-check.outputs.has_violations == 'true'
+  shell: bash
+  env:
+    WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+    PR_NUMBER: ${{ github.event.pull_request.number }}
+    ADDITIONS: ${{ steps.pr-check.outputs.pr_additions }}
+    FILES: ${{ steps.pr-check.outputs.pr_files }}
+  run: |
+    if [[ -z "$WEBHOOK" ]]; then exit 0; fi
+    jq -n --arg text "PR #$PR_NUMBER exceeds limits: $ADDITIONS additions, $FILES files" '{text: $text}' |
+      curl --fail --silent --show-error -H 'Content-Type: application/json' --data-binary @- "$WEBHOOK"
+```
+
+### Block only oversized files
+
+Use `exceeds_file_size` to ignore line-only violations, or `has_violations` to block on any of the four limits. Make this job a required check on the target branch to prevent merging on failure.
+
+```yaml
+- name: Require smaller files
+  if: steps.pr-check.outputs.exceeds_file_size == 'true'
+  run: |
+    echo "::error::A file exceeds the byte limit"
+    exit 1
 ```
 
 ## Strict Mode
@@ -501,20 +557,7 @@ Localization resolves through the priority chain described in the [Configuration
     language: ja
 ```
 
-```yaml
-# Repo-wide default with multilingual display names
-# (still overridden by workflow input)
-# .github/pr-labeler.yml
-language: ja
-categories:
-  - label: 'category/tests'
-    patterns:
-      - '__tests__/**'
-      - '**/*.test.ts'
-    display_name:
-      en: 'Test Files'
-      ja: 'テストファイル'
-```
+For a repository default, set `language: ja` in `.github/pr-labeler.yml`. See [category display names](categories.md#display_name) to customize translations without renaming labels.
 
 For the environment fallback, see the [`LANGUAGE` example](configuration.md#multi-language-support).
 
@@ -529,8 +572,7 @@ For the environment fallback, see the [`LANGUAGE` example](configuration.md#mult
 - ✅ Error messages and warnings
 - ✅ PR comments (if enabled)
 - ✅ Log messages
-- ✅ Label display names (in Summary/Comments)
-- ❌ Label names in GitHub API (always English)
+- ❌ Label identifiers sent to the GitHub API
 
 ---
 

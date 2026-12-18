@@ -11,12 +11,16 @@ PR Insights Labeler の実践的な活用例と、高度な設定方法をまと
 
 - [フォークPRの取り扱い](#フォークprの取り扱い)
 - [条件付き実行](#条件付き実行)
+- [モノレポの除外設定](#モノレポの除外設定)
+- [通知とマージ制御](#通知とマージ制御)
 - [厳格モード](#厳格モード)
 - [サマリー専用モード](#サマリー専用モード)
 - [ラベルの選択的有効化](#ラベルの選択的有効化)
 - [PR Insights Labeler YAML設定](#pr-insights-labeler-yaml設定)
 - [ディレクトリベースのラベリング](#ディレクトリベースのラベリング)
 - [多言語サポート](#多言語サポート)
+
+初回は[基本のワークフロー](../../README.ja.md)で `github_token` だけを指定します。個人トークンではなくジョブの `GITHUB_TOKEN` を使い、チェックアウト用の `contents: read` と、ラベル・コメントに必要な書き込み権限だけを付与してください。[既定の上限](../en/configuration.md#basic-limits)を超えても、それだけではステップは失敗しません。PR を変更せずに試す場合は[サマリー専用モード](#サマリー専用モード)を使います。
 
 ## フォークPRの取り扱い
 
@@ -32,7 +36,7 @@ PR Insights Labeler の実践的な活用例と、高度な設定方法をまと
 
 #### ベースリポジトリをチェックアウトしたうえで、解析用に PR head をチェックアウトする
 
-`pull_request_target` でローカルの diff 計算を行うには、base と head の両コミット、およびその間の merge-base までの履歴がローカルのオブジェクト DB に必要です。`actions/checkout@v7` のデフォルト（`fetch-depth: 1`）では履歴が不足しており、`fetch-depth: 0` を指定しても「チェックアウト先のリモートの全履歴」しか取得されません。ベースリポジトリを `origin` とする安全な既定構成では、フォークの head コミットは通常のブランチ ref の外にあるため取得されないままになります。そのため、フォーク PR では head コミットを明示的に fetch する必要があります。なお、必要な履歴が揃わない場合でもアクション自体は失敗せず、GitHub API 経由での diff 取得にフォールバックします。
+`pull_request_target` でローカルの diff 計算を行うには、base と head の両コミット、およびその間の merge-base までの履歴がローカルのオブジェクト DB に必要です。`actions/checkout` のデフォルト（`fetch-depth: 1`）では履歴が不足しており、`fetch-depth: 0` を指定しても「チェックアウト先のリモートの全履歴」しか取得されません。ベースリポジトリを `origin` とする安全な既定構成では、フォークの head コミットは通常のブランチ ref の外にあるため取得されないままになります。そのため、フォーク PR では head コミットを明示的に fetch する必要があります。なお、必要な履歴が揃わない場合でもアクション自体は失敗せず、GitHub API 経由での diff 取得にフォールバックします。
 
 ```yaml
       - uses: actions/checkout@v7
@@ -54,7 +58,7 @@ PR Insights Labeler の実践的な活用例と、高度な設定方法をまと
           git checkout --detach "$FETCHED_SHA"
 ```
 
-ここでは head SHA を `git fetch` と `git checkout` に直接渡しており、`actions/checkout` 自体には渡していません。`actions/checkout` が備えている `pull_request_target` 向けの安全対策（近年のリリースにある `allow-unsafe-pr-checkout` など、既定でフォーク head のチェックアウトを拒否する仕組み）は、`checkout` アクションへ渡した対象に適用されるものであり、後続の素の `git checkout` には適用されません。案内バージョンを v7 に引き上げる際、この違いを v7 のソースコードで再確認しています。v7 の安全対策は `repository`、`ref`、解決されたコミットのいずれかがフォークの PR head を指す場合にのみチェックアウトを拒否するため、この手順では該当しません。なお、この確認は v7 のソースコード読解によるもので、実際のフォーク PR 上での実行検証は未実施です。
+ここでは head SHA を `git fetch` と `git checkout` に直接渡しており、`actions/checkout` 自体には渡していません。`actions/checkout` が備えている `pull_request_target` 向けの安全対策（近年のリリースにある `allow-unsafe-pr-checkout` など、既定でフォーク head のチェックアウトを拒否する仕組み）は、`checkout` アクションへ渡した対象に適用されるものであり、後続の素の `git checkout` には適用されません。書き込み権限のあるジョブでは、取得した head のコードを実行しないでください。
 
 また、このステップが解析対象とするのは、`pull_request_target` イベントのペイロードに記録された head SHA のみであり、可変の ref そのものではありません。`refs/pull/${PR_NUMBER}/head` は可変のため、ワークフローがキューに入ってから PR が更新されると、fetch したコミットは `HEAD_SHA` と一致しなくなります。その場合、このステップは別のリビジョンをチェックアウトせずに意図的に失敗します。PR の更新によって新たに起動される `synchronize` イベントの実行が最新の head を解析するため、そのまま自然に回復します。
 
@@ -194,6 +198,17 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+## モノレポの除外設定
+
+パッケージ全体ではなく、生成物のパスだけを[除外](../en/configuration.md#exclusion-settings)します。[モノレポの設定例](../en/advanced-usage.md#monorepo-exclusions)では、パッケージ固有のパスと共通のテストデータを分けています。
+
+## 通知とマージ制御
+
+[出力の使用例](../en/configuration.md#usage-example)（`id: pr-check`）の後に、同じジョブ内で次のステップを追加します。先にステップが失敗すると通知が飛ばないので、`fail_on_*` は未指定にします。
+
+- [Slack 通知](../en/advanced-usage.md#notify-slack)：`has_violations` が `'true'` の場合、追加行数とファイル数を送ります。`SLACK_WEBHOOK_URL` はシークレットに登録し、フォークのコードに渡さないでください。
+- [マージ制御](../en/advanced-usage.md#block-only-oversized-files)：ファイルのバイト数超過だけなら `exceeds_file_size`、すべての上限超過なら `has_violations` を条件にジョブを失敗させます。マージ先のブランチでこのジョブを必須チェックに指定してください。
 
 ## 厳格モード
 
@@ -542,19 +557,7 @@ PR Insights Labeler は、GitHub Actions Summary、エラーメッセージ、�
     language: ja
 ```
 
-```yaml
-# リポジトリ共通のデフォルトと表示名（ワークフロー入力で上書き可）
-# .github/pr-labeler.yml
-language: ja
-categories:
-  - label: 'category/tests'
-    patterns:
-      - '__tests__/**'
-      - '**/*.test.ts'
-    display_name:
-      en: 'Test Files'
-      ja: 'テストファイル'
-```
+共通の既定値は `.github/pr-labeler.yml` に `language: ja` と指定します。ラベル名を変えずに翻訳を設定するには[カテゴリの表示名](../en/categories.md#display_name)を参照してください。
 
 ```yaml
 # 入力/設定ファイルがない場合の環境変数フォールバック
@@ -576,8 +579,7 @@ categories:
 - ✅ エラーメッセージと警告
 - ✅ PR コメント（有効時）
 - ✅ ログメッセージ
-- ✅ ラベルの表示名（Summary やコメント内）
-- ❌ GitHub API 上のラベル名（常に英語で管理されます）
+- ❌ GitHub API に渡すラベル名
 
 ---
 

@@ -9,6 +9,7 @@ PR Insights Labeler でよくある問題と、その原因や対処方法を紹
 
 ## 目次
 
+- [実行ログの切り分け](#実行ログの切り分け)
 - [権限エラー](#権限エラー)
 - [ラベルが付かない](#ラベルが付かない)
 - [設定ファイルが反映されない](#設定ファイルが反映されない)
@@ -17,6 +18,17 @@ PR Insights Labeler でよくある問題と、その原因や対処方法を紹
 - [サマリーが表示されない](#サマリーが表示されない)
 - [デバッグのヒント](#デバッグのヒント)
 - [問い合わせ](#問い合わせ)
+
+## 実行ログの切り分け
+
+まず解析が始まったかを確認します。入力が不正な場合や対象 PR が特定できない場合は初期化で停止します。PR イベントを使うか、[手動実行で PR 番号を指定](../en/advanced-usage.md#manual-pr-analysis)してください。
+
+- **`ConfigurationError`**：`GitHub token is required` なら `with:` に `github_token` を指定します。行数やファイル数の上限には `"500"` のような整数を指定します。[入力一覧](../en/configuration.md#basic-limits)と照合してください。
+- **`ParseError`**：サイズは `"10KB 20MB"` ではなく `"10KB"` のように単独で指定します。[サイズのしきい値](../en/configuration.md#customization)は JSON の構文、数値のキー 4 つとその順序を確認します。同じ値は使えません。
+- **`GitHubAPIError`**：`Resource not accessible by integration` なら[権限](#権限エラー)を確認します。レート制限は解除まで待ち、実行頻度を見直します。通信障害の場合は [GitHub Status](https://www.githubstatus.com/) を確認してから再実行します。
+- **`FileAnalysisError`**：個別ファイルの読み取り失敗（`ENOENT` など）では残りの解析を続けます。PR の head に対象パスがあるかを確認します。バイナリのスキップは別扱いです。[ファイル数が合わない](#ファイル数が合わない)も参照してください。
+
+解析後にコメントやサマリーの書き込みに失敗しても警告にとどまります。ジョブが失敗した場合は、[失敗条件](../en/configuration.md#label-based-workflow-failure-control)や[後続のチェック](advanced-usage.md#通知とマージ制御)を確認します。大規模な PR では[サマリーの上限](../en/configuration.md#size-limits-and-behavior)も確認してください。
 
 ## 権限エラー
 
