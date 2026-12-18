@@ -140,32 +140,11 @@ Also update `CHANGELOG.md`: add a new entry at the top with the release date, ge
 
 ### Step 2: Quality Checks
 
-Run all quality checks (skip only if explicitly told to, which is not recommended for a real release):
-
-```bash
-pnpm lint        # ESLint
-pnpm type-check  # TypeScript
-pnpm test        # Vitest
-pnpm build       # ncc build
-```
-
-If any check fails, stop. Nothing has been changed yet, so no rollback is needed.
+Run the code quality and build checks in the [release checklist](../../../docs/ja/release-process.md#リリース前チェックリスト). Skip checks only with explicit approval. Stop before committing or tagging if a check fails.
 
 ### Step 3: Create Commit and Tags
 
-```bash
-# Commit version change, changelog, and the built dist/ output
-git add package.json CHANGELOG.md dist/
-git commit -m "chore: release v1.8.1"
-
-# Create version tag
-git tag -a v1.8.1 -m "v1.8.1
-
-<changelog content>"
-
-# Update major version tag
-git tag -f v1 v1.8.1^{}
-```
+Follow Steps 5–6 of the [manual release procedure](../../../docs/ja/release-process.md#手動リリース手順) to commit the version, changelog, and build output, then create the release tag and update the floating major tag. Include the changelog in the annotated release tag message.
 
 If tag creation fails (e.g. duplicate tag), roll back the commit and restore `package.json` / `CHANGELOG.md` before retrying. To redo an existing tag, delete it first — remote tag deletion is hard to undo, so confirm the tag name before running it:
 
@@ -179,17 +158,7 @@ Before pushing, present the version, tags, and changes that will ship, and get e
 
 ### Step 5: Push and Create Release
 
-```bash
-# Push changes
-git push origin main
-git push origin v1.8.1
-git push origin v1 --force
-
-# Create GitHub Release (notes follow .github/RELEASE_TEMPLATE.md)
-gh release create v1.8.1 \
-  --title "v1.8.1" \
-  --notes "<release notes following RELEASE_TEMPLATE.md>"
-```
+After approval, push the commit and tags as described in Step 7 of the [manual release procedure](../../../docs/ja/release-process.md#手動リリース手順). Create the release from an authenticated session using the [GitHub CLI instructions](../../../docs/ja/release-process.md#github-cli-で作成する場合).
 
 If push fails, the commit and tag remain local. Either push manually (`git push origin main && git push origin v1.8.1 && git push origin v1 --force`) or roll back (`git reset --hard HEAD~1 && git tag -d v1.8.1 v1`).
 
@@ -199,15 +168,7 @@ Use CI to determine the full-suite result. Before reporting the release complete
 
 ### Step 6: Major Version Release Update (required, not optional)
 
-Update the major-version tag's (v1, v2, ...) GitHub Release so it reflects the version it now points to:
-
-```bash
-gh release edit v1 \
-  --title "v1 (Latest v1.x)" \
-  --notes "<current version, summary of latest changes, @v1 usage note, recent version history>"
-```
-
-This step cannot be skipped: users referencing `@v1` in workflows get the latest v1.x automatically, and a stale v1 Release page describing an old version misleads them into thinking the wrong changes are live.
+Update the [major-version Release page](../../../docs/ja/release-process.md#メジャーバージョンの-release-ページを更新する必須) so users of the floating tag can see the current version and changes.
 
 Generate the vX Release body in this standard format:
 
@@ -257,14 +218,7 @@ git tag -l "v*" | sort -V | tail -5
 gh run list --branch main --limit 3
 ```
 
-After advancing the floating tag checked by `released-action-check.yml` (currently `v2`), update `.github/workflows/actions.lock` so the check runs the new release. Use relock to advance the locked commit for the partial ref.
-
-```bash
-mise run actions-lock:relock
-git add .github/workflows/actions.lock
-git commit -m "chore: relock actions after v2 release"
-git push origin main
-```
+If the release advances the floating tag checked by `released-action-check.yml`, follow Step 8 of the [manual release procedure](../../../docs/ja/release-process.md#手動リリース手順) to relock it and push the updated lockfile.
 
 ## Options
 
@@ -283,11 +237,7 @@ The script follows the [release notes template](../../../.github/RELEASE_TEMPLAT
 
 ### Semantic Versioning (SemVer)
 
-Follow SemVer principles:
-
-- **MAJOR** (v1.0.0 → v2.0.0): Breaking changes, API changes
-- **MINOR** (v1.0.0 → v1.1.0): New features, backward compatible
-- **PATCH** (v1.0.0 → v1.0.1): Bug fixes, backward compatible
+Use the [versioning strategy in the release guide](../../../docs/ja/release-process.md#バージョニング戦略) to choose a major, minor, or patch release.
 
 ### Major Version Tags
 
