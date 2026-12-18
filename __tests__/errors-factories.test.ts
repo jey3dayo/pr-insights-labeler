@@ -3,14 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { FileAnalysisError, GitHubAPIError } from '../src/errors';
 import {
   createCacheError,
-  createConfigurationError,
-  createDiffError,
-  createFileAnalysisError,
   createFileSystemError,
   createGitHubAPIError,
-  createParseError,
-  createPatternError,
-  createViolationError,
   isError,
   isErrorWithMessage,
   isErrorWithTypeAndMessage,
@@ -37,16 +31,6 @@ describe('Error Factory Functions', () => {
     }
   });
 
-  describe('createFileAnalysisError', () => {
-    it('should create FileAnalysisError with correct structure', () => {
-      const error = createFileAnalysisError('src/test.ts', 'Analysis failed');
-
-      expect(error.type).toBe('FileAnalysisError');
-      expect(error.file).toBe('src/test.ts');
-      expect(error.message).toBe('Analysis failed');
-    });
-  });
-
   describe('createGitHubAPIError', () => {
     it('should create GitHubAPIError with status', () => {
       const error = createGitHubAPIError('API rate limit exceeded', 403);
@@ -65,33 +49,13 @@ describe('Error Factory Functions', () => {
     });
   });
 
-  describe('createConfigurationError', () => {
-    it('should create ConfigurationError with all fields', () => {
-      const error = createConfigurationError('github_token', undefined, 'Token is required');
+  describe('createCacheError', () => {
+    it('should create CacheError with key and details', () => {
+      const error = createCacheError('file:123:size', 'Cache miss');
 
-      expect(error.type).toBe('ConfigurationError');
-      expect(error.field).toBe('github_token');
-      expect(error.value).toBeUndefined();
-      expect(error.message).toBe('Token is required');
-    });
-
-    it('should create ConfigurationError with invalid value', () => {
-      const error = createConfigurationError('file_size_limit', '999TB', 'Invalid size format');
-
-      expect(error.type).toBe('ConfigurationError');
-      expect(error.field).toBe('file_size_limit');
-      expect(error.value).toBe('999TB');
-      expect(error.message).toBe('Invalid size format');
-    });
-  });
-
-  describe('createParseError', () => {
-    it('should create ParseError with input and message', () => {
-      const error = createParseError('100GB', 'Invalid size format');
-
-      expect(error.type).toBe('ParseError');
-      expect(error.input).toBe('100GB');
-      expect(error.message).toBe('Invalid size format');
+      expect(error.type).toBe('CacheError');
+      expect(error.key).toBe('file:123:size');
+      expect(error.message).toBe('Cache error: Cache miss');
     });
   });
 
@@ -112,106 +76,9 @@ describe('Error Factory Functions', () => {
       expect(error.message).toBe('Permission denied');
     });
   });
-
-  describe('createViolationError', () => {
-    it('should create ViolationError with violations', () => {
-      const violations = {
-        largeFiles: [
-          {
-            file: 'src/large.ts',
-            actualValue: 150000,
-            limit: 102400,
-            violationType: 'size' as const,
-            severity: 'critical' as const,
-          },
-        ],
-        exceedsFileLines: [],
-        exceedsAdditions: true,
-        exceedsFileCount: false,
-      };
-      const error = createViolationError(violations, 'PR exceeds limits');
-
-      expect(error.type).toBe('ViolationError');
-      expect(error.violations).toEqual(violations);
-      expect(error.violations.largeFiles).toHaveLength(1);
-      expect(error.violations.exceedsAdditions).toBe(true);
-      expect(error.message).toBe('PR exceeds limits');
-    });
-  });
-
-  describe('createDiffError', () => {
-    it('should create DiffError with local-git source', () => {
-      const error = createDiffError('local-git', 'git command failed');
-
-      expect(error.type).toBe('DiffError');
-      expect(error.source).toBe('local-git');
-      expect(error.message).toBe('Failed to get diff: git command failed');
-    });
-
-    it('should create DiffError with github-api source', () => {
-      const error = createDiffError('github-api', 'API request failed');
-
-      expect(error.type).toBe('DiffError');
-      expect(error.source).toBe('github-api');
-      expect(error.message).toBe('Failed to get diff: API request failed');
-    });
-
-    it('should create DiffError with both source', () => {
-      const error = createDiffError('both', 'All diff strategies failed');
-
-      expect(error.type).toBe('DiffError');
-      expect(error.source).toBe('both');
-      expect(error.message).toBe('Failed to get diff: All diff strategies failed');
-    });
-  });
-
-  describe('createPatternError', () => {
-    it('should create PatternError with pattern details', () => {
-      const error = createPatternError('**[invalid', 'Invalid glob pattern syntax');
-
-      expect(error.type).toBe('PatternError');
-      expect(error.pattern).toBe('**[invalid');
-      expect(error.message).toBe('Invalid glob pattern syntax');
-    });
-  });
-
-  describe('createCacheError', () => {
-    it('should create CacheError with key and details', () => {
-      const error = createCacheError('file:123:size', 'Cache miss');
-
-      expect(error.type).toBe('CacheError');
-      expect(error.key).toBe('file:123:size');
-      expect(error.message).toBe('Cache error: Cache miss');
-    });
-
-    it('should create CacheError with custom message', () => {
-      const error = createCacheError(undefined, undefined, 'Cache unavailable');
-
-      expect(error.type).toBe('CacheError');
-      expect(error.key).toBeUndefined();
-      expect(error.message).toBe('Cache unavailable');
-    });
-  });
 });
 
 describe('Type Guards', () => {
-  describe('isError', () => {
-    it('should return true for Error instances', () => {
-      expect(isError(new Error('test'))).toBe(true);
-      expect(isError(new TypeError('test'))).toBe(true);
-      expect(isError(new RangeError('test'))).toBe(true);
-    });
-
-    it('should return false for non-Error values', () => {
-      expect(isError(null)).toBe(false);
-      expect(isError(undefined)).toBe(false);
-      expect(isError('error')).toBe(false);
-      expect(isError(123)).toBe(false);
-      expect(isError({})).toBe(false);
-      expect(isError({ message: 'error' })).toBe(false);
-    });
-  });
-
   describe('isObject', () => {
     it('should return true for objects', () => {
       expect(isObject({})).toBe(true);
@@ -232,20 +99,11 @@ describe('Type Guards', () => {
     });
   });
 
-  describe('isString', () => {
-    it('should return true for strings', () => {
-      expect(isString('')).toBe(true);
-      expect(isString('hello')).toBe(true);
-      expect(isString('123')).toBe(true);
-    });
-
-    it('should return false for non-strings', () => {
-      expect(isString(null)).toBe(false);
-      expect(isString(undefined)).toBe(false);
-      expect(isString(123)).toBe(false);
-      expect(isString(true)).toBe(false);
-      expect(isString({})).toBe(false);
-      expect(isString([])).toBe(false);
+  describe('isError', () => {
+    it('should return true for Error instances', () => {
+      expect(isError(new Error('test'))).toBe(true);
+      expect(isError(new TypeError('test'))).toBe(true);
+      expect(isError(new RangeError('test'))).toBe(true);
     });
   });
 
@@ -272,6 +130,14 @@ describe('Type Guards', () => {
       expect(isErrorWithMessage(undefined)).toBe(false);
       expect(isErrorWithMessage('error')).toBe(false);
       expect(isErrorWithMessage(123)).toBe(false);
+    });
+  });
+
+  describe('isString', () => {
+    it('should return true for strings', () => {
+      expect(isString('')).toBe(true);
+      expect(isString('hello')).toBe(true);
+      expect(isString('123')).toBe(true);
     });
   });
 

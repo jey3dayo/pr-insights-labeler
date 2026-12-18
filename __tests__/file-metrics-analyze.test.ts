@@ -112,6 +112,22 @@ describe('FileMetrics (analyzeFiles)', () => {
       repo: 'repo',
     };
 
+    it('accepts files exactly at all four limits', async () => {
+      vi.mocked(fs.stat).mockResolvedValue(createMockStats(config.fileSizeLimit));
+      mockScanLines({ 'limit.ts': config.fileLineLimit });
+      const result = await analyzeFiles(
+        [{ filename: 'limit.ts', additions: config.maxAddedLines, deletions: 0, status: 'added' }],
+        { ...config, maxFileCount: 1 },
+        'token',
+        context,
+      );
+      expect(result._unsafeUnwrap().violations).toMatchObject({
+        largeFiles: [],
+        exceedsFileLines: [],
+        exceedsAdditions: false,
+        exceedsFileCount: false,
+      });
+    });
     it('should analyze files and calculate metrics', async () => {
       const files: DiffFile[] = [
         { filename: 'src/index.ts', additions: 100, deletions: 20, status: 'modified' },

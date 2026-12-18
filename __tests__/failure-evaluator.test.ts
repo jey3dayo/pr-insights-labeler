@@ -71,35 +71,39 @@ describe('FailureEvaluator', () => {
         });
       });
 
-      it('should detect large files from violation', () => {
-        const config = createBaseConfig();
-        config.failOnLargeFiles = true;
+      it.each([[], ['auto/large-files']].map(appliedLabels => ({ appliedLabels })))(
+        'reports measured size once with labels $appliedLabels',
+        ({ appliedLabels }) => {
+          const config = createBaseConfig();
+          config.failOnLargeFiles = true;
 
-        const input: FailureEvaluationInput = {
-          config,
-          appliedLabels: [],
-          violations: {
-            largeFiles: [
-              {
-                file: 'large-file.ts',
-                violationType: 'size',
-                severity: 'critical',
-                actualValue: 200000,
-                limit: config.fileSizeLimit,
-              },
-            ],
-            exceedsFileLines: [],
-            exceedsAdditions: false,
-            exceedsFileCount: false,
-          },
-          metrics: { totalAdditions: 100, totalFiles: 1 },
-          sizeThresholds: config.sizeThresholds,
-        };
+          const input: FailureEvaluationInput = {
+            config,
+            appliedLabels,
+            violations: {
+              largeFiles: [
+                {
+                  file: 'large-file.ts',
+                  violationType: 'size',
+                  severity: 'critical',
+                  actualValue: 200000,
+                  limit: config.fileSizeLimit,
+                },
+              ],
+              exceedsFileLines: [],
+              exceedsAdditions: false,
+              exceedsFileCount: false,
+            },
+            metrics: { totalAdditions: 100, totalFiles: 1 },
+            sizeThresholds: config.sizeThresholds,
+          };
 
-        const failures = evaluateFailureConditions(input);
-        expect(failures).toHaveLength(1);
-        expect(failures[0]?.logMessage).toContain('Large files detected');
-      });
+          const failures = evaluateFailureConditions(input);
+          expect(failures).toHaveLength(1);
+          expect(failures[0]?.reason).toContain('200,000');
+          expect(failures[0]?.logMessage).toContain('Large files detected');
+        },
+      );
 
       it('should detect too-many-lines from label', () => {
         const config = createBaseConfig();

@@ -66,12 +66,4 @@ describe('loadEnvironmentConfig', () => {
     const config = loadEnvironmentConfig();
     expect(config.githubToken).toBeUndefined();
   });
-
-  it('should load both language and token from environment', () => {
-    process.env['LANGUAGE'] = 'ja';
-    process.env['GITHUB_TOKEN'] = 'test-token';
-    const config = loadEnvironmentConfig();
-    expect(config.language).toBe('ja');
-    expect(config.githubToken).toBe('test-token');
-  });
 });

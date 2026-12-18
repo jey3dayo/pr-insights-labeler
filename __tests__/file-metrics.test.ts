@@ -106,6 +106,11 @@ describe('FileMetrics', () => {
       expect(fs.stat).toHaveBeenCalledWith('src/test.ts');
     });
 
+    it('uses git size when the local path is a directory', async () => {
+      vi.mocked(fs.stat).mockResolvedValue({ ...createMockStats(4096), isFile: () => false, isDirectory: () => true });
+      mockExecAsync.mockResolvedValue({ stdout: '100644 blob abc123    2048\tsrc/test.ts', stderr: '' });
+      expect((await getFileSize('src/test.ts', 'token', { owner: 'owner', repo: 'repo' }))._unsafeUnwrap()).toBe(2048);
+    });
     it('should fallback to git ls-tree when fs.stat fails', async () => {
       vi.mocked(fs.stat).mockRejectedValue(new Error('File not found'));
       mockExecAsync.mockResolvedValue({
@@ -266,6 +271,13 @@ describe('FileMetrics', () => {
   });
 
   describe('isBinaryFile', () => {
+    it.each([
+      [3, false],
+      [4, true],
+    ])('classifies %i non-printable bytes out of ten', async (count, expected) => {
+      mockScanContent(Buffer.concat([Buffer.alloc(count, 1), Buffer.alloc(10 - count, 65)]));
+      expect(await isBinaryFile('sample.xyz')).toBe(expected);
+    });
     it('should identify binary files by extension', async () => {
       expect(await isBinaryFile('image.jpg')).toBe(true);
       expect(await isBinaryFile('app.exe')).toBe(true);

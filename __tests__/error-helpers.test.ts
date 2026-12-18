@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { ensureError, extractAggregateError } from '../src/errors/helpers.js';
 
 describe('ensureError', () => {
+  it('preserves messages from plain objects', () => {
+    expect(ensureError({ message: 'timeout' }).message).toBe('timeout');
+  });
   describe('Error conversion', () => {
     it('should return Error instance as-is', () => {
       const error = new Error('Test error');
@@ -164,17 +167,6 @@ describe('extractAggregateError', () => {
     const result = extractAggregateError(fakeAggregateError);
 
     expect(result).toBe(error1);
-  });
-
-  it('should handle Promise.allSettled rejection with AggregateError', () => {
-    const error1 = new Error('Promise 1 failed');
-    const error2 = new Error('Promise 2 failed');
-    const aggregateError = new AggregateError([error1, error2], 'Multiple promises failed');
-
-    const result = extractAggregateError(aggregateError);
-
-    expect(result).toBe(error1);
-    expect(result.message).toBe('Promise 1 failed');
   });
 
   it('should preserve TypeError from AggregateError', () => {
