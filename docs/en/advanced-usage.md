@@ -324,72 +324,11 @@ jobs:
 
 ## Selective Label Enabling
 
-Control which label types are applied individually.
-
-By default, `size`, `category`, and `risk` labels are enabled.
-
-### Disable Specific Label Types
-
-```yaml
-# Only size and risk labels
-- uses: jey3dayo/pr-insights-labeler@v2
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    size_enabled: "true"
-    category_enabled: "false"
-    risk_enabled: "true"
-```
-
-### Custom Thresholds with Selective Enabling
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v2
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-
-    # Size labels: Custom thresholds
-    size_enabled: "true"
-    size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
-
-    # Category labels: Disabled
-    category_enabled: "false"
-
-    # Risk labels: Enabled (default)
-    risk_enabled: "true"
-```
-
-### Naming Convention
-
-- `*_enabled`: Enable/disable each label type
-- `size_thresholds`: Customize size label thresholds
+The action enables size, category, and risk labels by default. See the [configuration inputs and examples](configuration.md#selective-label-enabling) for disabling individual label types and setting custom size thresholds.
 
 ## PR Insights Labeler YAML Configuration
 
-Define repository-wide defaults in `.github/pr-labeler.yml`. Set size label thresholds with the [`size_thresholds` workflow input](configuration.md#size-labels-size_thresholds). For the full file structure, see the [Configuration Guide](configuration.md#yaml-config-file).
-
-```yaml
-# .github/pr-labeler.yml (example subset)
-language: ja
-
-categories:
-  - label: "category/tests"
-    patterns:
-      - "__tests__/**"
-      - "**/*.test.ts"
-    display_name:
-      en: "Test Files"
-      ja: "テストファイル"
-
-labels:
-  namespace_policies:
-    "size/*": replace
-    "category/*": additive
-
-runtime:
-  fail_on_error: false
-```
-
-PR Insights Labeler also works out of the box without this file. See the [Category Guide](categories.md) for detailed information about default categories and custom category examples.
+See the [Configuration Guide](configuration.md#yaml-config-file) for repository-wide defaults in `.github/pr-labeler.yml` and the [Category Guide](categories.md) for category rules. Set size label thresholds through the [`size_thresholds` workflow input](configuration.md#size-labels-size_thresholds).
 
 ## Directory-Based Labeling
 
@@ -577,14 +516,7 @@ categories:
       ja: 'テストファイル'
 ```
 
-```yaml
-# Environment fallback when input/config omit language
-- uses: jey3dayo/pr-insights-labeler@v2
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-  env:
-    LANGUAGE: ja
-```
+For the environment fallback, see the [`LANGUAGE` example](configuration.md#multi-language-support).
 
 ### Supported Languages
 

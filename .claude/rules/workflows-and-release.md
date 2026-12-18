@@ -15,15 +15,13 @@ paths:
 
 ## PR/ブランチ運用
 
-- 実装後は `pnpm lint && pnpm type-check && pnpm test && pnpm build` をローカルで成功させてからプッシュする。
-- すべてのCIチェック（Code Quality, Integration Tests (Node 24 / Node 26), Documentation Quality, PR Insights Labeler Self-Check, Released Action Check (@v2), Quality Gate）が通るまでマージしない。
-- PRはテンプレートに従い、変更内容を要約する。レビュー承認を取得してからマージする。
+- ローカル検証、必須 CI、レビュー承認は [AGENTS.md の Workflow](../../AGENTS.md#workflow) に従う。
+- [PR テンプレート](../../.github/pull_request_template.md)に沿って変更内容を要約する。
 
 ## リリース
 
-- 推奨: `/release <patch|minor|major>` スキル（`.claude/skills/release/SKILL.md`）で自動化。
-- 手動リリース時もセマンティックバージョニングを守り、タグ `vX.Y.Z` とメジャーの可変タグ `vX` を更新する。CHANGELOGを同期し、GitHub Releaseを作成する。
-- Marketplace公開は docs/ja/marketplace-release.md に従う。権限設定の誤りは公開後に外から気付けないため、公開前に確認する。
+- 自動・手動リリースは[リリース手順](../../docs/ja/release-process.md)に従う。
+- [Marketplace 公開手順](../../docs/ja/marketplace-release.md)に従い、公開前に権限設定を確認する。公開後は外部から設定の誤りに気づきにくい。
 
 ## Summary出力
 

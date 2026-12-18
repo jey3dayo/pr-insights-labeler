@@ -81,27 +81,15 @@ pr-insights-labeler/
 ├── docs/
 │   ├── README.md            # 言語別インデックス
 │   ├── assets/              # 共有画像
-│   ├── en/                  # 英語ドキュメント
-│   │   ├── configuration.md
-│   │   ├── advanced-usage.md
-│   │   ├── labeling-rules.md
-│   │   ├── categories.md
-│   │   ├── troubleshooting.md
-│   │   └── ...              # API/Releaseはメンテナー向けのためJAのみで可（翻訳不要）
-│   └── ja/                  # 日本語ドキュメント
-│       ├── advanced-usage.md
-│       ├── labeling-rules.md
-│       ├── troubleshooting.md
-│       ├── API.md
-│       ├── release-process.md
-│       ├── marketplace-release.md
-│       ├── i18n-error-migration-guide.md
-│       └── documentation-guidelines.md
+│   ├── en/                  # 利用者向けの正典
+│   └── ja/                  # 利用者向けの日本語版とメンテナー向け資料
 └── .claude/
     ├── commands/            # カスタムコマンド
     ├── rules/               # ルール定義
     └── skills/              # スキル定義
 ```
+
+各ディレクトリにある文書は[ドキュメント一覧](#-現在のドキュメント一覧)を参照してください。
 
 ### ファイル命名規則
 
@@ -184,6 +172,7 @@ pr-insights-labeler/
    - 適切なカテゴリ（Basic Limits、Label Settings など）に追加します
    - 使用例を記載します
    - 必要に応じて `docs/en/advanced-usage.md` に応用例を追加します
+4. 関連ガイドと[ラベル・設定ルール](../../.claude/rules/labeling-and-config.md)も変更に合わせて更新します
 
 #### `action.yml` の `outputs` セクションを更新した場合
 
@@ -225,8 +214,8 @@ pr-insights-labeler/
 - 新規ドキュメントは次の手順で追加します
   1. 利用者向け: 英語版を `docs/en/` に作成し、メタデータとタグを付与します。日本語版も用意する場合は `docs/ja/` に作成し、相互に言語リンクを追加します
   2. メンテナー向け: `docs/ja/` にのみ作成して問題ありません（英語版は不要です）
-  3. 利用者向けで日本語版がない場合はスタブページを作らず、`docs/README.md` の Translation Gaps 表と追跡 Issue に記録します（翻訳は任意のため、中身のないページを置くと索引とリンクだけが増えて読者を迷わせてしまいます）
-  4. 共有画像は `docs/assets/` に配置し、両言語から参照します
+  3. 利用者向けで日本語版がない場合はスタブページを作らず、[索引の Translation Gaps 表](../README.md#translation-gaps)と[追跡 Issue #136](https://github.com/jey3dayo/pr-insights-labeler/issues/136)に記録します。インライン TODO は使いません
+  4. 共有画像は `docs/assets/` に配置し、両言語の文書から相対リンクで参照します
 - `README.md` / `README.ja.md` から各言語の主要ドキュメントへリンクします
 - 既存パスから参照されているファイルを移動した場合は、参照元のリンクを更新するか、移行用の案内を置きます
 
