@@ -60,68 +60,11 @@ pnpm run test:vitest __tests__/error-factories-i18n.test.ts
 
 ### パターン1: シンプルなエラーメッセージ
 
-#### 移行前
-
-```typescript
-// ハードコードされた英語メッセージ
-throw createConfigurationError('language', code, 'Invalid language code');
-```
-
-#### 移行後
-
-```typescript
-// 翻訳キーを使用
-throw createConfigurationError('language', code);
-```
-
-#### 出力の確認
-
-```typescript
-// 英語環境
-// EN: "Invalid configuration field: language"
-
-// 日本語環境
-// JA: "設定フィールドが無効です: language"
-```
-
----
+一般的な設定エラーでは `customMessage` を省略すると、翻訳キーによる文言が使われます。[移行前後の例](API.md#既存コードの移行ガイド)と[`createConfigurationError` の仕様](API.md#createconfigurationerror)を参照してください。
 
 ### パターン2: 詳細情報を含むエラー
 
-ユーザーへの具体的な修正案内など、詳細な情報を含む場合はカスタムメッセージをそのまま使用します。
-
-#### 移行前
-
-```typescript
-throw createConfigurationError(
-  'file_size_limit',
-  '10KB 20MB',
-  'Multiple units detected. Use single value like "10KB" or "20MB"'
-);
-```
-
-#### 移行後
-
-```typescript
-// カスタムメッセージを継続使用（翻訳リソースに収まらない詳細情報）
-throw createConfigurationError(
-  'file_size_limit',
-  '10KB 20MB',
-  'Multiple units detected. Use single value like "10KB" or "20MB"'
-);
-
-// または、翻訳リソースに新しいキーを追加
-// src/locales/en/errors.json
-// {
-//   "configuration": {
-//     "multipleUnits": "Multiple units detected. Use single value like \"10KB\" or \"20MB\""
-//   }
-// }
-
-// 移行後（翻訳キー使用）
-throw createConfigurationError('file_size_limit', '10KB 20MB');
-// ※ただし、この場合は詳細なガイダンスが失われるため、カスタムメッセージ継続を推奨
-```
+翻訳リソースで扱いにくい詳しい修正案内には `customMessage` を残します。英語・日本語の翻訳例とカスタムメッセージ例は [`createConfigurationError` の仕様](API.md#createconfigurationerror)を参照してください。用途に合わせて翻訳キーを追加する場合は、[エラーの追加手順](API.md#新しいエラーの追加方法)に従ってファクトリーから新しいキーを参照します。
 
 ---
 
@@ -473,13 +416,7 @@ function parseThresholds(input: string): Result<Thresholds, ParseError> {
 
 ### 問題2: 型エラー `"Property 'xxx' does not exist"` が発生する
 
-**原因**: 翻訳リソースに新しいキーを追加したあと、型定義が再生成されていません。
-
-#### 解決策
-
-```bash
-pnpm run generate:i18n-types
-```
+翻訳キーを追加したあとは[型定義を再生成](API.md#ステップ5-型定義を再生成する)してください。
 
 ---
 
