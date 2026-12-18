@@ -50332,7 +50332,7 @@ function normalizeActionInputStrings(inputs) {
         return (0,index_cjs/* err */._q)(sizeThresholdsResult.error);
     }
     const rawMax = (inputs.max_labels ?? '').trim();
-    const maxLabels = rawMax === '' ? 0 : parseInt(rawMax, 10);
+    const maxLabels = rawMax === '' ? 0 : Number(rawMax);
     if (!Number.isInteger(maxLabels) || maxLabels < 0) {
         return (0,index_cjs/* err */._q)(factories_createConfigurationError('max_labels', inputs.max_labels, 'max_labels must be a non-negative integer'));
     }

@@ -60,6 +60,17 @@ describe('parseActionInputs', () => {
   });
 
   describe('successful parsing', () => {
+    it.each([
+      ['', 0],
+      ['0', 0],
+      [' 12 ', 12],
+      ['1.0', 1],
+    ])('parses max_labels=%j as %i', (input, expected) => {
+      mockGetInput.mockImplementation(buildInputs({ max_labels: input }));
+
+      expect(parseActionInputs()).toMatchObject({ value: { maxLabels: expected } });
+    });
+
     it('should parse all inputs successfully with default values', () => {
       const result = parseActionInputs();
 
@@ -224,6 +235,7 @@ describe('parseActionInputs', () => {
     it.each([
       ['fail_on_pr_size', 'large', 'requires size_enabled'],
       ['max_labels', '-1', 'non-negative integer'],
+      ['max_labels', '1.5', 'non-negative integer'],
       ['max_labels', 'invalid', 'non-negative integer'],
       ['pr_additions_limit', 'invalid', 'additions limit'],
       ['pr_files_limit', 'invalid', 'files limit'],
