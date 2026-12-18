@@ -392,6 +392,15 @@ describe('ReportFormatter', () => {
   });
 
   describe('formatFileDetails', () => {
+    it('keeps pipes inside the filename cell without changing ordinary code spans', () => {
+      const metrics = { size: 100, lines: 10, additions: 2, deletions: 1 };
+      const output = formatFileDetails(['a|b|c.ts', 'my_file[1].ts'].map(path => ({ ...metrics, path })));
+      expect(output.trim().split('\n').slice(-2)).toEqual([
+        '| `a\\|b\\|c.ts` | 100 B | 10 | +2/-1 |',
+        '| `my_file[1].ts` | 100 B | 10 | +2/-1 |',
+      ]);
+    });
+
     it('should format file details table', () => {
       const files: FileMetrics[] = [
         {
