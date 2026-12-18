@@ -120,42 +120,51 @@ describe('workflow/stages/analysis', () => {
     analyzeFilesMock.mockReset();
   });
 
-  it('returns file analysis artifacts and violation status', async () => {
-    getDiffFilesMock.mockResolvedValue(
-      ok({
-        files: [{ filename: 'src/app.ts', status: 'modified' }],
-        strategy: 'comparison',
-      }) as any,
-    );
+  it.each(['none', 'size', 'lines', 'additions', 'count'])(
+    'returns analysis artifacts for %s violations',
+    async kind => {
+      getDiffFilesMock.mockResolvedValue(
+        ok({
+          files: [{ filename: 'src/app.ts', status: 'modified', additions: 120, deletions: 20 }],
+          strategy: 'local-git',
+        }),
+      );
 
-    analyzeFilesMock.mockResolvedValue(
-      ok({
-        metrics: {
-          totalFiles: 1,
-          totalAdditions: 120,
-          excludedAdditions: 0,
-          filesAnalyzed: [{ path: 'src/app.ts', size: 2048, lines: 250, additions: 120, deletions: 20 }],
-          filesExcluded: [],
-          filesSkippedBinary: [],
-          filesSkippedByLimit: [],
-          filesWithErrors: [],
-        },
-        violations: {
-          largeFiles: [],
-          exceedsFileLines: [],
-          exceedsAdditions: false,
-          exceedsFileCount: false,
-        },
-      }) as any,
-    );
+      analyzeFilesMock.mockResolvedValue(
+        ok({
+          metrics: {
+            totalFiles: 1,
+            totalAdditions: 120,
+            excludedAdditions: 0,
+            filesAnalyzed: [{ path: 'src/app.ts', size: 2048, lines: 250, additions: 120, deletions: 20 }],
+            filesExcluded: [],
+            filesSkippedBinary: [],
+            filesSkippedByLimit: [],
+            filesWithErrors: [],
+          },
+          violations: {
+            largeFiles:
+              kind === 'size'
+                ? [{ file: 'src/app.ts', actualValue: 2048, limit: 1000, violationType: 'size', severity: 'critical' }]
+                : [],
+            exceedsFileLines:
+              kind === 'lines'
+                ? [{ file: 'src/app.ts', actualValue: 250, limit: 100, violationType: 'lines', severity: 'warning' }]
+                : [],
+            exceedsAdditions: kind === 'additions',
+            exceedsFileCount: kind === 'count',
+          },
+        }),
+      );
 
-    const result = await analyzePullRequest(baseContext);
+      const result = await analyzePullRequest(baseContext);
 
-    expect(result.isOk()).toBe(true);
-    const artifacts = result._unsafeUnwrap();
-    expect(artifacts.analysis.metrics.totalFiles).toBe(1);
-    expect(artifacts.hasViolations).toBe(false);
-  });
+      expect(result.isOk()).toBe(true);
+      const artifacts = result._unsafeUnwrap();
+      expect(artifacts.analysis.metrics.totalFiles).toBe(1);
+      expect(artifacts.hasViolations).toBe(kind !== 'none');
+    },
+  );
 
   it('merges YAML exclude.additional patterns with the input additionalExcludePatterns', async () => {
     const context = {
@@ -281,6 +290,17 @@ describe('workflow/stages/analysis', () => {
 
       expect(result._unsafeUnwrapErr()).toMatchObject({ type: 'FileAnalysisError', message: 'reached file analysis' });
       expect(localHeadRevisionMock).not.toHaveBeenCalled();
+    });
+  });
+  it('propagates file analysis errors on pull_request', async () => {
+    setEnv({ GITHUB_EVENT_NAME: 'pull_request' });
+    getDiffFilesMock.mockResolvedValue(
+      ok({ files: [{ filename: 'a', status: 'modified', additions: 1, deletions: 0 }], strategy: 'local-git' }),
+    );
+    analyzeFilesMock.mockResolvedValue(err({ type: 'FileAnalysisError', file: 'a', message: 'read failed' }));
+    expect((await analyzePullRequest(baseContext))._unsafeUnwrapErr()).toMatchObject({
+      type: 'FileAnalysisError',
+      file: 'a',
     });
   });
 });

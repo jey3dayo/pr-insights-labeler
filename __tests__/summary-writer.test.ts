@@ -146,4 +146,22 @@ describe('summary-writer', () => {
       expect(result.error.message).toContain('Failed to write GitHub Actions Summary');
     }
   });
+  it('skips summary writes when disabled', async () => {
+    const result = await writeSummaryWithAnalysis(baseAnalysis, { enableSummary: false });
+    expect(result._unsafeUnwrap().action).toBe('skipped');
+    expect(summaryMock.write).not.toHaveBeenCalled();
+  });
+  it('reports an empty dry run and limits error paths to ten', async () => {
+    const filesWithErrors = Array.from({ length: 11 }, (_, i) => 'error-' + i + '.ts');
+    await writeSummaryWithAnalysis(
+      { ...baseAnalysis, metrics: { ...baseAnalysis.metrics, filesWithErrors } },
+      { enableSummary: true },
+      { dryRun: { directoryLabels: [] } },
+    );
+    const markdown = summaryMock.addRaw.mock.calls[0]?.[0];
+    expect(markdown).toContain('No labels are planned.');
+    expect(markdown).toContain('error-9.ts');
+    expect(markdown).not.toContain('error-10.ts');
+    expect(markdown).toContain('and 1 more');
+  });
 });

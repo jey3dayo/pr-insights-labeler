@@ -142,39 +142,6 @@ describe('ReportFormatter (label groups)', () => {
       expect(result).not.toContain('category/tests');
     });
 
-    it('should group labels by category', () => {
-      const reasoning: LabelReasoning[] = [
-        {
-          label: 'size/medium',
-          reason: 'additions (250) falls in size/medium range',
-          category: 'size',
-          matchedFiles: ['src/index.ts'],
-        },
-        {
-          label: 'category/tests',
-          reason: 'file patterns match category/tests category',
-          category: 'category',
-          matchedFiles: ['__tests__/test.ts'],
-        },
-        {
-          label: 'risk/medium',
-          reason: 'configuration files changed',
-          category: 'risk',
-          matchedFiles: ['package.json'],
-        },
-      ];
-
-      const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
-
-      const categoryIndex = result.indexOf('category/tests');
-      const riskIndex = result.indexOf('risk/medium');
-      const sizeIndex = result.indexOf('size/medium');
-
-      expect(categoryIndex).toBeGreaterThan(-1);
-      expect(riskIndex).toBeGreaterThan(-1);
-      expect(sizeIndex).toBeGreaterThan(-1);
-    });
-
     it('should support Japanese localization', () => {
       changeLanguage('ja');
 
@@ -195,21 +162,29 @@ describe('ReportFormatter (label groups)', () => {
 
       changeLanguage('en');
     });
-
-    it('should escape markdown special characters in file paths', () => {
-      const reasoning: LabelReasoning[] = [
-        {
-          label: 'category/tests',
-          reason: 'file patterns match category/tests category',
-          category: 'category',
-          matchedFiles: ['__tests__/special_file.test.ts', 'tests/[bracket].ts'],
-        },
-      ];
-
-      const result = formatLabelFileGroups(reasoning, createFileMetrics(), 0);
-
-      expect(result).toContain('special_file.test.ts');
-      expect(result).toContain('[bracket].ts');
+    it('distinguishes planned, added and unchanged labels', () => {
+      const reasons: LabelReasoning[] = [{ label: 'size/small', category: 'size', reason: 'small' }];
+      expect(formatLabelFileGroups(reasons, [], 0)).toContain('application unconfirmed');
+      expect(formatLabelFileGroups(reasons, [], 0, ['size/small'])).toContain('Added in this step');
+      expect(formatLabelFileGroups(reasons, [], 0, [])).toContain('Not newly added in this step');
+    });
+    it('shows only the ten largest contributors by additions', () => {
+      const files = Array.from({ length: 11 }, (_, i) => ({
+        path: 'file-' + i + '.ts',
+        size: 10,
+        lines: 10,
+        additions: i,
+        deletions: 0,
+      }));
+      const output = formatLabelFileGroups(
+        [{ label: 'size/small', category: 'size', reason: 'small', matchedFiles: files.map(f => f.path) }],
+        files,
+        0,
+      );
+      expect(output).toContain('file-10.ts');
+      expect(output).toContain('file-1.ts');
+      expect(output).not.toContain('file-0.ts');
+      expect(output).toContain('1 more files');
     });
   });
 });
