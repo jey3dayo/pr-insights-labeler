@@ -94,7 +94,7 @@ describe('Label Applicator', () => {
       });
     });
 
-    it('should replace existing size labels', async () => {
+    it.each(['success', 'missing', '429', '403'])('replaces size labels after %s', async scenario => {
       const mockListLabels = vi.fn().mockResolvedValue({
         data: [{ name: 'size/medium' }, { name: 'category/tests' }],
       });
@@ -119,11 +119,18 @@ describe('Label Applicator', () => {
         reasoning: [],
       };
 
+      if (scenario === 'missing') {
+        mockRemoveLabel.mockRejectedValueOnce({ status: 404 });
+      }
+      if (scenario === '429' || scenario === '403') {
+        mockAddLabels.mockRejectedValueOnce(Object.assign(new Error('rate limit'), { status: Number(scenario) }));
+      }
       const result = await applyLabels('token', mockContext, decisions, DEFAULT_LABELER_CONFIG.labels);
       expect(result.isOk()).toBe(true);
 
       const update = result._unsafeUnwrap();
-      expect(update.removed).toContain('size/medium');
+      expect(scenario === 'missing' ? update.skipped : update.removed).toContain('size/medium');
+      expect(mockAddLabels).toHaveBeenCalledTimes(scenario === '429' || scenario === '403' ? 2 : 1);
       expect(update.added).toContain('size/large');
     });
 
@@ -162,9 +169,9 @@ describe('Label Applicator', () => {
       expect(mockRemoveLabel).not.toHaveBeenCalled();
     });
 
-    it('should handle permission errors (403)', async () => {
+    it.each([403, 500])('returns API failure %i', async status => {
       const mockListLabels = vi.fn().mockResolvedValue({ data: [] });
-      const mockAddLabels = vi.fn().mockRejectedValue({ status: 403, message: 'Forbidden' });
+      const mockAddLabels = vi.fn().mockRejectedValue({ status, message: 'failure' });
 
       const mockOctokit = {
         rest: {
@@ -188,7 +195,7 @@ describe('Label Applicator', () => {
 
       const error = result._unsafeUnwrapErr();
       expect(error.type).toBe('GitHubAPIError');
-      expect(error.status).toBe(403);
+      expect(error.status).toBe(status);
     });
 
     it('should handle additive policy for category labels', async () => {

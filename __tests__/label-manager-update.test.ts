@@ -57,8 +57,9 @@ describe('LabelManager (updateLabels)', () => {
   });
 
   describe('updateLabels', () => {
-    it('should update labels with size and violations', async () => {
+    const updateExisting = async (options: LabelConfig = {}) => {
       const config: LabelConfig = {
+        ...options,
         sizeLabelThresholds: {
           small: 10,
           medium: 100,
@@ -96,12 +97,34 @@ describe('LabelManager (updateLabels)', () => {
 
       mockRemoveLabel.mockResolvedValue({});
 
-      const result = await updateLabels(analysisResult, config, 'token', {
+      return updateLabels(analysisResult, config, 'token', {
         owner: 'owner',
         repo: 'repo',
         pullNumber: 123,
       });
-
+    };
+    it('keeps size labels untouched when disabled', async () => {
+      const update = (await updateExisting({ applySizeLabels: false }))._unsafeUnwrap();
+      expect(update.current).toContain('size/small');
+      expect(mockAddLabels).not.toHaveBeenCalled();
+      expect(mockRemoveLabel).not.toHaveBeenCalledWith(expect.objectContaining({ name: 'size/small' }));
+    });
+    it('adds the new size without automatic removal', async () => {
+      const update = (await updateExisting({ autoRemoveLabels: false }))._unsafeUnwrap();
+      expect(mockRemoveLabel).not.toHaveBeenCalled();
+      expect(update.added).toContain('size/large');
+    });
+    it('returns failed additions', async () => {
+      mockAddLabels.mockRejectedValueOnce(new Error('addition failed'));
+      expect((await updateExisting())._unsafeUnwrapErr().message).toContain('addition failed');
+    });
+    it('continues adding after a failed removal', async () => {
+      mockRemoveLabel.mockRejectedValueOnce(new Error('removal failed'));
+      expect((await updateExisting())._unsafeUnwrap().added).toContain('size/large');
+      expect(core.warning).toHaveBeenCalled();
+    });
+    it('should update labels with size and violations', async () => {
+      const result = await updateExisting();
       expect(result.isOk()).toBe(true);
       if (result.isOk()) {
         expect(result.value.added).toContain('size/large');
