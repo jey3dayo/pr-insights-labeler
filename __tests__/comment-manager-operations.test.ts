@@ -260,30 +260,71 @@ describe('CommentManager (operations)', () => {
   });
 
   describe('manageComment', () => {
+    const cleanAnalysis: AnalysisResult = {
+      metrics: {
+        totalFiles: 1,
+        totalAdditions: 10,
+        excludedAdditions: 0,
+        filesAnalyzed: [],
+        filesExcluded: [],
+        filesSkippedBinary: [],
+        filesSkippedByLimit: [],
+        filesWithErrors: [],
+      },
+      violations: {
+        largeFiles: [],
+        exceedsFileLines: [],
+        exceedsAdditions: false,
+        exceedsFileCount: false,
+      },
+    };
+
+    const context = { owner: 'owner', repo: 'repo', pullNumber: 123 };
+
+    it('skips a clean PR with no previous comment', async () => {
+      mockPaginateIterator.mockReturnValue(createPaginateIterator([[]]));
+      const result = await manageComment(cleanAnalysis, { commentMode: 'auto' }, 'token', context);
+      expect(result._unsafeUnwrap().action).toBe('skipped');
+      expect(mockCreateComment).not.toHaveBeenCalled();
+      expect(mockDeleteComment).not.toHaveBeenCalled();
+    });
+
+    it('posts a gate failure in auto mode without metrics violations', async () => {
+      mockPaginateIterator.mockReturnValue(createPaginateIterator([[]]));
+      mockCreateComment.mockResolvedValue({ data: { id: 456 } });
+      const result = await manageComment(
+        cleanAnalysis,
+        {
+          commentMode: 'auto',
+          gateFailures: [{ gate: 'fail_on_pr_size', reason: 'PR exceeds budget', logMessage: 'limit exceeded' }],
+        },
+        'token',
+        context,
+      );
+      expect(result._unsafeUnwrap().action).toBe('created');
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        expect.objectContaining({ body: expect.stringContaining('PR exceeds budget') }),
+      );
+    });
+
+    it.each(['always', 'auto'] as const)('propagates existing comment API failures in %s mode', async commentMode => {
+      mockPaginateIterator.mockReturnValue(
+        createPaginateIterator([
+          [{ id: 789, body: COMMENT_SIGNATURE, user: { login: 'github-actions[bot]', type: 'Bot' } }],
+        ]),
+      );
+      const operation = commentMode === 'always' ? mockUpdateComment : mockDeleteComment;
+      operation.mockRejectedValue(new Error('access denied'));
+      const result = await manageComment(cleanAnalysis, { commentMode }, 'token', context);
+      expect(operation).toHaveBeenCalled();
+      expect(result._unsafeUnwrapErr().type).toBe('GitHubAPIError');
+    });
     it('should create comment when mode is always', async () => {
       const config: CommentConfig = {
         commentMode: 'always',
       };
 
-      const analysisResult: AnalysisResult = {
-        metrics: {
-          totalFiles: 1,
-          totalAdditions: 10,
-          excludedAdditions: 0,
-          filesAnalyzed: [],
-          filesExcluded: [],
-          filesSkippedBinary: [],
-          filesSkippedByLimit: [],
-          filesWithErrors: [],
-        },
-        violations: {
-          largeFiles: [],
-          exceedsFileLines: [],
-          exceedsAdditions: false,
-          exceedsFileCount: false,
-        },
-      };
-
+      const analysisResult = cleanAnalysis;
       mockPaginateIterator.mockReturnValue(createPaginateIterator([[]]));
       mockCreateComment.mockResolvedValue({ data: { id: 123 } });
 

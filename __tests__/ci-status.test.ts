@@ -3,6 +3,26 @@ import { describe, expect, it, vi } from 'vitest';
 import { allCIPassed, anyCIFailed, getCIStatus } from '../src/ci-status';
 
 describe('ci-status utilities', () => {
+  const aggregate = async (checkRuns: { name: string; conclusion: string | null }[]) => {
+    const octokit = {
+      paginate: vi.fn().mockResolvedValue(checkRuns),
+      rest: { checks: { listForRef: vi.fn() } },
+    } as any;
+
+    return getCIStatus(octokit, 'owner', 'repo', 'sha');
+  };
+
+  it('keeps failures and unfinished checks visible across parallel jobs', async () => {
+    const result = await aggregate([
+      { name: 'Test A', conclusion: 'success' },
+      { name: 'Test B', conclusion: null },
+      { name: 'Test C', conclusion: 'failure' },
+      { name: 'Build A', conclusion: 'success' },
+      { name: 'Build B', conclusion: null },
+    ]);
+    expect(result._unsafeUnwrap()).toMatchObject({ tests: 'failed', build: 'pending' });
+  });
+
   it('aggregates CI statuses from check runs', async () => {
     const checkRuns = [
       { name: 'Test Suite', conclusion: 'success' },
@@ -11,13 +31,7 @@ describe('ci-status utilities', () => {
       { name: 'Lint', conclusion: null },
     ];
 
-    const octokit = {
-      paginate: vi.fn().mockResolvedValue(checkRuns),
-      rest: { checks: { listForRef: vi.fn() } },
-    } as any;
-
-    const statusResult = await getCIStatus(octokit, 'owner', 'repo', 'sha');
-
+    const statusResult = await aggregate(checkRuns);
     expect(statusResult.isOk()).toBe(true);
     expect(statusResult._unsafeUnwrap()).toEqual({
       tests: 'passed',

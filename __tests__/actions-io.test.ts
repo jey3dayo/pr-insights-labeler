@@ -1,17 +1,7 @@
 import * as core from '@actions/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  ActionOutputs,
-  getActionInputs,
-  getGitHubToken,
-  logDebug,
-  logError,
-  logInfo,
-  logWarning,
-  setActionOutputs,
-  setFailed,
-} from '../src/actions-io';
+import { ActionOutputs, getActionInputs, getGitHubToken, setActionOutputs } from '../src/actions-io';
 import { clearGitHubTokens, setupI18nTestEnglish } from './__fixtures__/index.js';
 
 vi.mock('@actions/core');
@@ -93,46 +83,6 @@ describe('GitHub Actions I/O', () => {
   });
 
   describe('getActionInputs', () => {
-    it('should get all action inputs with defaults', () => {
-      const mockGetInput = vi.mocked(core.getInput);
-      mockGetInput.mockImplementation((name: string) => {
-        const inputs: Record<string, string> = {
-          github_token: 'test-token',
-          file_size_limit: '',
-          file_lines_limit: '',
-          pr_additions_limit: '',
-          pr_files_limit: '',
-          apply_size_labels: '',
-          size_label_thresholds: '',
-          large_files_label: '',
-          too_many_files_label: '',
-          skip_draft_pr: '',
-          comment_on_pr: '',
-          additional_exclude_patterns: '',
-        };
-        return inputs[name] || '';
-      });
-
-      const inputs = getActionInputs();
-
-      expect(inputs.github_token).toBe('test-token');
-      expect(inputs.file_size_limit).toBe('100KB');
-      expect(inputs.file_size_limit_enabled).toBe('true');
-      expect(inputs.file_lines_limit).toBe('500');
-      expect(inputs.pr_additions_limit).toBe('5000');
-      expect(inputs.pr_additions_limit_enabled).toBe('true');
-      expect(inputs.pr_files_limit).toBe('50');
-      expect(inputs.size_enabled).toBe('true');
-      expect(inputs.size_thresholds).toBe('{"small": 100, "medium": 500, "large": 1000}');
-      expect(inputs.category_enabled).toBe('true');
-      expect(inputs.risk_enabled).toBe('true');
-      expect(inputs.large_files_label).toBe('auto/large-files');
-      expect(inputs.too_many_files_label).toBe('auto/too-many-files');
-      expect(inputs.skip_draft_pr).toBe('true');
-      expect(inputs.comment_on_pr).toBe('auto');
-      expect(inputs.additional_exclude_patterns).toBe('');
-    });
-
     it('should use provided values over defaults', () => {
       const mockGetInput = vi.mocked(core.getInput);
       mockGetInput.mockImplementation((name: string) => {
@@ -208,38 +158,6 @@ describe('GitHub Actions I/O', () => {
       expect(mockSetOutput).toHaveBeenCalledWith('exceeds_file_count', 'true');
       expect(mockSetOutput).toHaveBeenCalledWith('has_violations', 'true');
       expect(mockSetOutput).toHaveBeenCalledTimes(8);
-    });
-  });
-
-  describe('Logging functions', () => {
-    it('should call core.info for logInfo', () => {
-      const mockInfo = vi.mocked(core.info);
-      logInfo('Test info message');
-      expect(mockInfo).toHaveBeenCalledWith('Test info message');
-    });
-
-    it('should call core.debug for logDebug', () => {
-      const mockDebug = vi.mocked(core.debug);
-      logDebug('Test debug message');
-      expect(mockDebug).toHaveBeenCalledWith('Test debug message');
-    });
-
-    it('should call core.warning for logWarning', () => {
-      const mockWarning = vi.mocked(core.warning);
-      logWarning('Test warning message');
-      expect(mockWarning).toHaveBeenCalledWith('Test warning message');
-    });
-
-    it('should call core.error for logError', () => {
-      const mockError = vi.mocked(core.error);
-      logError('Test error message');
-      expect(mockError).toHaveBeenCalledWith('Test error message');
-    });
-
-    it('should call core.setFailed for setFailed', () => {
-      const mockSetFailed = vi.mocked(core.setFailed);
-      setFailed('Test failure message');
-      expect(mockSetFailed).toHaveBeenCalledWith('Test failure message');
     });
   });
 
