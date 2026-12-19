@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.2] - 2026-12-19
+
+### 🐛 Fixed
+
+- file names that contain `|` are now escaped in the file analysis and file details tables of the PR comment and Job Summary, so the Markdown table no longer breaks (#273, #276)
+- a non-integer `max_labels` such as `1.5` is now rejected with a configuration error instead of being silently truncated to `1`. Integer values, including `1.0`, are unchanged (#274)
+
+### 🔄 Changed
+
+- redundant and mirror tests were removed and tests for failure paths and input boundaries were added, with no change to the action's behavior (#267, #268, #269, #270)
+
 ## [2.1.1] - 2026-12-18
 
 ### 🐛 Fixed
@@ -707,6 +718,7 @@ PRメトリクス分析に基づいた高度な自動ラベル付け機能を追
 
 [1.0.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v1.0.0
+[2.1.2]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.1.2
 [2.1.1]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.1.1
 [2.1.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.1.0
 [2.0.0]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/v2.0.0
