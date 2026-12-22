@@ -141,7 +141,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.1
         with:
           install: true
           cache: true
@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.1
         with:
           install: false
 
