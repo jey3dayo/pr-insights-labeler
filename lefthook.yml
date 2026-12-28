@@ -1,6 +1,6 @@
 # ローカルフックの CI 相当ゲート
 # pre-commit: staged ファイルの自動整形のみ（高速）
-# pre-push:   .github/workflows/quality.yml の code-quality / docs-quality 相当（+ workflow の jactionlint / actions-lock）
+# pre-push:   .github/workflows/quality.yml の code-quality / docs-quality 相当（+ workflow の arbitre / actions-lock）
 
 pre-commit:
   piped: true
@@ -83,11 +83,11 @@ pre-push:
         - ".markdownlint-cli2.jsonc"
       run: mise run docs:lint
 
-    - name: jactionlint
+    - name: arbitre
       glob:
         - ".github/workflows/*.{yml,yaml}"
-        - ".github/jactionlint.yaml"
-      run: jactionlint
+        - ".github/arbitre.yaml"
+      run: arbitre
 
     - name: actions-lock
       glob:
