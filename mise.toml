@@ -11,7 +11,7 @@ _.path = ['./node_modules/.bin']
 node = "26.15.1"
 fd = 'latest'
 lefthook = "latest"
-"github:jdx/jactionlint" = "2.3.0"
+"github:jdx/arbitre" = "3.2.0"
 gh-actions-lock = { version = "0.4.0", bin = "gh-actions-lock" }
 
 [tool_alias]
