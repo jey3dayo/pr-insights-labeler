@@ -1,5 +1,5 @@
 import { getOctokit } from '@actions/github';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { applyDirectoryLabels } from '../../src/directory-labeler/label-applicator';
 import { createGitHubAPIError, createPermissionError, createRateLimitError } from '../../src/errors/index.js';

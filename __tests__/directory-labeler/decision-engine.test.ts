@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 
 import { decideLabelsForFiles } from '../../src/directory-labeler/decision-engine.js';
 import type { DirectoryLabelerConfig } from '../../src/directory-labeler/types.js';

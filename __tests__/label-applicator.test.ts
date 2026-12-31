@@ -1,5 +1,5 @@
 import * as github from '@actions/github';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@actions/github');
 

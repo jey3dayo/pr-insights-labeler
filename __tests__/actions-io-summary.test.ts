@@ -1,5 +1,5 @@
 import * as core from '@actions/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { logDebugI18n, logErrorI18n, logInfoI18n, logWarningI18n } from '../src/actions-io';
 import type { AnalysisResult } from '../src/file-metrics';

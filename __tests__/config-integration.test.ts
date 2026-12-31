@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { buildCompleteConfig } from '../src/config-builder.js';
 import { loadEnvironmentConfig } from '../src/environment-loader.js';

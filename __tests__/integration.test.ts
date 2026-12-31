@@ -4,7 +4,7 @@ import * as path from 'node:path';
 
 import * as core from '@actions/core';
 import * as github from '@actions/github';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { COMMENT_SIGNATURE } from '../src/comment-manager';
 import { run } from '../src/index';

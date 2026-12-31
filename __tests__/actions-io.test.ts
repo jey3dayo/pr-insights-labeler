@@ -1,5 +1,5 @@
 import * as core from '@actions/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { ActionOutputs, getActionInputs, getGitHubToken, setActionOutputs } from '../src/actions-io';
 import { clearGitHubTokens, setupI18nTestEnglish } from './__fixtures__/index.js';

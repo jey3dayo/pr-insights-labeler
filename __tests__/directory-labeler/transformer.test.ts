@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { parseDirectoryLabelerConfig } from '../../src/directory-labeler/transformers/config-transformer.js';
 

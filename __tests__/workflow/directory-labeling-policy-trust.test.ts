@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { getOctokit } from '@actions/github';
 import { ok, okAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { getEnvVar, logWarningI18n } from '../../src/actions-io';
 import { parseYamlConfig } from '../../src/config-loader';
