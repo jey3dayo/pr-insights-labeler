@@ -133,7 +133,7 @@ description = "完全クリーンアップ（node_modules含む）"
 depends = ["clean", "clean:modules"]
 
 [tasks."clean:modules"]
-run = ['rm -rf node_modules', 'rm -f pnpm-lock.yaml']
+run = ['rm -rf node_modules']
 
 # === コミット前チェック ===
 [tasks."pre-commit"]
