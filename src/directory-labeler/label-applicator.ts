@@ -188,8 +188,7 @@ async function addDirectoryLabels(
 
     if (status === 422) {
       if (!createMissing) {
-        result.skipped.push(...labels);
-        core.info(`Skipped labels that do not exist: ${labels.join(', ')}`);
+        await applyExistingLabels(octokit, context, labels, result);
         return;
       }
       core.info('Some labels do not exist. Attempting to create them...');
@@ -201,6 +200,29 @@ async function addDirectoryLabels(
       result.failed.push({ label, reason: e.message });
     }
     core.error(`Failed to add labels: ${e.message}`);
+  }
+}
+
+async function applyExistingLabels(
+  octokit: Octokit,
+  context: PullRequestContext,
+  labels: string[],
+  result: ApplyResult,
+): Promise<void> {
+  for (const label of labels) {
+    const addResult = await tryAddLabel(octokit, context, label, result);
+    if (addResult.success) {
+      continue;
+    }
+    if (addResult.status === 422) {
+      result.skipped.push(label);
+      core.info(`Skipped label that does not exist: ${label}`);
+      continue;
+    }
+    if (addResult.error) {
+      result.failed.push({ label, reason: `Failed to add: ${addResult.error.message}` });
+      core.warning(`Failed to add label "${label}": ${addResult.error.message}`);
+    }
   }
 }
 

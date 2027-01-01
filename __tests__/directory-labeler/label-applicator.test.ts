@@ -266,6 +266,51 @@ describe('Directory-Based Labeler: Label Applicator', () => {
       expect(mockOctokit.rest.issues.createLabel).not.toHaveBeenCalled();
     });
 
+    test('create_missingがfalseのとき混在バッチでも既存ラベルは適用し不足ラベルはスキップする', async () => {
+      const decisions: LabelDecision[] = [
+        {
+          label: 'area:existing',
+          matchedPattern: 'src/existing/**',
+          matchedFiles: ['src/existing/index.ts'],
+          priority: 0,
+          matchLength: 20,
+        },
+        {
+          label: 'area:new-module',
+          matchedPattern: 'src/new-module/**',
+          matchedFiles: ['src/new-module/index.ts'],
+          priority: 0,
+          matchLength: 20,
+        },
+      ];
+
+      mockOctokit.rest.issues.listLabelsOnIssue.mockResolvedValue({
+        data: [],
+      });
+      mockOctokit.rest.issues.addLabels
+        .mockRejectedValueOnce({
+          status: 422,
+          message: 'Validation Failed',
+        })
+        .mockResolvedValueOnce({ data: [] })
+        .mockRejectedValueOnce({
+          status: 422,
+          message: 'Validation Failed',
+        });
+
+      const result = await applyDirectoryLabels(mockOctokit as never, context, decisions, DEFAULT_NAMESPACES, false);
+
+      expect(result.isOk()).toBe(true);
+      if (result.isOk()) {
+        const applyResult: ApplyResult = result.value;
+        expect(applyResult.applied).toEqual(['area:existing']);
+        expect(applyResult.skipped).toContain('area:new-module');
+        expect(applyResult.failed).toEqual([]);
+      }
+
+      expect(mockOctokit.rest.issues.createLabel).not.toHaveBeenCalled();
+    });
+
     test('create_missingがtrueのときは未存在ラベルを作成する', async () => {
       const decisions: LabelDecision[] = [
         {
