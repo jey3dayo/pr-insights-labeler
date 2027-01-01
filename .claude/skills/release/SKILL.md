@@ -52,7 +52,7 @@ Run `scripts/release.sh` for the automated workflow. The interactive menu, the s
 
 Both the script and the manual workflow collect and include:
 
-- **Test count**: `pnpm test:vitest 2>&1 | awk '/passed/ {for(i=1;i<=NF;i++) if($(i+1)=="passed") {print $i; exit}}'`
+- **Test count**: `pnpm test:vitest 2>&1 | awk '$1 == "Tests" {for(i=1;i<=NF;i++) if($(i+1)=="passed") {print $i; exit}}'`
 - **ESLint status**: Verified via `pnpm lint`
 - **TypeScript status**: Verified via type checking
 - **Build status**: Verified via `pnpm build`
