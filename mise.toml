@@ -56,7 +56,7 @@ depends = ["format", "lint", "test", "build", "docs:check"]
 
 [tasks.quick]
 description = "開発中のクイックチェック"
-run = "pnpm test:quick"
+run = "pnpm lint:quick"
 
 # === セットアップ ===
 [tasks.setup]
@@ -134,11 +134,6 @@ depends = ["clean", "clean:modules"]
 
 [tasks."clean:modules"]
 run = ['rm -rf node_modules', 'rm -f pnpm-lock.yaml']
-
-# === コミット前チェック ===
-[tasks."pre-commit"]
-description = "コミット前の自動チェックと修正"
-depends = ["format", "quick"]
 
 # === リリース ===
 [tasks.release]

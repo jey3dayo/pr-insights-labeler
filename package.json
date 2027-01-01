@@ -27,7 +27,7 @@
     "test:watch": "vp test",
     "test:ui": "vp test --ui",
     "test:coverage": "vp test run --coverage",
-    "test:quick": "run-p eslint type-check",
+    "lint:quick": "run-p eslint type-check",
     "lint": "run-p eslint type-check prettier knip",
     "eslint": "eslint . --cache --cache-strategy content",
     "eslint:fix": "eslint . --fix --cache --cache-strategy content",
