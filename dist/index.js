@@ -47985,7 +47985,7 @@ function calculateNamespaceRemovals(existingLabels, newLabels, namespaces) {
     }
     return labelsToRemove;
 }
-async function applyDirectoryLabels(octokit, context, decisions, namespaces) {
+async function applyDirectoryLabels(octokit, context, decisions, namespaces, createMissing = true) {
     const result = {
         applied: [],
         skipped: [],
@@ -48029,12 +48029,12 @@ async function applyDirectoryLabels(octokit, context, decisions, namespaces) {
         }
     }
     if (labelsToAdd.length > 0) {
-        await addDirectoryLabels(octokit, context, labelsToAdd, result);
+        await addDirectoryLabels(octokit, context, labelsToAdd, result, createMissing);
     }
     core_debug(`Applied: ${result.applied.length}, Skipped: ${result.skipped.length}, Removed: ${result.removed?.length ?? 0}, Failed: ${result.failed.length}`);
     return (0,index_cjs.ok)(result);
 }
-async function addDirectoryLabels(octokit, context, labels, result) {
+async function addDirectoryLabels(octokit, context, labels, result, createMissing) {
     try {
         await octokit.rest.issues.addLabels({
             owner: context.repo.owner,
@@ -48049,6 +48049,11 @@ async function addDirectoryLabels(octokit, context, labels, result) {
         const e = ensureError(error);
         const status = extractErrorStatus(error);
         if (status === 422) {
+            if (!createMissing) {
+                result.skipped.push(...labels);
+                info(`Skipped labels that do not exist: ${labels.join(', ')}`);
+                return;
+            }
             info('Some labels do not exist. Attempting to create them...');
             await createMissingLabels(octokit, context, labels, result);
             return;
@@ -48202,7 +48207,26 @@ function calculateLabelDiff(decisions, currentLabels, policies, managedLabels = 
     }
     return { toAdd, toRemove };
 }
-function applyLabelChanges(octokit, context, diff, _createMissing) {
+async function fetchRepositoryLabelNames(octokit, context) {
+    const names = new Set();
+    const perPage = 100;
+    for (let page = 1;; page++) {
+        const { data } = await octokit.rest.issues.listLabelsForRepo({
+            owner: context.owner,
+            repo: context.repo,
+            per_page: perPage,
+            page,
+        });
+        for (const label of data) {
+            names.add(label.name);
+        }
+        if (data.length < perPage) {
+            break;
+        }
+    }
+    return names;
+}
+function applyLabelChanges(octokit, context, diff, createMissing) {
     let apiCalls = 0;
     const added = [];
     const removed = [];
@@ -48211,16 +48235,30 @@ function applyLabelChanges(octokit, context, diff, _createMissing) {
         if (diff.toAdd.length === 0) {
             return;
         }
+        let labelsToAdd = diff.toAdd;
+        if (!createMissing) {
+            const repositoryLabels = await fetchRepositoryLabelNames(octokit, context);
+            apiCalls++;
+            labelsToAdd = diff.toAdd.filter(label => repositoryLabels.has(label));
+            const missingLabels = diff.toAdd.filter(label => !repositoryLabels.has(label));
+            if (missingLabels.length > 0) {
+                skipped.push(...missingLabels);
+                info(`Skipped missing labels: ${missingLabels.join(', ')}`);
+            }
+            if (labelsToAdd.length === 0) {
+                return;
+            }
+        }
         await retryWithBackoff(async () => {
             await octokit.rest.issues.addLabels({
                 owner: context.owner,
                 repo: context.repo,
                 issue_number: context.pullNumber,
-                labels: diff.toAdd,
+                labels: labelsToAdd,
             });
             apiCalls++;
-            added.push(...diff.toAdd);
-            info(`Added labels: ${diff.toAdd.join(', ')}`);
+            added.push(...labelsToAdd);
+            info(`Added labels: ${labelsToAdd.join(', ')}`);
         });
     };
     const removeLabelsWithRetry = async () => {
@@ -48660,7 +48698,7 @@ async function processDirectoryLabeling(octokit, context, files, artifacts) {
         artifacts.directoryDecisions = selected;
         return artifacts;
     }
-    const applyDirectoryResult = await applyDirectoryLabels(octokit, { repo: { owner: prContext.owner, repo: prContext.repo }, issue: { number: prContext.pullNumber } }, selected, dirConfig.namespaces || { exclusive: ['size', 'area', 'type'], additive: ['scope', 'meta'] });
+    const applyDirectoryResult = await applyDirectoryLabels(octokit, { repo: { owner: prContext.owner, repo: prContext.repo }, issue: { number: prContext.pullNumber } }, selected, dirConfig.namespaces || { exclusive: ['size', 'area', 'type'], additive: ['scope', 'meta'] }, context.labelerConfig.labels.create_missing);
     if (applyDirectoryResult.isErr()) {
         if (applyDirectoryResult.error.type === 'PermissionError') {
             logWarningI18n('directoryLabeling.permissionError', { message: applyDirectoryResult.error.message });

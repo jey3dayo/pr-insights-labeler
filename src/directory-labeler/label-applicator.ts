@@ -106,6 +106,7 @@ export async function applyDirectoryLabels(
   context: PullRequestContext,
   decisions: LabelDecision[],
   namespaces: Required<NamespacePolicy>,
+  createMissing = true,
 ): Promise<Result<ApplyResult, LabelApplicatorError>> {
   const result: ApplyResult = {
     applied: [],
@@ -156,7 +157,7 @@ export async function applyDirectoryLabels(
   }
 
   if (labelsToAdd.length > 0) {
-    await addDirectoryLabels(octokit, context, labelsToAdd, result);
+    await addDirectoryLabels(octokit, context, labelsToAdd, result, createMissing);
   }
 
   core.debug(
@@ -170,6 +171,7 @@ async function addDirectoryLabels(
   context: PullRequestContext,
   labels: string[],
   result: ApplyResult,
+  createMissing: boolean,
 ): Promise<void> {
   try {
     await octokit.rest.issues.addLabels({
@@ -185,6 +187,11 @@ async function addDirectoryLabels(
     const status = extractErrorStatus(error);
 
     if (status === 422) {
+      if (!createMissing) {
+        result.skipped.push(...labels);
+        core.info(`Skipped labels that do not exist: ${labels.join(', ')}`);
+        return;
+      }
       core.info('Some labels do not exist. Attempting to create them...');
       await createMissingLabels(octokit, context, labels, result);
       return;

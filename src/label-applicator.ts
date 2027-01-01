@@ -110,11 +110,34 @@ function calculateLabelDiff(
   return { toAdd, toRemove };
 }
 
+async function fetchRepositoryLabelNames(
+  octokit: ReturnType<typeof github.getOctokit>,
+  context: PRContext,
+): Promise<Set<string>> {
+  const names = new Set<string>();
+  const perPage = 100;
+  for (let page = 1; ; page++) {
+    const { data } = await octokit.rest.issues.listLabelsForRepo({
+      owner: context.owner,
+      repo: context.repo,
+      per_page: perPage,
+      page,
+    });
+    for (const label of data) {
+      names.add(label.name);
+    }
+    if (data.length < perPage) {
+      break;
+    }
+  }
+  return names;
+}
+
 function applyLabelChanges(
   octokit: ReturnType<typeof github.getOctokit>,
   context: PRContext,
   diff: LabelDiff,
-  _createMissing: boolean,
+  createMissing: boolean,
 ): ResultAsync<{ added: string[]; removed: string[]; skipped: string[]; apiCalls: number }, GitHubAPIError> {
   let apiCalls = 0;
   const added: string[] = [];
@@ -126,16 +149,31 @@ function applyLabelChanges(
       return;
     }
 
+    let labelsToAdd = diff.toAdd;
+    if (!createMissing) {
+      const repositoryLabels = await fetchRepositoryLabelNames(octokit, context);
+      apiCalls++;
+      labelsToAdd = diff.toAdd.filter(label => repositoryLabels.has(label));
+      const missingLabels = diff.toAdd.filter(label => !repositoryLabels.has(label));
+      if (missingLabels.length > 0) {
+        skipped.push(...missingLabels);
+        core.info(`Skipped missing labels: ${missingLabels.join(', ')}`);
+      }
+      if (labelsToAdd.length === 0) {
+        return;
+      }
+    }
+
     await retryWithBackoff(async () => {
       await octokit.rest.issues.addLabels({
         owner: context.owner,
         repo: context.repo,
         issue_number: context.pullNumber,
-        labels: diff.toAdd,
+        labels: labelsToAdd,
       });
       apiCalls++;
-      added.push(...diff.toAdd);
-      core.info(`Added labels: ${diff.toAdd.join(', ')}`);
+      added.push(...labelsToAdd);
+      core.info(`Added labels: ${labelsToAdd.join(', ')}`);
     });
   };
 

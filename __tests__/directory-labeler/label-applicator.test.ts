@@ -234,6 +234,76 @@ describe('Directory-Based Labeler: Label Applicator', () => {
       });
     });
 
+    test('create_missingがfalseのときは未存在ラベルを作成せずスキップする', async () => {
+      const decisions: LabelDecision[] = [
+        {
+          label: 'area:new-module',
+          matchedPattern: 'src/new-module/**',
+          matchedFiles: ['src/new-module/index.ts'],
+          priority: 0,
+          matchLength: 20,
+        },
+      ];
+
+      mockOctokit.rest.issues.listLabelsOnIssue.mockResolvedValue({
+        data: [],
+      });
+      mockOctokit.rest.issues.addLabels.mockRejectedValue({
+        status: 422,
+        message: 'Validation Failed',
+      });
+
+      const result = await applyDirectoryLabels(mockOctokit as never, context, decisions, DEFAULT_NAMESPACES, false);
+
+      expect(result.isOk()).toBe(true);
+      if (result.isOk()) {
+        const applyResult: ApplyResult = result.value;
+        expect(applyResult.applied).toEqual([]);
+        expect(applyResult.skipped).toContain('area:new-module');
+        expect(applyResult.failed).toEqual([]);
+      }
+
+      expect(mockOctokit.rest.issues.createLabel).not.toHaveBeenCalled();
+    });
+
+    test('create_missingがtrueのときは未存在ラベルを作成する', async () => {
+      const decisions: LabelDecision[] = [
+        {
+          label: 'area:new-module',
+          matchedPattern: 'src/new-module/**',
+          matchedFiles: ['src/new-module/index.ts'],
+          priority: 0,
+          matchLength: 20,
+        },
+      ];
+
+      mockOctokit.rest.issues.listLabelsOnIssue.mockResolvedValue({
+        data: [],
+      });
+      mockOctokit.rest.issues.addLabels.mockRejectedValueOnce({
+        status: 422,
+        message: 'Validation Failed',
+      });
+      mockOctokit.rest.issues.addLabels.mockRejectedValueOnce({
+        status: 422,
+        message: 'Validation Failed',
+      });
+      mockOctokit.rest.issues.createLabel.mockResolvedValue({
+        data: { name: 'area:new-module', color: 'cccccc', description: '' },
+      });
+      mockOctokit.rest.issues.addLabels.mockResolvedValue({ data: [] });
+
+      const result = await applyDirectoryLabels(mockOctokit as never, context, decisions, DEFAULT_NAMESPACES, true);
+
+      expect(result.isOk()).toBe(true);
+      if (result.isOk()) {
+        const applyResult: ApplyResult = result.value;
+        expect(applyResult.applied).toContain('area:new-module');
+      }
+
+      expect(mockOctokit.rest.issues.createLabel).toHaveBeenCalledTimes(1);
+    });
+
     test('ラベル作成失敗時は部分失敗として記録', async () => {
       const decisions: LabelDecision[] = [
         {

@@ -245,9 +245,27 @@ describe('workflow/stages/labeling', () => {
       { repo: { owner: 'octo', repo: 'repo' }, issue: { number: 99 } },
       [{ label: 'scope/frontend', reason: 'match', priority: 1 }],
       { exclusive: ['size'], additive: ['scope'] },
+      true,
     );
     expect(octokitMock.paginate).toHaveBeenCalled();
     expect(logWarningI18n).toHaveBeenCalledWith('directoryLabeling.rejected', { count: 1 });
+  });
+
+  it('passes labels.create_missing to directory label application', async () => {
+    const ctx = JSON.parse(JSON.stringify(context)) as InitializationArtifacts;
+    ctx.labelerConfig.labels.create_missing = false;
+    const art = JSON.parse(JSON.stringify(artifacts)) as AnalysisArtifacts;
+
+    const result = await applyLabelsStage(ctx, art);
+    expect(result.isOk()).toBe(true);
+
+    expect(applyDirectoryLabels).toHaveBeenCalledWith(
+      expect.anything(),
+      { repo: { owner: 'octo', repo: 'repo' }, issue: { number: 99 } },
+      [{ label: 'scope/api', reason: 'match', priority: 1 }],
+      baseNamespaces,
+      false,
+    );
   });
 
   it('logs permission warning when label application returns 403', async () => {

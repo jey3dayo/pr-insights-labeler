@@ -515,7 +515,7 @@ Set `runtime.dry_run: true` in `.github/pr-labeler.yml` to preview label decisio
 
 Use the YAML booleans `true` and `false` for `runtime.dry_run`. A value of the wrong type, including `"true"` or `"false"`, triggers a warning and enables dry run. Omitting the field allows writes by default.
 
-`labels.create_missing` is parsed but has no effect on label application. See [Label Auto-Creation](labeling-rules.md#label-auto-creation) for how each labeling path handles missing labels.
+`labels.create_missing` controls how missing repository labels are handled. With `true` (the default), the directory-labeling step creates missing labels with the default color and description, while the built-in labeling step passes label names directly to GitHub. With `false`, missing labels are skipped without calling the label creation API in both labeling paths. See [Label Auto-Creation](labeling-rules.md#label-auto-creation) for details.
 
 ### Display Name Priority
 
