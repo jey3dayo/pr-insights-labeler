@@ -363,24 +363,29 @@ if (result.isErr()) {
 
 ```typescript
 // カスタムメッセージを継続使用（推奨）
-function parseThresholds(input: string): Result<Thresholds, ParseError> {
+function parseThresholds(input: string): Result<SizeThresholds, ParseError> {
   try {
     const parsed = JSON.parse(input);
 
-    if (!hasRequiredKeys(parsed)) {
+    if (
+      typeof parsed.small !== 'number' ||
+      typeof parsed.medium !== 'number' ||
+      typeof parsed.large !== 'number' ||
+      typeof parsed.xlarge !== 'number'
+    ) {
       return err(
         createParseError(
           input,
-          'Missing required size thresholds (S, M, L). Each size must have "additions" and "files" fields.'
+          'Missing or invalid required size thresholds (small, medium, large, xlarge)'
         )
       );
     }
 
-    if (!isMonotonic(parsed)) {
+    if (parsed.small >= parsed.medium) {
       return err(
         createParseError(
           input,
-          'Size thresholds must be monotonic (S ≤ M ≤ L for both additions and files)'
+          `size.thresholds.small (${parsed.small}) must be less than medium (${parsed.medium})`
         )
       );
     }
@@ -427,7 +432,7 @@ function parseThresholds(input: string): Result<Thresholds, ParseError> {
 #### 解決策
 
 ```typescript
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { resetI18n, initializeI18n } from '../src/i18n.js';
 
 describe('My Test', () => {

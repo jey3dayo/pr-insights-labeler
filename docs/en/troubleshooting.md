@@ -299,7 +299,7 @@ The file count reported by PR Insights Labeler differs from the file count shown
 
 ### Cause
 
-The Summary distinguishes **Total Files** from **Files Analyzed**. The analyzed count omits files that are skipped by filters, binary detection, the file count limit, or analysis errors. Default exclusion patterns include:
+The Summary distinguishes **Files changed** from **Files analyzed**. The analyzed count omits files that are skipped by filters, binary detection, the file count limit, or analysis errors. Default exclusion patterns include:
 
 - Lock files (`package-lock.json`, `yarn.lock`, etc.)
 - Dependencies (`node_modules/**`, `vendor/**`, etc.)
@@ -327,7 +327,7 @@ To include paths normally skipped by default exclusion patterns, disable those p
 
 #### 3. Verify Excluded Files
 
-Compare **Total Files**, **Files Analyzed**, and the skipped-file counts in the GitHub Actions Summary. Expand the excluded-files list to see the matching paths.
+Compare **Files changed**, **Files analyzed**, and the skipped-file counts in the GitHub Actions Summary. Expand the excluded-files list to see the matching paths.
 
 ### Related
 
