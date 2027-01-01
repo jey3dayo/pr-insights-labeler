@@ -43,7 +43,7 @@ PR Insights Labeler のエラー型、ファクトリー関数、翻訳キーを
 
 ### 概要
 
-すべてのエラーファクトリー関数は、i18next ベースの翻訳システムと連携しています。エラーメッセージは設定された言語（英語または日本語）に応じて自動で翻訳されます。
+ほとんどのエラーファクトリー関数は、i18next ベースの翻訳システムと連携しています。エラーメッセージは設定された言語（英語または日本語）に応じて自動で翻訳されます。例外として `createUnexpectedError` は固定の英語文言（`Unexpected error occurred: ...`）を使用します。
 
 ### サポートする言語
 
@@ -52,7 +52,7 @@ PR Insights Labeler のエラー型、ファクトリー関数、翻訳キーを
 
 ### エラーファクトリー関数の基本シグネチャ
 
-すべてのエラーファクトリー関数は、次のシグネチャパターンに従います。
+多くのエラーファクトリー関数は、次のシグネチャパターンに従います（`createGitHubAPIError` は `customMessage` を受け付けません）。
 
 ```typescript
 createXxxError(
@@ -231,7 +231,7 @@ const errorCustom = createParseError(
 個別ファイルの解析エラー（非致命的）を生成します。
 
 ```typescript
-createFileAnalysisError(file: string): FileAnalysisError
+createFileAnalysisError(file: string, customMessage?: string): FileAnalysisError
 ```
 
 **翻訳キー**: `errors.analysis.fileAnalysisError`
@@ -239,6 +239,7 @@ createFileAnalysisError(file: string): FileAnalysisError
 #### パラメータ
 
 - `file`: ファイルパス
+- `customMessage`: 任意のカスタムエラーメッセージ
 
 #### 例
 
@@ -281,7 +282,7 @@ const errorJa = createDiffError('local-git', 'gitコマンドが失敗しまし�
 パターンマッチングのエラーを生成します。
 
 ```typescript
-createPatternError(pattern: string): PatternError
+createPatternError(pattern: string, customMessage?: string): PatternError
 ```
 
 **翻訳キー**: `errors.pattern.invalidPattern`
@@ -299,10 +300,10 @@ const errorJa = createPatternError('*.invalid');
 
 #### その他のエラーファクトリー
 
-- `createCacheError(key: string)` - キャッシュエラー
+- `createCacheError(key?: string)` - キャッシュエラー
 - `createPermissionError(required: string)` - 権限エラー
-- `createRateLimitError(retryAfter: number)` - レート制限エラー
-- `createUnexpectedError(originalError: Error)` - 予期しないエラー
+- `createRateLimitError(retryAfter?: number)` - レート制限エラー
+- `createUnexpectedError(originalError?: unknown)` - 予期しないエラー
 - `createViolationError(violations)` - 制限違反エラー
 
 詳細は `src/errors/factories.ts` を参照してください。
@@ -545,7 +546,7 @@ describe('Error Factory i18n', () => {
 
 #### 4. 後方互換性
 
-- 既存のエラーファクトリー関数はすべて `customMessage` パラメータを引き続き受け付けます
+- 既存のエラーファクトリー関数は `customMessage` パラメータを引き続き受け付けます（`createGitHubAPIError` は `customMessage` を受け付けません）
 - `customMessage` を渡した場合は翻訳をスキップしてその文字列をそのまま使用します
 - 既存コードは書き換えなくても動作するため、破壊的変更はありません
 

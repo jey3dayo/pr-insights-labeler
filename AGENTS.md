@@ -48,7 +48,7 @@ pnpm build       # ビルド成功確認
    - ✅ Integration Tests（対象の Node.js は [CI のテストマトリクス](.github/workflows/quality.yml) を参照）
    - ✅ Documentation Quality（Markdown変更時）
    - ✅ PR Insights Labeler Self-Check
-   - ✅ Released Action Check (@v2)
+   - ✅ Released Action Check（検証対象の浮動タグは [released-action-check.yml](.github/workflows/released-action-check.yml) を参照）
    - ✅ Quality Gate
 
 CIチェックが失敗した場合は修正してから再度プッシュする。
@@ -79,7 +79,7 @@ CIチェックが失敗した場合は修正してから再度プッシュする
 
 手動手順と浮動タグの更新を含む詳細: [docs/ja/release-process.md](docs/ja/release-process.md)
 
-リリースで `released-action-check.yml` の検証対象の浮動タグ（現行は `v2`）を進めたら、`mise run actions-lock:relock` を実行し、生成された `.github/workflows/actions.lock` を main にコミットする（`actions-lock:generate` では partial ref の locked commit は進まない）。
+リリースで [released-action-check.yml](.github/workflows/released-action-check.yml) の検証対象の浮動タグを進めたら、`mise run actions-lock:relock` を実行し、生成された `.github/workflows/actions.lock` を main にコミットする（`actions-lock:generate` では partial ref の locked commit は進まない）。
 
 ## Development Rules
 
