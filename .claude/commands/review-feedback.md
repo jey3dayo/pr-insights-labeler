@@ -82,5 +82,5 @@ argument-hint: "<feature-slug> <part-label> <file-path> [追加のファイル�
 ## 7. 注意事項
 
 - 既存のレビュー内容は削除しない。
-- Markdown は ASCII のみを使用し、日本語テキストは UTF-8 で出力する。
+- Markdown 構文記号は ASCII を使い、文書全体は UTF-8 で出力する。
 - コマンド実行の最終メッセージでは、レビュー結果のサマリと次のアクション（必要であれば）を簡潔に伝える。
