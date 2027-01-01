@@ -80,48 +80,7 @@ jobs:
 
 #### 2. Fork PR Handling
 
-For PRs from forks, use `pull_request_target` event:
-
-```yaml
-on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-      issues: write
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Check out the event PR head for analysis
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        shell: bash
-        run: |
-          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
-          FETCHED_SHA="$(git rev-parse FETCH_HEAD)"
-          if [[ "$FETCHED_SHA" != "$HEAD_SHA" ]]; then
-            echo "PR head changed after this workflow was queued; refusing to analyze a different revision." >&2
-            exit 1
-          fi
-          git checkout --detach "$FETCHED_SHA"
-
-      - uses: jey3dayo/pr-insights-labeler@v2
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-```
-
-⚠️ **Security Note**: `pull_request_target` runs in the base repository context with write permissions. Only use when necessary. Policy configuration (`.github/pr-labeler.yml`, `.github/directory-labeler.yml`) is always read from the base ref via the GitHub API under this event, regardless of the local checkout. See [Fork PR Handling](advanced-usage.md#fork-pr-handling) for why the PR head is still checked out locally for analysis.
-
-The checkout step above intentionally fails if the PR was updated after the workflow was queued — it only ever analyzes the head SHA recorded in the event payload, and a fresh `synchronize` run picks up the new head. **Do not add `continue-on-error` to this step**: skipping past a failed checkout leaves the job on the base checkout, so local-file analysis (such as line counts) would run against the base revision instead of the PR head. As a second line of defense, the action itself verifies the local `HEAD` against the event's head SHA before analyzing anything under `pull_request_target`, and fails outright on a mismatch. See [Fork PR Handling](advanced-usage.md#fork-pr-handling) for the full explanation.
+For PRs from forks, use the `pull_request_target` event. The workflow example, security notes, and checkout requirements are in [Fork PR Handling](advanced-usage.md#fork-pr-handling).
 
 #### 3. Repository Settings
 
@@ -158,37 +117,7 @@ Create labels manually in your repository:
 2. Click **New label**
 3. Create the following labels:
 
-### Size Labels
-
-- `size/small` (e.g., green `#28a745`)
-- `size/medium` (e.g., yellow `#ffc107`)
-- `size/large` (e.g., orange `#fd7e14`)
-- `size/xlarge` (e.g., red `#dc3545`)
-- `size/xxlarge` (e.g., dark red `#bd2130`)
-
-### Category Labels
-
-- `category/tests`
-- `category/ci-cd`
-- `category/documentation`
-- `category/config`
-- `category/spec`
-- `category/dependencies`
-- `category/feature`
-- `category/infrastructure`
-- `category/security`
-
-### Risk Labels
-
-- `risk/high` (e.g., red `#d93f0b`)
-- `risk/medium` (e.g., orange `#fbca04`)
-
-### Violation Labels
-
-- `auto/large-files`
-- `auto/too-many-lines`
-- `auto/excessive-changes`
-- `auto/too-many-files`
+See [Labeling Rules - Label Families](labeling-rules.md#label-families) for the label families and label names, and [Category Labels](categories.md#default-categories) for the default categories.
 
 ### Verification
 
