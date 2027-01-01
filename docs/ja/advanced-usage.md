@@ -311,48 +311,11 @@ jobs:
 
 ## ラベルの選択的有効化
 
-各ラベル種別の有効・無効を個別に制御できます。
-
-デフォルトでは `size`、`category`、`risk` ラベルが有効です。
-
-### 特定のラベル種別を無効化する
-
-```yaml
-# サイズラベルとリスクラベルのみ有効化
-- uses: jey3dayo/pr-insights-labeler@v2
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-    size_enabled: "true"
-    category_enabled: "false"
-    risk_enabled: "true"
-```
-
-### 選択的有効化とカスタムしきい値の組み合わせ
-
-```yaml
-- uses: jey3dayo/pr-insights-labeler@v2
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-
-    # サイズラベル: カスタムしきい値
-    size_enabled: "true"
-    size_thresholds: '{"small": 50, "medium": 200, "large": 500, "xlarge": 1500}'
-
-    # カテゴリラベル: 無効化
-    category_enabled: "false"
-
-    # リスクラベル: 有効（デフォルト）
-    risk_enabled: "true"
-```
-
-### パラメータの命名規則
-
-- `*_enabled`: 各ラベル種別の有効・無効を切り替えます
-- `size_thresholds`: サイズラベルのしきい値をカスタマイズします
+デフォルトでは `size`、`category`、`risk` ラベルが有効です。ラベル種別ごとの無効化やサイズのしきい値の変更方法は、[設定項目と使用例](../en/configuration.md#selective-label-enabling)を参照してください。
 
 ## PR Insights Labeler YAML設定
 
-`.github/pr-labeler.yml` を使うと、リポジトリ全体のデフォルト設定を定義できます。完全なスキーマとデフォルト値は [Configuration Guide](../en/configuration.md#yaml-config-file) にまとまっているため、ここでは代表的な設定項目のみを抜粋します。
+`.github/pr-labeler.yml` の設定項目は[設定ガイド](../en/configuration.md#yaml-config-file)を参照してください。サイズラベルのしきい値は、ワークフロー入力の [`size_thresholds`](../en/configuration.md#size-labels-size_thresholds) で指定します。
 
 ```yaml
 # .github/pr-labeler.yml (例の抜粋)
@@ -547,7 +510,7 @@ PR Insights Labeler は、GitHub Actions Summary、エラーメッセージ、�
 
 ### 言語の設定方法
 
-言語の優先順位は [Configuration Guide](../en/configuration.md#multi-language-support) を参照してください。運用に合わせて、次のいずれかの方法で設定できます。
+言語の優先順位は [Configuration Guide](../en/configuration.md#language-decision-priority) を参照してください。運用に合わせて、次のいずれかの方法で設定できます。
 
 ```yaml
 # ワークフローごとの明示指定（最優先）
@@ -559,14 +522,7 @@ PR Insights Labeler は、GitHub Actions Summary、エラーメッセージ、�
 
 共通の既定値は `.github/pr-labeler.yml` に `language: ja` と指定します。ラベル名を変えずに翻訳を設定するには[カテゴリの表示名](../en/categories.md#display_name)を参照してください。
 
-```yaml
-# 入力/設定ファイルがない場合の環境変数フォールバック
-- uses: jey3dayo/pr-insights-labeler@v2
-  with:
-    github_token: ${{ secrets.GITHUB_TOKEN }}
-  env:
-    LANGUAGE: ja
-```
+環境変数を使う場合は、[`LANGUAGE` の設定例](../en/configuration.md#multi-language-support)を参照してください。
 
 ### サポート言語
 

@@ -80,48 +80,7 @@ jobs:
 
 #### 2. フォークからの PR に対応する
 
-フォークからの PR で書き込みが必要な場合は、`pull_request_target` イベントを使います。
-
-```yaml
-on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-      issues: write
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Check out the event PR head for analysis
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        shell: bash
-        run: |
-          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
-          FETCHED_SHA="$(git rev-parse FETCH_HEAD)"
-          if [[ "$FETCHED_SHA" != "$HEAD_SHA" ]]; then
-            echo "PR head changed after this workflow was queued; refusing to analyze a different revision." >&2
-            exit 1
-          fi
-          git checkout --detach "$FETCHED_SHA"
-
-      - uses: jey3dayo/pr-insights-labeler@v2
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-```
-
-⚠️ **セキュリティ上の注意**: `pull_request_target` はベースリポジトリの書き込み権限で実行されます。必要な場合に限って使ってください。ローカルにどのコミットをチェックアウトしても、設定ファイル（`.github/pr-labeler.yml` と `.github/directory-labeler.yml`）は GitHub API 経由でベース側から読み込みます。解析に PR の head が必要な理由は[フォークPRの取り扱い](advanced-usage.md#フォークprの取り扱い)を参照してください。
-
-上の例では、実行待ちの間に PR が更新されると、チェックアウトのステップが意図的に失敗します。解析対象はイベントに記録された head SHA に限り、新しいコミットは次の `synchronize` イベントで解析します。**このステップに `continue-on-error` を追加しないでください。** 失敗後に処理を続けると、ベース側のファイルで行数などを計算するおそれがあります。誤った解析を防ぐため、アクション自体も `pull_request_target` での解析前にローカルの `HEAD` とイベントの head SHA を照合し、一致しなければ処理を中止します。
+フォークからの PR で書き込みが必要な場合は、`pull_request_target` イベントを使います。ワークフロー例・セキュリティ上の注意・チェックアウト要件は[フォークPRの取り扱い](advanced-usage.md#フォークprの取り扱い)を参照してください。
 
 #### 3. リポジトリの設定を確認する
 
@@ -158,37 +117,7 @@ PR Insights Labeler は正常に終了しますが、PR にラベルが付きま
 2. **New label** をクリックします。
 3. 次のラベルのうち、足りないものを作成します。
 
-### サイズラベル
-
-- `size/small`（例 緑 `#28a745`）
-- `size/medium`（例 黄 `#ffc107`）
-- `size/large`（例 オレンジ `#fd7e14`）
-- `size/xlarge`（例 赤 `#dc3545`）
-- `size/xxlarge`（例 濃い赤 `#bd2130`）
-
-### カテゴリラベル
-
-- `category/tests`
-- `category/ci-cd`
-- `category/documentation`
-- `category/config`
-- `category/spec`
-- `category/dependencies`
-- `category/feature`
-- `category/infrastructure`
-- `category/security`
-
-### リスクラベル
-
-- `risk/high`（例 赤 `#d93f0b`）
-- `risk/medium`（例 オレンジ `#fbca04`）
-
-### 制限超過ラベル
-
-- `auto/large-files`
-- `auto/too-many-lines`
-- `auto/excessive-changes`
-- `auto/too-many-files`
+ラベル種別とラベル名は[ラベルルール](labeling-rules.md#ラベル種別一覧)、カテゴリの一覧は[カテゴリガイド（英語）](../en/categories.md#default-categories)を参照してください。
 
 ### 確認方法
 

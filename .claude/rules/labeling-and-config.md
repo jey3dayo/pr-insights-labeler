@@ -17,19 +17,7 @@ paths:
 
 ## ラベルファミリー
 
-- size: 追加行数ベース。デフォルト閾値 small<200, medium<500, large<1000, xlarge<3000, xxlarge>=3000（`size_thresholds`で変更可）。
-- category: パスベース。主なマッピング  
-  - tests: `__tests__/**`, `**/*.test.ts?(x)`  
-  - ci-cd: `.github/workflows/**`  
-  - documentation: `docs/**`, `**/*.md`（spec配下除外）  
-  - config: `**/*.config.*`, `**/tsconfig.json`, `**/.eslintrc*`, `**/.prettierrc*`, `**/mise.toml`, `**/action.y?(a)ml`  
-  - spec: `.kiro/**`, `.specify/**`, `spec/**`, `specs/**`  
-  - dependencies: `**/package.json`, lockfiles  
-  - feature: `src/features/**`, `features/**`, `src/components/**`
-  - infrastructure: `Dockerfile*`, `docker-compose*`, `terraform/**`, `k8s/**`,
-    `kubernetes/**`, `helm/**`, `ansible/**`, `mise.toml`, `.mise.toml`,
-    `.tool-versions`
-  - security: `**/auth*/**`, `.env*`, `secrets/**`
+- size・category の既定パターンとラベル名は [docs/en/labeling-rules.md](../../docs/en/labeling-rules.md#label-families) と [docs/en/categories.md](../../docs/en/categories.md#default-categories) を正典とする（カテゴリの既定定義は `src/configs/categories.ts`）。
 - risk: 対象CIの失敗、またはテストファイルを含まない`core_paths`の変更（既定`src/**`）で`risk/high`。`config_files`に一致する設定変更で`risk/medium`。
 - policy violations (`auto/*`): `auto/large-files`, `auto/too-many-files`, `auto/too-many-lines`, `auto/excessive-changes` など。`fail_on_*`でワークフロー失敗制御可。
 

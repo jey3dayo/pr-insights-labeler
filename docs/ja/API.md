@@ -454,46 +454,7 @@ pnpm run generate:i18n-types
 
 ### 既存コードの移行ガイド
 
-#### 移行前（ハードコードされたメッセージ）
-
-```typescript
-throw createConfigurationError('field', value, 'Hard-coded English message');
-```
-
-#### 移行後（翻訳キーを使用）
-
-```typescript
-// カスタムメッセージを削除し、翻訳キーに依存
-throw createConfigurationError('field', value);
-```
-
-#### 移行チェックリスト
-
-- [ ] 翻訳リソース（`src/locales/*/errors.json`）に対応するキーがあるか確認しています
-- [ ] カスタムメッセージが必要な箇所にのみ `customMessage` パラメータを使っています
-- [ ] テストで英語・日本語の両方の出力を確認しています
-- [ ] ファイルパスやエラーコードなどの技術詳細が適切に保持されているか確認しています
-
-#### カスタムメッセージが必要なケース
-
-次のような場合は、`customMessage` パラメータを使用してください。
-
-1. 翻訳リソースに収まりにくい詳細な技術情報を含むエラーの場合:
-
-   ```typescript
-   createConfigurationError(
-     'file_size_limit',
-     '10KB 20MB',
-     'Multiple units detected. Use single value like "10KB" or "20MB"'
-   );
-   ```
-
-2. 動的に組み立てる必要があり、固定の翻訳キーで表現できない場合:
-
-   ```typescript
-   const errorDetails = generateComplexErrorMessage();
-   createParseError(input, errorDetails);
-   ```
+既存のエラーファクトリー呼び出しを翻訳キーへ移行する手順、移行チェックリスト、カスタムメッセージを残すべきケースは[エラーファクトリー i18n 移行ガイド](./i18n-error-migration-guide.md)を正典とします。
 
 ### ベストプラクティス
 
@@ -518,30 +479,7 @@ throw createConfigurationError('field', value);
 
 #### 3. テストパターン
 
-```typescript
-describe('Error Factory i18n', () => {
-  // 英語テスト
-  it('should return English message', () => {
-    initializeI18n('en');
-    const error = createXxxError(...);
-    expect(error.message).toContain('Expected English text');
-  });
-
-  // 日本語テスト
-  it('should return Japanese message', () => {
-    initializeI18n('ja');
-    const error = createXxxError(...);
-    expect(error.message).toContain('期待される日本語テキスト');
-  });
-
-  // 技術詳細保持テスト
-  it('should preserve technical details', () => {
-    const error = createXxxError('/path/to/file');
-    expect(error.path).toBe('/path/to/file');
-    expect(error.message).toContain('/path/to/file');
-  });
-});
-```
+テストの書き方は[エラーファクトリー i18n 移行ガイド](./i18n-error-migration-guide.md)のテスト例を参照してください。
 
 #### 4. 後方互換性
 
@@ -553,11 +491,7 @@ describe('Error Factory i18n', () => {
 
 #### Q1: カスタムメッセージと翻訳キーはどう使い分けますか？
 
-**A**: 原則として翻訳キーを使用し、次のいずれかに当てはまる場合のみカスタムメッセージを使用します。
-
-- 詳細な修正案内や技術情報を含み、翻訳リソースに収まらないエラー
-- 実行時に動的に組み立てられるエラーメッセージ
-- 翻訳リソースへ登録する前の一時的な対応
+**A**: 原則として翻訳キーを使用します。判断基準は[移行ガイドの「使い分けの目安」](./i18n-error-migration-guide.md#使い分けの目安)を参照してください。
 
 #### Q2: 翻訳リソースに新しいキーを追加したあと、型エラーが出ます
 
