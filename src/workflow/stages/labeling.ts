@@ -159,6 +159,7 @@ async function processDirectoryLabeling(
     { repo: { owner: prContext.owner, repo: prContext.repo }, issue: { number: prContext.pullNumber } },
     selected,
     dirConfig.namespaces || { exclusive: ['size', 'area', 'type'], additive: ['scope', 'meta'] },
+    context.labelerConfig.labels.create_missing,
   );
 
   if (applyDirectoryResult.isErr()) {

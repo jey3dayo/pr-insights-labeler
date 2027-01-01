@@ -304,6 +304,129 @@ describe('Label Applicator', () => {
       expect(mockRemoveLabel).toHaveBeenCalledTimes(1);
     });
 
+    it('should apply only existing labels when create_missing is false', async () => {
+      const mockListLabels = vi.fn().mockResolvedValue({ data: [] });
+      const mockAddLabels = vi.fn().mockResolvedValue({});
+      const mockListRepoLabels = vi.fn().mockResolvedValue({
+        data: [{ name: 'size/small' }],
+      });
+
+      const mockOctokit = {
+        rest: {
+          issues: {
+            listLabelsOnIssue: mockListLabels,
+            addLabels: mockAddLabels,
+            listLabelsForRepo: mockListRepoLabels,
+          },
+        },
+      };
+
+      vi.mocked(github.getOctokit).mockReturnValue(mockOctokit as any);
+
+      const decisions: LabelDecisions = {
+        labelsToAdd: ['size/small', 'category/missing'],
+        labelsToRemove: [],
+        reasoning: [],
+      };
+
+      const result = await applyLabels('token', mockContext, decisions, {
+        ...DEFAULT_LABELER_CONFIG.labels,
+        create_missing: false,
+      });
+      expect(result.isOk()).toBe(true);
+
+      const update = result._unsafeUnwrap();
+      expect(update.added).toEqual(['size/small']);
+      expect(update.skipped).toContain('category/missing');
+      expect(mockListRepoLabels).toHaveBeenCalledWith({
+        owner: 'test-owner',
+        repo: 'test-repo',
+        per_page: 100,
+        page: 1,
+      });
+      expect(mockAddLabels).toHaveBeenCalledWith({
+        owner: 'test-owner',
+        repo: 'test-repo',
+        issue_number: 1,
+        labels: ['size/small'],
+      });
+    });
+
+    it('should not call addLabels when every label is missing and create_missing is false', async () => {
+      const mockListLabels = vi.fn().mockResolvedValue({ data: [] });
+      const mockAddLabels = vi.fn().mockResolvedValue({});
+      const mockListRepoLabels = vi.fn().mockResolvedValue({ data: [] });
+
+      const mockOctokit = {
+        rest: {
+          issues: {
+            listLabelsOnIssue: mockListLabels,
+            addLabels: mockAddLabels,
+            listLabelsForRepo: mockListRepoLabels,
+          },
+        },
+      };
+
+      vi.mocked(github.getOctokit).mockReturnValue(mockOctokit as any);
+
+      const decisions: LabelDecisions = {
+        labelsToAdd: ['size/small', 'category/missing'],
+        labelsToRemove: [],
+        reasoning: [],
+      };
+
+      const result = await applyLabels('token', mockContext, decisions, {
+        ...DEFAULT_LABELER_CONFIG.labels,
+        create_missing: false,
+      });
+      expect(result.isOk()).toBe(true);
+
+      const update = result._unsafeUnwrap();
+      expect(update.added).toEqual([]);
+      expect(update.skipped).toEqual(['size/small', 'category/missing']);
+      expect(mockAddLabels).not.toHaveBeenCalled();
+    });
+
+    it('should pass all labels to addLabels without listing repository labels when create_missing is true', async () => {
+      const mockListLabels = vi.fn().mockResolvedValue({ data: [] });
+      const mockAddLabels = vi.fn().mockResolvedValue({});
+      const mockListRepoLabels = vi.fn().mockResolvedValue({ data: [] });
+
+      const mockOctokit = {
+        rest: {
+          issues: {
+            listLabelsOnIssue: mockListLabels,
+            addLabels: mockAddLabels,
+            listLabelsForRepo: mockListRepoLabels,
+          },
+        },
+      };
+
+      vi.mocked(github.getOctokit).mockReturnValue(mockOctokit as any);
+
+      const decisions: LabelDecisions = {
+        labelsToAdd: ['size/small', 'category/missing'],
+        labelsToRemove: [],
+        reasoning: [],
+      };
+
+      const result = await applyLabels('token', mockContext, decisions, {
+        ...DEFAULT_LABELER_CONFIG.labels,
+        create_missing: true,
+      });
+      expect(result.isOk()).toBe(true);
+
+      const update = result._unsafeUnwrap();
+      expect(update.added).toEqual(['size/small', 'category/missing']);
+      expect(mockListRepoLabels).not.toHaveBeenCalled();
+      expect(mockAddLabels).toHaveBeenCalledWith({
+        owner: 'test-owner',
+        repo: 'test-repo',
+        issue_number: 1,
+        labels: ['size/small', 'category/missing'],
+      });
+    });
+
     it('should not remove a custom-named violation label while the violation is still active', async () => {
       const mockListLabels = vi.fn().mockResolvedValue({
         data: [{ name: 'quality/large-files' }],

@@ -396,7 +396,7 @@ Automatically apply labels based on changed file paths using glob patterns.
 - **Priority Control**: Flexible control via priority, longest match, definition order
 - **Namespace Policy**: Conflict resolution with exclusive (replace) / additive (add)
 - **Default-On**: Enabled by default and requires a directory-labeler configuration file. To opt out, set `enable_directory_labeling: "false"`.
-- **Label Creation**: The action can create missing directory labels during application. [Label Auto-Creation](labeling-rules.md#label-auto-creation)
+- **Label Creation**: The action can create missing directory labels during application. Set `labels.create_missing: false` to skip missing labels instead. [Label Auto-Creation](labeling-rules.md#label-auto-creation)
 
 ### Configuring the Feature
 

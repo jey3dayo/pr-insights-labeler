@@ -106,6 +106,7 @@ export async function applyDirectoryLabels(
   context: PullRequestContext,
   decisions: LabelDecision[],
   namespaces: Required<NamespacePolicy>,
+  createMissing = true,
 ): Promise<Result<ApplyResult, LabelApplicatorError>> {
   const result: ApplyResult = {
     applied: [],
@@ -156,7 +157,7 @@ export async function applyDirectoryLabels(
   }
 
   if (labelsToAdd.length > 0) {
-    await addDirectoryLabels(octokit, context, labelsToAdd, result);
+    await addDirectoryLabels(octokit, context, labelsToAdd, result, createMissing);
   }
 
   core.debug(
@@ -170,6 +171,7 @@ async function addDirectoryLabels(
   context: PullRequestContext,
   labels: string[],
   result: ApplyResult,
+  createMissing: boolean,
 ): Promise<void> {
   try {
     await octokit.rest.issues.addLabels({
@@ -185,6 +187,10 @@ async function addDirectoryLabels(
     const status = extractErrorStatus(error);
 
     if (status === 422) {
+      if (!createMissing) {
+        await applyExistingLabels(octokit, context, labels, result);
+        return;
+      }
       core.info('Some labels do not exist. Attempting to create them...');
       await createMissingLabels(octokit, context, labels, result);
       return;
@@ -194,6 +200,29 @@ async function addDirectoryLabels(
       result.failed.push({ label, reason: e.message });
     }
     core.error(`Failed to add labels: ${e.message}`);
+  }
+}
+
+async function applyExistingLabels(
+  octokit: Octokit,
+  context: PullRequestContext,
+  labels: string[],
+  result: ApplyResult,
+): Promise<void> {
+  for (const label of labels) {
+    const addResult = await tryAddLabel(octokit, context, label, result);
+    if (addResult.success) {
+      continue;
+    }
+    if (addResult.status === 422) {
+      result.skipped.push(label);
+      core.info(`Skipped label that does not exist: ${label}`);
+      continue;
+    }
+    if (addResult.error) {
+      result.failed.push({ label, reason: `Failed to add: ${addResult.error.message}` });
+      core.warning(`Failed to add label "${label}": ${addResult.error.message}`);
+    }
   }
 }
 

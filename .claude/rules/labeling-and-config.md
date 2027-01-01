@@ -38,7 +38,7 @@ paths:
 - `enable_summary: true`（GH Actions Summary出力は維持）。  
 - 選択的有効化: `size_enabled=true`, `category_enabled=true`, `risk_enabled=true`（デフォルト）。  
 - `enable_directory_labeling`はデフォルトON。設定ファイルは`.github/directory-labeler.yml`、`max_labels`デフォルト10。  
-- ラベル自動作成は常時有効（color/description入力は廃止）。`pull-requests: write`権限を必須とする。
+- ラベル自動作成は `labels.create_missing`（既定 `true`）で制御する（color/description入力は廃止）。`pull-requests: write`権限を必須とする。
 
 ## YAML設定/パス依存
 

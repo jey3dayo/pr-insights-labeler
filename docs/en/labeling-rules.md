@@ -65,8 +65,8 @@ Enable or disable the size, category, and risk checks with `size_enabled`, `cate
 
 ## Label Auto-Creation
 
-- The built-in labeling step passes label names directly to GitHub's add-labels API. Create the repository labels in GitHub if they are missing.
-- The directory-labeling step tries to create a missing label with the default color and description when GitHub returns a validation error (HTTP 422) for that label. Existing label colors and descriptions are preserved.
+- The built-in labeling step passes label names directly to GitHub's add-labels API. When `labels.create_missing` is `false`, labels that do not exist in the repository are skipped instead of being applied. Create the repository labels in GitHub if they are missing.
+- The directory-labeling step tries to create a missing label with the default color and description when GitHub returns a validation error (HTTP 422) for that label. Existing label colors and descriptions are preserved. When `labels.create_missing` is `false`, missing labels are skipped and no labels are created.
 
 ## Where to Go Next
 
