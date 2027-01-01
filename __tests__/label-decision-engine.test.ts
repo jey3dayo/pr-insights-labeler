@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { decideCategoryLabels, decideLabels, decideSizeLabel } from '../src/label-decision-engine';
 import { decideRiskLabel } from '../src/label-decisions/risk-evaluator';

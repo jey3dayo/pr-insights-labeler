@@ -1,5 +1,5 @@
 import { err, errAsync, ok, okAsync } from 'neverthrow';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { getEnvVar, getPullRequestContext, logInfoI18n, logWarningI18n } from '../../src/actions-io';
 import { buildCompleteConfig } from '../../src/config-builder.js';

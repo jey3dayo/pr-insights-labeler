@@ -2,7 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 
 import * as core from '@actions/core';
 import { load } from 'js-yaml';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vite-plus/test';
 
 import { parseYamlConfig } from '../src/config-loader';
 import { parseDirectoryLabelerConfigContent } from '../src/directory-labeler/config-loader';

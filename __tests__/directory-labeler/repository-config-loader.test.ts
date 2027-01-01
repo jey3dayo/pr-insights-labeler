@@ -1,5 +1,5 @@
 import { getOctokit } from '@actions/github';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { loadDirectoryLabelerConfigFromRepository } from '../../src/directory-labeler/config-loader.js';
 import { initializeI18n, resetI18n } from '../../src/i18n.js';

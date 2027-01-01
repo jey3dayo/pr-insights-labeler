@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { ActionInputs } from '../src/actions-io';
 import { mapActionInputsToConfig } from '../src/input-mapper';

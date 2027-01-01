@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { changeLanguage, initializeI18n, resetI18n } from '../src/i18n';
 import * as reportFormatter from '../src/report-formatter';

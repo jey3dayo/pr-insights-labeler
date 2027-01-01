@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { LocalHeadRevisionReader } from '../../src/workflow/policy/head-checkout-guard';
 import { evaluateHeadCheckout, verifyHeadCheckout } from '../../src/workflow/policy/head-checkout-guard';

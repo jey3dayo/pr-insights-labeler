@@ -1,5 +1,5 @@
 import { err, ok } from 'neverthrow';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { getEnvVar } from '../../src/actions-io';
 import type { DiffFile, DiffResult } from '../../src/diff-strategy';

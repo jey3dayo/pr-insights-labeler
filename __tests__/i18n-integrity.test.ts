@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import commonEn from '../src/locales/en/common.json';
 import errorsEn from '../src/locales/en/errors.json';

@@ -23,10 +23,10 @@
     "build": "run-s clean build:compile",
     "build:compile": "ncc build src/main.ts -o dist --source-map --license licenses.txt --quiet",
     "test": "run-p lint test:vitest",
-    "test:vitest": "vitest run",
-    "test:watch": "vitest",
-    "test:ui": "vitest --ui",
-    "test:coverage": "vitest run --coverage",
+    "test:vitest": "vp test run",
+    "test:watch": "vp test",
+    "test:ui": "vp test --ui",
+    "test:coverage": "vp test run --coverage",
     "test:quick": "run-p eslint type-check",
     "lint": "run-p eslint type-check prettier knip",
     "eslint": "eslint . --cache --cache-strategy content",
@@ -69,7 +69,8 @@
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vite-plus": "1.12.0"
   },
   "keywords": [
     "github-action",

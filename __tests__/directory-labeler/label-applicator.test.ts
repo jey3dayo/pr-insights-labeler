@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vite-plus/test';
 
 import type { LabelDecision } from '../../src/directory-labeler/decision-engine.js';
 import { applyDirectoryLabels, type ApplyResult } from '../../src/directory-labeler/label-applicator.js';

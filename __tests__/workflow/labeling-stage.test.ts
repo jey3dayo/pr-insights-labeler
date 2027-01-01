@@ -1,6 +1,6 @@
 import { getOctokit } from '@actions/github';
 import { err, errAsync, ok, okAsync } from 'neverthrow';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { getEnvVar, logDebugI18n, logErrorI18n, logInfoI18n, logWarning, logWarningI18n } from '../../src/actions-io';
 import { getCIStatus } from '../../src/ci-status.js';

@@ -1,5 +1,5 @@
 import * as core from '@actions/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { mergeWithDefaults, validateLabelerConfig } from '../src/config/loaders/labeler-config-validator';
 import { initializeI18n, resetI18n } from '../src/i18n.js';

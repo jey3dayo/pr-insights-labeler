@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { decideCategoryLabels, decideCategoryLabelsWithFiles, decideLabels } from '../src/label-decision-engine';
 import { DEFAULT_LABELER_CONFIG, type PRMetrics } from '../src/labeler-types';

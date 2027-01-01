@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { initializeI18n, resetI18n } from '../src/i18n.js';
 import { decideLabels, decideViolationLabels } from '../src/label-decision-engine';

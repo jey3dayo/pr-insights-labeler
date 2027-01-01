@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { resolvePolicyConfigRef } from '../../src/workflow/policy/policy-config-ref';
 

@@ -1,5 +1,5 @@
 import * as core from '@actions/core';
-import { vi } from 'vitest';
+import { vi } from 'vite-plus/test';
 
 vi.mock('@actions/core', async () => {
   const actual = await vi.importActual<typeof core>('@actions/core');

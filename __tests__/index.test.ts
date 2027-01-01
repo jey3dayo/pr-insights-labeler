@@ -1,5 +1,5 @@
 import { errAsync, okAsync } from 'neverthrow';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { logErrorI18n, logInfoI18n, logWarningI18n, setFailed } from '../src/actions-io';
 import { createGitHubAPIError } from '../src/errors/index.js';

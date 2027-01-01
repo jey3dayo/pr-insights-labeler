@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 
 import { filterByMaxLabels, type LabelDecision } from '../../src/directory-labeler/decision-engine.js';
 

@@ -1,5 +1,5 @@
 import { err, errAsync, ok, okAsync } from 'neverthrow';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { logInfoI18n, logWarningI18n, setActionOutputs } from '../../src/actions-io';
 import { manageComment } from '../../src/comment-manager';

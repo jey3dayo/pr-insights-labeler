@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { BaseError, type ErrorLevel } from '../src/errors/base-error.js';
 

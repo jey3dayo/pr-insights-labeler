@@ -12,7 +12,7 @@ const mockScanLines = (lines: number) => {
 };
 
 import * as github from '@actions/github';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 const { mockExecAsync } = vi.hoisted(() => {
   return {
