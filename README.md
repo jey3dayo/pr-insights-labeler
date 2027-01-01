@@ -240,17 +240,7 @@ mise run release
 bash scripts/release.sh
 ```
 
-The script will:
-
-1. Check for uncommitted changes
-2. Let you select release type (patch/minor/major)
-3. Run quality checks (lint/test/build)
-4. Generate changelog from git commits
-5. Update package.json and CHANGELOG.md
-6. Create git commit and tags
-7. Push to origin and create GitHub release
-
-See [リリース手順 (JA)](docs/ja/release-process.md) for details.
+The release types, the automated steps, and the release checklist are defined in [リリース手順 (JA)](docs/ja/release-process.md#自動化リリース推奨).
 
 ## 📄 License
 

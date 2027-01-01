@@ -1,7 +1,7 @@
 ---
 name: release
 model: sonnet
-description: Specialized skill for PR Insights Labeler release automation. Automates semantic versioning releases (patch/minor/major) with quality checks, changelog generation, GitHub Release creation, and template-based release notes following .github/RELEASE_TEMPLATE.md format. Trigger when users mention "release", "リリース", version numbers (e.g., "v1.8.1"), or request version bumps ("patch", "minor", "major").
+description: Specialized skill for PR Insights Labeler release automation. Automates semantic versioning releases (patch/minor/major) with quality checks, changelog generation, GitHub Release creation, and template-based release notes following .github/RELEASE_TEMPLATE.md format. Trigger when users mention "release", "リリース", version numbers (e.g., "v2.1.2"), or request version bumps ("patch", "minor", "major").
 ---
 
 # Release
@@ -44,31 +44,7 @@ Sync with remote repository. This keeps both the automated script and a manual r
 
 ### 2. Automated Release Script
 
-Use `scripts/release.sh` for the complete automated workflow:
-
-```bash
-./scripts/release.sh
-```
-
-The script provides an interactive menu:
-
-```text
-1) patch  - Bug fixes (v1.0.0 → v1.0.1)
-2) minor  - New features (v1.0.0 → v1.1.0)
-3) major  - Breaking changes (v1.0.0 → v2.0.0)
-4) custom - Specify version manually
-5) cancel - Abort release
-```
-
-The script automatically:
-
-1. Runs quality checks (lint, tests, build)
-2. Generates changelog from Conventional Commits
-3. Updates `package.json` and `CHANGELOG.md`
-4. Creates git commit and tags (v{version} and v{major})
-5. Pushes to remote and creates GitHub Release
-
-Release notes follow the standard format defined in `.github/RELEASE_TEMPLATE.md`.
+Run `scripts/release.sh` for the automated workflow. The interactive menu, the steps the script performs, and the release checklist are defined in [自動化リリース（推奨）](../../../docs/ja/release-process.md#自動化リリース推奨); release notes follow `.github/RELEASE_TEMPLATE.md`.
 
 `scripts/release.sh` requires an interactive terminal — it accepts no arguments or flags, and the version-type is chosen from its menu. Running it non-interactively fails at the pre-push confirmation prompt, leaving the commit and tag stuck locally. In a non-interactive session (this skill invoked by an agent), follow the "Manual / Command-Driven Release" workflow below instead.
 
@@ -76,7 +52,7 @@ Release notes follow the standard format defined in `.github/RELEASE_TEMPLATE.md
 
 Both the script and the manual workflow collect and include:
 
-- **Test count**: `pnpm vitest run 2>&1 | grep "Tests " | grep -oP '\d+ passed'`
+- **Test count**: `pnpm test:vitest 2>&1 | awk '/passed/ {for(i=1;i<=NF;i++) if($(i+1)=="passed") {print $i; exit}}'`
 - **ESLint status**: Verified via `pnpm lint`
 - **TypeScript status**: Verified via type checking
 - **Build status**: Verified via `pnpm build`
@@ -115,28 +91,11 @@ Follow these steps when `scripts/release.sh` cannot be used (non-interactive ses
 
 ```bash
 # Update package.json version
-jq '.version = "1.8.1"' package.json > package.json.tmp
+jq '.version = "X.Y.Z"' package.json > package.json.tmp
 mv package.json.tmp package.json
 ```
 
-Also update `CHANGELOG.md`: add a new entry at the top with the release date, generated from recent commits per the Changelog Generation Rules below.
-
-```markdown
-## [X.Y.Z] - YYYY-MM-DD
-
-### ✨ Added
-- feat: で始まるコミット
-
-### 🔄 Changed
-- refactor: で始まるコミット
-
-### 🐛 Fixed
-- fix: で始まるコミット
-
-[X.Y.Z]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/vX.Y.Z
-```
-
-(The section headings use the emoji form from `.github/RELEASE_TEMPLATE.md` and `scripts/release.sh`; there is no `Other` section.)
+Also update `CHANGELOG.md`: add a new entry at the top with the release date, following Step 2 of the [manual release procedure](../../../docs/ja/release-process.md#step-2-changelogmd-を更新する). The section headings use the emoji form from `.github/RELEASE_TEMPLATE.md` and `scripts/release.sh` (`### ✨ Added`, `### 🔄 Changed`, `### 🐛 Fixed`); there is no `Other` section.
 
 ### Step 2: Quality Checks
 
@@ -146,11 +105,7 @@ Run the code quality and build checks in the [release checklist](../../../docs/j
 
 Follow Steps 5–6 of the [manual release procedure](../../../docs/ja/release-process.md#手動リリース手順) to commit the version, changelog, and build output, then create the release tag and update the floating major tag. Include the changelog in the annotated release tag message.
 
-If tag creation fails (e.g. duplicate tag), roll back the commit and restore `package.json` / `CHANGELOG.md` before retrying. To redo an existing tag, delete it first — remote tag deletion is hard to undo, so confirm the tag name before running it:
-
-```bash
-git tag -d v1.8.1 && git push origin :refs/tags/v1.8.1
-```
+If tag creation fails (e.g. duplicate tag), roll back the commit and restore `package.json` / `CHANGELOG.md` before retrying. To redo an existing tag, delete it first as described in [タグが既に存在する](../../../docs/ja/release-process.md#タグが既に存在する) — remote tag deletion is hard to undo, so confirm the tag name before running it.
 
 ### Step 4: Push Approval Gate
 
@@ -160,7 +115,7 @@ Before pushing, present the version, tags, and changes that will ship, and get e
 
 After approval, push the commit and tags as described in Step 7 of the [manual release procedure](../../../docs/ja/release-process.md#手動リリース手順). Create the release from an authenticated session using the [GitHub CLI instructions](../../../docs/ja/release-process.md#github-cli-で作成する場合).
 
-If push fails, the commit and tag remain local. Either push manually (`git push origin main && git push origin v1.8.1 && git push origin v1 --force`) or roll back (`git reset --hard HEAD~1 && git tag -d v1.8.1 v1`).
+If push fails, the commit and tag remain local. Either push manually (`git push origin main && git push origin vX.Y.Z && git push origin vX --force`) or roll back (`git reset --hard HEAD~1 && git tag -d vX.Y.Z vX`).
 
 Under concurrent load, the `beforeAll` setup in `__tests__/release-script.test.ts` can exceed its former 20-second limit. If pre-push fails because that setup hits its current 60-second timeout, retry with `LEFTHOOK_EXCLUDE=test git push origin main`. Let all other applicable hooks run, including Prettier, ESLint, type checking, and build. Do not use `--no-verify`.
 
@@ -212,8 +167,8 @@ Report the created tag, the GitHub Release URL, and what to check next (CI statu
 ### Step 8: Post-Release Verification
 
 ```bash
-gh release view v1.8.1      # release was created
-gh release view v1          # major-version release was updated
+gh release view vX.Y.Z      # release was created
+gh release view vX          # major-version release was updated
 git tag -l "v*" | sort -V | tail -5
 gh run list --branch main --limit 3
 ```
@@ -241,7 +196,7 @@ Use the [versioning strategy in the release guide](../../../docs/ja/release-proc
 
 ### Major Version Tags
 
-Always maintain major version tags (v1, v2, etc.) for GitHub Actions workflows:
+Always maintain the floating major version tag (currently `v2`; the tag verified by CI is defined in `.github/workflows/released-action-check.yml`) for GitHub Actions workflows:
 
 ```yaml
 uses: jey3dayo/pr-insights-labeler@v2
@@ -253,15 +208,7 @@ The script moves the major version git tag (`git tag -f vX`); it does not update
 
 ### Merge Conflicts
 
-If remote has new commits:
-
-```bash
-git pull --rebase origin main
-# Resolve conflicts if any
-git tag -f v1.8.1  # Recreate tag after rebase
-git tag -f v1 v1.8.1^{}
-git push origin main && git push origin v1.8.1 --force && git push origin v1 --force
-```
+If remote has new commits, rebase onto `main` and resolve conflicts. To delete and recreate the version tag and floating major tag after the rebase, follow [タグが既に存在する](../../../docs/ja/release-process.md#タグが既に存在する) and [ロールバック手順](../../../docs/ja/release-process.md#ロールバック手順).
 
 ### CI Checks Failure
 
@@ -269,14 +216,14 @@ If GitHub Actions fail after release:
 
 1. Check workflow logs
 2. Fix issues in a hotfix branch
-3. Create patch release (v1.8.2)
+3. Create patch release (v2.1.3)
 
 ### Incorrect Release Notes
 
 Edit release on GitHub:
 
 ```bash
-gh release edit v1.8.1 --notes "$(cat <<'EOF'
+gh release edit vX.Y.Z --notes "$(cat <<'EOF'
 <corrected release notes>
 EOF
 )"
