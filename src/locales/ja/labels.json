@@ -7,7 +7,7 @@
   },
   "category": {
     "tests": "カテゴリ: テスト",
-    "ciCd": "カテゴリ: CI/CD",
+    "ci-cd": "カテゴリ: CI/CD",
     "documentation": "カテゴリ: ドキュメント",
     "config": "カテゴリ: 設定",
     "spec": "カテゴリ: 仕様",
