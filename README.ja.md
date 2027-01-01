@@ -240,17 +240,7 @@ mise run release
 bash scripts/release.sh
 ```
 
-スクリプトは次の処理を自動で実行します。
-
-1. 未コミットの変更がないか確認する
-2. リリース種別（patch / minor / major）を選択する
-3. 品質チェック（lint / test / build）を実行する
-4. git コミット履歴から Changelog を生成する
-5. `package.json` と `CHANGELOG.md` を更新する
-6. コミットとタグを作成する
-7. `origin` へプッシュし、GitHub Release を作成する
-
-詳細は[リリース手順](docs/ja/release-process.md)を参照してください。
+リリース種別、自動で実行される処理、リリース前チェックリストは[リリース手順](docs/ja/release-process.md#自動化リリース推奨)を参照してください。
 
 ## 📄 ライセンス
 

@@ -146,7 +146,7 @@ PR Insights Labeler の新バージョンをリリースするための手順書
 
 ### Step 1: バージョン番号を決定する
 
-変更内容に合わせて、次のバージョン番号を決めます。
+変更内容に合わせて、次のバージョン番号を決めます。現在のバージョンは `package.json` の `version` を正典とします。以降の手順では、リリースするバージョンを `X.Y.Z`、メジャーバージョンタグを `vX` と表記します。
 
 ```bash
 # 現在のバージョンを確認
@@ -160,13 +160,13 @@ cat package.json | grep version
 ```markdown
 ## [X.Y.Z] - YYYY-MM-DD
 
-### Added
+### ✨ Added
 - 新機能の説明
 
-### Changed
+### 🔄 Changed
 - 変更内容の説明
 
-### Fixed
+### 🐛 Fixed
 - バグ修正の説明
 
 [X.Y.Z]: https://github.com/jey3dayo/pr-insights-labeler/releases/tag/vX.Y.Z
@@ -206,43 +206,43 @@ git status dist/
 git add package.json CHANGELOG.md dist/
 
 # コミット（コミットメッセージ例）
-git commit -m "chore: release v2.0.0"
+git commit -m "chore: release vX.Y.Z"
 ```
 
 ### Step 6: タグを作成する
 
 ```bash
 # 具体的なバージョンタグを作成（vプレフィックスを付ける）
-git tag -a v2.0.0 -m "Release v2.0.0"
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
 
 # メジャーバージョンタグを作成・更新（重要！）
-git tag -f v2 v2.0.0^{}
+git tag -f vX vX.Y.Z^{}
 
 # タグを確認
-git tag -l "v2*"
+git tag -l "vX*"
 ```
 
-**重要**: GitHub Actions で `@v2` のように参照できるようにするため、メジャーバージョンタグ（`v1`、`v2` など）も必ず更新してください。
+**重要**: GitHub Actions で `@vX` のように参照できるようにするため、メジャーバージョンタグ（`vX`）も必ず更新してください。
 
 ### Step 7: リモートへプッシュする
 
 ```bash
 # コミットとタグをプッシュ
 git push origin main
-git push origin v2.0.0
+git push origin vX.Y.Z
 
 # メジャーバージョンタグを強制プッシュ
-git push origin v2 --force
+git push origin vX --force
 ```
 
 ### Step 8: actions.lock を更新する（検証対象の浮動タグを進めた場合）
 
-`released-action-check.yml` は、公開済みの浮動タグ（現行は `@v2`）を対象にスモークテストを実行します。リリースで検証対象のタグを進めたあとに `actions.lock` が古いコミットのまま残っていると、CI は旧バンドルを検証し続けます。`@v2` のような部分参照（partial ref）は通常の `mise run actions-lock:generate` ではロック先コミットが更新されないため、`actions-lock:relock` を実行してコミットしてください。
+`released-action-check.yml` は、公開済みの浮動タグ（対象のタグは `.github/workflows/released-action-check.yml` を正典とする）を対象にスモークテストを実行します。リリースで検証対象のタグを進めたあとに `actions.lock` が古いコミットのまま残っていると、CI は旧バンドルを検証し続けます。`@vX` のような部分参照（partial ref）は通常の `mise run actions-lock:generate` ではロック先コミットが更新されないため、`actions-lock:relock` を実行してコミットしてください。
 
 ```bash
 mise run actions-lock:relock
 git add .github/workflows/actions.lock
-git commit -m "chore: relock actions after v2 release"
+git commit -m "chore: relock actions after vX release"
 git push origin main
 ```
 
@@ -274,8 +274,8 @@ git push origin main
 2. 「Releases」タブをクリックします
 3. 「Draft a new release」ボタンをクリックします
 4. 次の項目を入力します
-   - **Tag version**: `v2.0.0`（作成済みのタグを選択します）
-   - **Release title**: `v2.0.0`
+   - **Tag version**: `vX.Y.Z`（作成済みのタグを選択します）
+   - **Release title**: `vX.Y.Z`
    - **Description**: [.github/RELEASE_TEMPLATE.md](../../.github/RELEASE_TEMPLATE.md) のフォーマットに沿って記載します
 5. 「Publish release」をクリックします
 
@@ -292,19 +292,19 @@ gh auth login
 # 1. CHANGELOG.mdから内容を取得
 # 2. .github/RELEASE_TEMPLATE.mdのフォーマットに変換
 # 3. リリース作成
-gh release create v2.0.0 \
-  --title "v2.0.0" \
+gh release create vX.Y.Z \
+  --title "vX.Y.Z" \
   --notes "$(cat release-notes.md)"  # テンプレートに従った内容
 ```
 
 ### メジャーバージョンの Release ページを更新する（必須）
 
-`v2` タグを進めたあとは、タグの移動だけでは GitHub Release の `v2` ページの内容は更新されません。最新版を指すよう Release ページも更新します（詳細は `.claude/skills/release/SKILL.md` の Step 6）。
+`vX` タグを進めたあとは、タグの移動だけでは GitHub Release の `vX` ページの内容は更新されません。最新版を指すよう Release ページも更新します（詳細は `.claude/skills/release/SKILL.md` の Step 6）。
 
 ```bash
-gh release edit v2 \
-  --title "v2 (Latest v2.x)" \
-  --notes "<current version, summary of latest changes, @v2 usage note, recent version history>"
+gh release edit vX \
+  --title "vX (Latest vX.x)" \
+  --notes "<current version, summary of latest changes, @vX usage note, recent version history>"
 ```
 
 このあと `Step 8: actions.lock を更新する` も忘れずに実行します。
@@ -319,7 +319,7 @@ gh release edit v2 \
 
 ```bash
 # Web UIで削除するか、CLIを使用
-gh release delete v1.0.0 --yes
+gh release delete vX.Y.Z --yes
 ```
 
 ### 2. Git タグを削除する
@@ -347,15 +347,15 @@ git push origin main --force
 問題を修正したあと、新しいパッチバージョンをリリースします。
 
 ```bash
-# 例: 2.0.0 に問題があった場合 → 2.0.1 をリリース
-pnpm version patch
+# 例: X.Y.Z に問題があった場合 → 次のパッチバージョン（X.Y.(Z+1)）をリリース
+pnpm version patch --no-git-tag-version
 pnpm build
-git commit -am "fix: critical bug in v2.0.0"
-git tag -a v2.0.1 -m "Release v2.0.1 (hotfix)"
+git commit -am "fix: critical bug in vX.Y.Z"
+git tag -a vX.Y.(Z+1) -m "Release vX.Y.(Z+1) (hotfix)"
 git push origin main --tags
 ```
 
-ホットフィックスでも通常リリースと同様に、`v2` タグの更新（`git tag -f v2 v2.0.1^{}` + `git push origin v2 --force`）と `v2` Release ページの更新（`gh release edit v2`）が必要です。検証対象の浮動タグ（現行は `v2`）を進めた場合は、`mise run actions-lock:relock` も実行してください。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
+ホットフィックスでも通常リリースと同様に、`vX` タグの更新（`git tag -f vX vX.Y.(Z+1)^{}` + `git push origin vX --force`）と `vX` Release ページの更新（`gh release edit vX`）が必要です。検証対象の浮動タグ（対象のタグは `.github/workflows/released-action-check.yml` を正典とする）を進めた場合は、`mise run actions-lock:relock` も実行してください。詳細は上記の Step 6〜8 と「メジャーバージョンの Release ページを更新する」を参照してください。
 
 ---
 
@@ -404,12 +404,12 @@ pnpm test:coverage
 
 ```bash
 # 既存のタグを削除
-git tag -d v1.0.0
-git push origin :refs/tags/v1.0.0
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
 
 # 新しいタグを作成
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
 ### GitHub Release を作成できない
@@ -426,7 +426,7 @@ gh auth status
 gh auth login
 
 # リリース作成を再試行
-gh release create v1.0.0 --title "v1.0.0" --notes "..."
+gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."
 ```
 
 ### `dist/` が更新されていない

@@ -161,7 +161,7 @@ Link to GitHub's compare view showing all commits between releases.
 ### 4. Highlight Breaking Changes
 
 ```markdown
-### ⚠️ Breaking Changes
+## ⚠️ Breaking Changes
 
 - Changed default label prefix from `auto:` to `auto/`
   - Migration: Update workflow files to use `auto/too-many-lines` instead of `auto:too-many-lines`
