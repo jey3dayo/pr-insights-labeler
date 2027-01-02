@@ -143,7 +143,6 @@ module.exports = tseslint.config(
   {
     files: ['**/*.js'],
     rules: {
-      '@typescript-eslint/no-var-requires': 'off',
       'no-unused-vars': [
         'warn',
         {
@@ -168,7 +167,6 @@ module.exports = tseslint.config(
 
   {
     ignores: [
-      'dist/**/*',
       'coverage/**/*',
       'node_modules/**/*',
       '.worktrees/**/*',
@@ -177,14 +175,11 @@ module.exports = tseslint.config(
       '*.config.ts',
       '*.config.cjs',
       '.ncurc.cjs',
-      '.eslintrc.js',
       '.dependency-cruiser.js',
-      'eslint.config.js',
       'scripts/**/*',
       'tmp/**/*',
       'src/types/i18n.d.ts',
       '__tests__/fixtures/**/*',
-      '__tests__/__tests__/**/*',
     ],
   },
 );
