@@ -223,24 +223,18 @@ The quality gates (`fail_on_*`) are disabled by default. The sample below enable
 Contributions welcome! Please:
 
 1. Open an issue for major changes
-2. Run the full local gate before pushing: `mise run ci` (or `pnpm lint && pnpm test && pnpm build`). Git hooks are managed by lefthook and installed via `pnpm install` after `mise install`
+2. Run the full local gate before pushing: `mise run ci` (format with auto-fix, lint, test, build, and docs checks). As a simplified alternative without auto-fix or docs checks, run `pnpm test && pnpm build` (`pnpm test` includes `pnpm lint`). Git hooks are managed by lefthook and installed via `pnpm install` after `mise install`
 3. Follow existing code style
 
 Development rules, the PR workflow, and the release process are documented in [AGENTS.md](AGENTS.md).
 
 ### For Maintainers: Releasing
 
-Use the automated release script:
+We recommend the `/release` skill. For a patch release, use `/release patch`.
 
-```bash
-# Interactive release with version selection
-mise run release
+To select the version interactively in a terminal, run `mise run release` or `bash scripts/release.sh`.
 
-# Or directly
-bash scripts/release.sh
-```
-
-The release types, the automated steps, and the release checklist are defined in [リリース手順 (JA)](docs/ja/release-process.md#自動化リリース推奨).
+See the [release guide (Japanese)](docs/ja/release-process.md#自動化リリース推奨) for release types, automated steps, and the pre-release checklist.
 
 ## 📄 License
 
