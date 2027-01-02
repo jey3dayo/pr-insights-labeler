@@ -22,6 +22,6 @@ export function mapActionInputsToConfig(inputs: ActionInputs): Result<Config, Co
   return ok({
     ...normalized,
     githubToken: inputs.github_token,
-    language: inputs.language,
+    ...(inputs.language !== undefined && { language: inputs.language }),
   });
 }
