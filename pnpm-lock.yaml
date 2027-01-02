@@ -20,15 +20,9 @@ importers:
       '@actions/github':
         specifier: ^9.1.1
         version: 9.1.1
-      '@typescript-eslint/parser':
-        specifier: ^8.77.0
-        version: 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.0)(typescript@5.9.3)
       bytes:
         specifier: ^3.1.2
         version: 3.1.2
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       i18next:
         specifier: 27.2.16
         version: 27.2.16(typescript@5.9.3)
@@ -41,9 +35,6 @@ importers:
       neverthrow:
         specifier: ^8.2.0
         version: 8.2.0
-      p-limit:
-        specifier: 3.1.0
-        version: 3.1.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -54,6 +45,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      '@typescript-eslint/parser':
+        specifier: ^8.77.0
+        version: 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.0)(typescript@5.9.3)
       '@vercel/ncc':
         specifier: ^0.45.1
         version: 0.45.1
@@ -66,6 +60,9 @@ importers:
       dependency-cruiser:
         specifier: ^18.9.1
         version: 18.9.1
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       eslint-config-prettier:
         specifier: ^10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
