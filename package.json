@@ -1,7 +1,7 @@
 {
   "name": "pr-insights-labeler",
   "version": "2.1.2",
-  "description": "PR Insights Labeler delivers intelligent PR analysis with automated size, category, risk, and complexity labels for GitHub Actions",
+  "description": "PR Insights Labeler delivers intelligent PR analysis with automated size, category, and risk labels for GitHub Actions",
   "author": "jey3dayo",
   "license": "MIT",
   "homepage": "https://github.com/jey3dayo/pr-insights-labeler",
@@ -41,23 +41,22 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "@typescript-eslint/parser": "^8.77.0",
     "bytes": "^3.1.2",
-    "eslint": "^10.17.0",
     "i18next": "27.2.16",
     "js-yaml": "^5.6.1",
     "minimatch": "11.0.20",
-    "neverthrow": "^8.2.0",
-    "p-limit": "3.1.0"
+    "neverthrow": "^8.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/bytes": "^3.1.7",
     "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.77.0",
     "@vercel/ncc": "^0.45.1",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-import-x": "^4.20.4",
     "eslint-plugin-neverthrow": "^1.1.4",
