@@ -198,14 +198,6 @@ jobs:
           restore-keys: |
             eslint-${{ runner.os }}-
 
-      - name: Restore TypeScript cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .tsbuildinfo
-          key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
-          restore-keys: |
-            tsbuildinfo-${{ runner.os }}-
-
       - name: Run linting
         run: |
           echo "## 🔍 Code Linting" >> "$GITHUB_STEP_SUMMARY"
@@ -264,14 +256,6 @@ jobs:
         uses: $/.github/actions/setup-node-env
         with:
           node-version: ${{ matrix.node-version }}
-
-      - name: Restore TypeScript cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .tsbuildinfo
-          key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
-          restore-keys: |
-            tsbuildinfo-${{ runner.os }}-
 
       - name: Run integration tests
         run: |

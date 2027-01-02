@@ -26,17 +26,18 @@ pre-push:
 
     - name: eslint
       glob:
-        - "{src,__tests__,scripts}/**/*.{ts,js}"
-        - "*.{js,cjs,mjs,ts}"
+        - "{src,__tests__}/*.{ts,js}"
+        - "{src,__tests__}/**/*.{ts,js}"
+        - "eslint.config.js"
+        - "tsconfig*.json"
         - "package.json"
       run: pnpm eslint
 
     - name: type-check
       glob:
-        - "{src,__tests__,scripts}/*.ts"
-        - "{src,__tests__,scripts}/**/*.ts"
-        - "tsconfig*.json"
-        - "vitest.config.ts"
+        - "src/*.ts"
+        - "src/**/*.ts"
+        - "tsconfig.json"
         - "package.json"
       run: pnpm type-check
 
