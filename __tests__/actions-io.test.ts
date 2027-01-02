@@ -83,6 +83,22 @@ describe('GitHub Actions I/O', () => {
   });
 
   describe('getActionInputs', () => {
+    it('should align defaults with action.yml and default config', () => {
+      vi.mocked(core.getInput).mockReturnValue('');
+
+      const inputs = getActionInputs();
+
+      expect(inputs.size_thresholds).toBe('{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}');
+      expect(inputs.enable_directory_labeling).toBe('true');
+      expect(inputs.language).toBeUndefined();
+    });
+
+    it('should preserve an explicit language input', () => {
+      vi.mocked(core.getInput).mockImplementation((name: string) => (name === 'language' ? 'ja' : ''));
+
+      expect(getActionInputs().language).toBe('ja');
+    });
+
     it('should use provided values over defaults', () => {
       const mockGetInput = vi.mocked(core.getInput);
       mockGetInput.mockImplementation((name: string) => {

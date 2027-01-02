@@ -40246,7 +40246,7 @@ function getActionInputs() {
         pr_files_limit: actions_io_getInput('pr_files_limit', '50'),
         pr_files_limit_enabled: actions_io_getInput('pr_files_limit_enabled', 'true'),
         size_enabled: actions_io_getInput('size_enabled', 'true'),
-        size_thresholds: actions_io_getInput('size_thresholds', '{"small": 100, "medium": 500, "large": 1000}'),
+        size_thresholds: actions_io_getInput('size_thresholds', '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}'),
         category_enabled: actions_io_getInput('category_enabled', 'true'),
         risk_enabled: actions_io_getInput('risk_enabled', 'true'),
         large_files_label: actions_io_getInput('large_files_label', VIOLATION_LABELS.largeFiles),
@@ -40260,11 +40260,11 @@ function getActionInputs() {
         fail_on_pr_size: actions_io_getInput('fail_on_pr_size', ''),
         enable_summary: actions_io_getInput('enable_summary', 'true'),
         additional_exclude_patterns: actions_io_getInput('additional_exclude_patterns', ''),
-        enable_directory_labeling: actions_io_getInput('enable_directory_labeling', 'false'),
+        enable_directory_labeling: actions_io_getInput('enable_directory_labeling', 'true'),
         directory_labeler_config_path: actions_io_getInput('directory_labeler_config_path', '.github/directory-labeler.yml'),
         max_labels: actions_io_getInput('max_labels', '10'),
         use_default_excludes: actions_io_getInput('use_default_excludes', 'true'),
-        language: actions_io_getInput('language', 'en'),
+        language: core.getInput('language') || undefined,
     };
 }
 function setActionOutputs(outputs) {
