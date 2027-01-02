@@ -7,7 +7,7 @@
   },
   "category": {
     "tests": "Category: Tests",
-    "ciCd": "Category: CI/CD",
+    "ci-cd": "Category: CI/CD",
     "documentation": "Category: Documentation",
     "config": "Category: Configuration",
     "spec": "Category: Specification",

@@ -151,6 +151,15 @@ describe('i18n Core Functions', () => {
       expect(result).toBeTruthy();
     });
 
+    it('resolves the CI/CD category translation without a display name (English)', () => {
+      expect(getLabelDisplayName('category/ci-cd', [{ label: 'category/ci-cd' }])).toBe('Category: CI/CD');
+    });
+
+    it('resolves the CI/CD category translation without a display name (Japanese)', () => {
+      changeLanguage('ja');
+      expect(getLabelDisplayName('category/ci-cd', [{ label: 'category/ci-cd' }])).toBe('カテゴリ: CI/CD');
+    });
+
     it('should return label name if no display_name and no translation', () => {
       const category: CategoryConfig = {
         label: 'category/custom',
