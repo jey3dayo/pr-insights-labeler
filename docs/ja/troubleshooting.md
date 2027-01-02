@@ -93,7 +93,7 @@ jobs:
 ### 関連情報
 
 - [高度な使用例の「フォークPRの取り扱い」](advanced-usage.md#フォークprの取り扱い)
-- [設定ガイドの入力パラメーター（英語）](../en/configuration.md#input-parameters)
+- [設定ガイドの入力パラメータ（英語）](../en/configuration.md#input-parameters)
 
 ## ラベルが付かない
 
@@ -119,7 +119,7 @@ PR Insights Labeler は正常に終了しますが、PR にラベルが付きま
 
 ラベル種別とラベル名は[ラベルルール](labeling-rules.md#ラベル種別一覧)、カテゴリの一覧は[カテゴリガイド（英語）](../en/categories.md#default-categories)を参照してください。
 
-### 確認方法
+#### 確認方法
 
 ラベルを作成したら、次の 3 か所を確認します。
 
@@ -275,7 +275,7 @@ GitHub Actions のサマリーに PR Insights Labeler の解析結果が表示�
 
 1. `enable_summary` が `"false"` になっている
 2. サマリーが GitHub の上限（1 MiB）を超えている
-3. サマリーの書き込み前または書き込み中に処理が失敗した。なお、出力が有効ならドラフト PR でも解析をスキップした旨が表示されます
+3. サマリーの書き込み前または書き込み中に処理が失敗しました。なお、出力が有効ならドラフト PR でも解析をスキップした旨が表示されます
 
 ### 対処方法
 
@@ -373,12 +373,12 @@ pnpm test
 
 ### よくある問題のチェックリスト
 
-- [ ] 必要な権限（`pull-requests: write`、`issues: write`、`contents: read`）がある
-- [ ] 必要なラベルがリポジトリにある
-- [ ] `skip_draft_pr` の設定が意図どおりになっている
-- [ ] 既定の除外パターンを確認した
-- [ ] ワークフローの構文に誤りがない
-- [ ] GitHub Actions のサマリー出力が有効になっている
+- [ ] 必要な権限（`pull-requests: write`、`issues: write`、`contents: read`）があります
+- [ ] 必要なラベルがリポジトリにあります
+- [ ] `skip_draft_pr` の設定が意図どおりになっています
+- [ ] 既定の除外パターンを確認しました
+- [ ] ワークフローの構文に誤りがありません
+- [ ] GitHub Actions のサマリー出力が有効になっています
 
 ## 問い合わせ
 
@@ -409,6 +409,6 @@ pnpm test
 
 ## 関連ドキュメント
 
-- [設定ガイド（英語）](../en/configuration.md) - 入力パラメーターの一覧
+- [設定ガイド（英語）](../en/configuration.md) - 入力パラメータの一覧
 - [高度な使用例](advanced-usage.md) - 実際の運用例と応用設定
 - [README](../../README.ja.md) - 概要とクイックスタート

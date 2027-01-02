@@ -149,7 +149,7 @@ Assess the potential impact and safety of PR changes:
 
 See [Risk Label Details](docs/en/configuration.md#risk-labels) for complete evaluation logic and FAQ.
 
-### Violation Labels
+### Policy Violation Labels
 
 When limits exceeded:
 

@@ -257,23 +257,25 @@ jobs:
 
 ## サマリー専用モード
 
-ラベル付与やコメント投稿を行わず、GitHub Actions Summary へのレポート出力だけを行う構成です。
+PR のラベルとコメントを更新せず、GitHub Actions Summary で解析結果を確認する構成です。
 
 ### 例: 読み取り専用の分析
 
-違反ラベルを含むすべてのラベルとコメントへの書き込みを止めるには、`pull_request` で checkout する PR の head にある `.github/pr-labeler.yml` に次の設定を追加します。
+`pull_request` ワークフローでは、PR の head にある `.github/pr-labeler.yml` に次の設定を追加します。`pull_request_target` と `workflow_dispatch` では、PR の base コミット（base SHA がない場合はデフォルトブランチ）から設定を読み込みます。
 
 ```yaml
 runtime:
   dry_run: true
 ```
 
+Summary には、選択予定のラベルとその理由がディレクトリラベルを含めて表示されます。ドライランでは、`comment_on_pr: "always"` の場合でも既存のラベルとコメントは変更されません。設定ファイルがない、または無効な場合にトークンが PR に書き込めないよう、ワークフローの権限は読み取り専用にしてください。
+
 ```yaml
 name: PR Analysis (Summary Only)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   analyze:
@@ -290,16 +292,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
-          # 分析ラベルとディレクトリラベルを無効化
-          size_enabled: "false"
-          category_enabled: "false"
-          risk_enabled: "false"
-          enable_directory_labeling: "false"
-
-          # コメントを無効化
-          comment_on_pr: "never"
-
-          # Summaryのみ出力
+          enable_directory_labeling: "true"
           enable_summary: "true"
 ```
 

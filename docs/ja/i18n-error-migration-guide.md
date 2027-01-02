@@ -539,4 +539,4 @@ const error = createFileSystemError(path, 'notFound');
 
 - [API.md - エラーファクトリー i18n 統合](./API.md#-エラーファクトリーの多言語化-i18n-integration)
 - [src/errors/factories.ts](../../src/errors/factories.ts) - エラーファクトリーの実装
-- [**tests**/error-factories-i18n.test.ts](../../__tests__/error-factories-i18n.test.ts) - i18n テストの実装例
+- [\_\_tests\_\_/error-factories-i18n.test.ts](../../__tests__/error-factories-i18n.test.ts) - i18n テストの実装例
