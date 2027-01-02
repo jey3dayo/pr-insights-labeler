@@ -122,7 +122,7 @@ jobs:
             echo "No markdown files changed"
           fi
 
-          # docs-onlyの判定（Markdownファイルのみの変更）
+          # docs-onlyの判定（Markdownファイルと docs/ 配下のみの変更。docs/ 配下の非 Markdown も docs-only になる）
           if [[ -n "$changed_files" && -z "$code_files" ]]; then
             echo "docs-only=true" >> "$GITHUB_OUTPUT"
             echo "This is a docs-only change"
@@ -141,7 +141,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.6.2
+        uses: jdx/mise-action@v5.7.0
         with:
           install: true
           cache: true
@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.6.2
+        uses: jdx/mise-action@v5.7.0
         with:
           install: false
 
@@ -197,14 +197,6 @@ jobs:
           key: eslint-${{ runner.os }}-${{ hashFiles('eslint.config.js', 'package.json') }}
           restore-keys: |
             eslint-${{ runner.os }}-
-
-      - name: Restore TypeScript cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .tsbuildinfo
-          key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
-          restore-keys: |
-            tsbuildinfo-${{ runner.os }}-
 
       - name: Run linting
         run: |
@@ -265,14 +257,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Restore TypeScript cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .tsbuildinfo
-          key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
-          restore-keys: |
-            tsbuildinfo-${{ runner.os }}-
-
       - name: Run integration tests
         run: |
           echo "## 🔬 Integration Tests (Node ${{ matrix.node-version }})" >> "$GITHUB_STEP_SUMMARY"
@@ -288,27 +272,24 @@ jobs:
           echo "## 📦 Verify dist/ Build" >> "$GITHUB_STEP_SUMMARY"
 
           # 既存のdist/をバックアップ
-          cp -r dist/ dist-backup/
+          cp -R dist/ dist-backup/
 
           # 再ビルド
           pnpm build
 
           # 差分チェック（環境依存の生成物は除外）
           # - *.map: ソースマップは環境によりパスが変わることがある
-          # - *.d.ts, *.d.ts.map: 型定義とそのマップも環境依存の差分が出やすい
           if diff -r \
             -x "*.map" \
-            -x "*.d.ts" \
-            -x "*.d.ts.map" \
             dist/ dist-backup/ > /dev/null 2>&1; then
             echo "✅ dist/ is up to date" >> "$GITHUB_STEP_SUMMARY"
           else
             {
               echo "⚠️ dist/ differs from committed version"
               echo "Run \`pnpm build\` and commit the changes"
-              echo "(non-deterministic files are excluded: *.map, *.d.ts, *.d.ts.map)"
+              echo "(non-deterministic files are excluded: *.map)"
             } >> "$GITHUB_STEP_SUMMARY"
-            diff -r -x "*.map" -x "*.d.ts" -x "*.d.ts.map" dist/ dist-backup/ || true
+            diff -r -x "*.map" dist/ dist-backup/ || true
             exit 1
           fi
 

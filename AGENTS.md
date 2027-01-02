@@ -20,9 +20,8 @@ GitHub Action で PR にサイズ・カテゴリ・リスクのラベルを自�
 実装完了後、必ず以下を実行してすべて成功することを確認：
 
 ```bash
-pnpm lint        # コード品質チェック（ESLint + 型 + Prettier + knip）
-pnpm type-check  # TypeScript型チェック
-pnpm test        # 自動テスト実行
+pnpm lint        # コード品質チェック（ESLint + 型 + Prettier + knip。type-check を含む）
+pnpm test:vitest # 自動テスト実行（pnpm test は lint 全体も実行する）
 pnpm build       # ビルド成功確認
 ```
 

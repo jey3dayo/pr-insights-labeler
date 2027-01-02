@@ -103,7 +103,7 @@ PR Insights Labeler runs successfully but labels are not applied to the PR.
 
 ### Cause
 
-Missing repository labels or insufficient workflow permissions can prevent labels from being applied. The built-in labeling step passes label names directly to GitHub, and with `labels.create_missing: false` missing labels are skipped in both labeling paths. [Label Auto-Creation](labeling-rules.md#label-auto-creation)
+Missing repository labels or insufficient workflow permissions can prevent labels from being applied. The built-in labeling step passes label names directly to GitHub, and with `labels.create_missing: false` missing labels are skipped in both labeling paths (existing labels are still applied). [Label Auto-Creation](labeling-rules.md#label-auto-creation)
 
 ### Solutions
 
@@ -359,8 +359,8 @@ pnpm install
 # Build the action
 pnpm build
 
-# Run tests
-pnpm test
+# Run tests (pnpm test also runs lint)
+pnpm test:vitest
 ```
 
 ### Check Repository Settings

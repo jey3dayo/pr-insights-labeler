@@ -14,7 +14,7 @@
 # @v2 も .github/workflows/actions.lock で commit 固定される。リリースで v2 を
 # 動かしたら `mise run actions-lock:relock` で lock を現在の @v2 に進めること
 # （`--no-narrow` 付きの通常 generate は partial ref の locked commit を維持する。
-# `--verify` だけでは不足。gh-actions-lock v0.4.0 の ref-moved 参照）。
+# `--verify` だけでは不足。gh-actions-lock の版は mise.toml を正典とする）。
 name: Released Action Check
 
 on:

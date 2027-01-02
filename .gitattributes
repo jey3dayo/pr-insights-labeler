@@ -2,8 +2,5 @@
 dist/**/*.js    linguist-generated
 dist/**/*.map   linguist-generated
 
-# Generated type definitions
-dist/**/*.d.ts  linguist-generated
-
 # Generated license summary
 dist/licenses.txt linguist-generated

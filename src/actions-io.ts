@@ -38,7 +38,7 @@ export interface ActionInputs {
   directory_labeler_config_path: string;
   max_labels: string;
   use_default_excludes: string;
-  language: string;
+  language: string | undefined;
 }
 
 export interface ActionOutputs {
@@ -93,7 +93,7 @@ export function getActionInputs(): ActionInputs {
     pr_files_limit: getInput('pr_files_limit', '50'),
     pr_files_limit_enabled: getInput('pr_files_limit_enabled', 'true'),
     size_enabled: getInput('size_enabled', 'true'),
-    size_thresholds: getInput('size_thresholds', '{"small": 100, "medium": 500, "large": 1000}'),
+    size_thresholds: getInput('size_thresholds', '{"small": 200, "medium": 500, "large": 1000, "xlarge": 3000}'),
     category_enabled: getInput('category_enabled', 'true'),
     risk_enabled: getInput('risk_enabled', 'true'),
     large_files_label: getInput('large_files_label', VIOLATION_LABELS.largeFiles),
@@ -107,11 +107,11 @@ export function getActionInputs(): ActionInputs {
     fail_on_pr_size: getInput('fail_on_pr_size', ''),
     enable_summary: getInput('enable_summary', 'true'),
     additional_exclude_patterns: getInput('additional_exclude_patterns', ''),
-    enable_directory_labeling: getInput('enable_directory_labeling', 'false'),
+    enable_directory_labeling: getInput('enable_directory_labeling', 'true'),
     directory_labeler_config_path: getInput('directory_labeler_config_path', '.github/directory-labeler.yml'),
     max_labels: getInput('max_labels', '10'),
     use_default_excludes: getInput('use_default_excludes', 'true'),
-    language: getInput('language', 'en'),
+    language: core.getInput('language') || undefined,
   };
 }
 

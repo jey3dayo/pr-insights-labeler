@@ -103,7 +103,7 @@ PR Insights Labeler は正常に終了しますが、PR にラベルが付きま
 
 ### 原因
 
-組み込みのラベル付与処理は、ラベル名をそのまま GitHub に渡します。`labels.create_missing: false` の場合は両方のラベル付与経路で不足ラベルがスキップされます。リポジトリにラベルがない場合や、ワークフローの権限が足りない場合は、ラベルが付かないことがあります。詳しくは[ラベル自動作成](labeling-rules.md#ラベル自動作成)を参照してください。
+組み込みのラベル付与処理は、ラベル名をそのまま GitHub に渡します。`labels.create_missing: false` の場合は両方のラベル付与経路で不足ラベルがスキップされます（既存のラベルは適用されます）。リポジトリにラベルがない場合や、ワークフローの権限が足りない場合は、ラベルが付かないことがあります。詳しくは[ラベル自動作成](labeling-rules.md#ラベル自動作成)を参照してください。
 
 ### 対処方法
 
@@ -359,8 +359,8 @@ pnpm install
 # Build the action
 pnpm build
 
-# Run tests
-pnpm test
+# Run tests (pnpm test also runs lint)
+pnpm test:vitest
 ```
 
 ### リポジトリの設定を確認する

@@ -12,7 +12,6 @@ coverage/
 
 # Test fixtures (intentional syntax errors)
 __tests__/fixtures/
-__tests__/__tests__/
 
 # Caches
 .eslintcache
@@ -30,9 +29,6 @@ __tests__/__tests__/
 sessions/
 sessions/**
 
-# Specify
-.specify/templates/
-
 # Package managers
 pnpm-lock.yaml
 package-lock.json
@@ -46,6 +42,3 @@ README.ja.md
 docs/en/categories.md
 docs/en/configuration.md
 docs/ja/documentation-guidelines.md
-
-# Other
-licenses.txt

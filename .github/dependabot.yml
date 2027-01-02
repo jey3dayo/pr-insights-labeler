@@ -13,7 +13,8 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      # .ncurc.cjs の reject と同じ固定（typescript は v5、p-limit は v3）
+      # Dependabot はメジャー更新のみ ignore（typescript >= 6、p-limit >= 4）。
+      # .ncurc.cjs は typescript / p-limit の全更新を reject する
       - dependency-name: "typescript"
         versions: [">= 6.0.0"]
       - dependency-name: "p-limit"

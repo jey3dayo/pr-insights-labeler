@@ -459,7 +459,7 @@ create_release() {
   # Generate full release notes following .github/RELEASE_TEMPLATE.md format
   local test_count
   # Try to extract test count with improved pattern matching
-  test_count=$(pnpm test:vitest 2>&1 | awk '/passed/ {for(i=1;i<=NF;i++) if($(i+1)=="passed") {print $i; exit}}')
+  test_count=$(pnpm test:vitest 2>&1 | awk '$1 == "Tests" {for(i=1;i<=NF;i++) if($(i+1)=="passed") {print $i; exit}}')
   # Fallback to descriptive message if extraction fails
   test_count=${test_count:-"N/A (check failed)"}
 
@@ -474,7 +474,7 @@ $changelog_content
 
 ## 📊 Quality Metrics
 
-- ✅ ${test_count:-769} tests passing
+- ✅ ${test_count} tests passing
 - ✅ 0 ESLint errors/warnings
 - ✅ 0 TypeScript type errors
 - ✅ Build successful
@@ -494,7 +494,7 @@ $changelog_content
 
 ## 📊 Quality Metrics
 
-- ✅ ${test_count:-769} tests passing
+- ✅ ${test_count} tests passing
 - ✅ 0 ESLint errors/warnings
 - ✅ 0 TypeScript type errors
 - ✅ Build successful
