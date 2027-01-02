@@ -223,22 +223,16 @@ PR の変更内容から、潜在的な影響度と安全性を評価します�
 コントリビューションを歓迎します。変更を送る際は、次の点をご確認ください。
 
 1. 大きな変更を行う前に Issue を作成してください
-2. プッシュ前にローカルで品質チェックを実行してください（`mise run ci` または `pnpm lint && pnpm test && pnpm build`）。Git フックは lefthook で管理され、`mise install` 後の `pnpm install` で導入されます
+2. プッシュ前にローカルで品質チェックを実行してください（`mise run ci` は自動修正を含む format、lint、test、build、docs チェックを実行する完全ゲートです。自動修正と docs チェックなしの簡易形は `pnpm test && pnpm build` で、`pnpm test` は `pnpm lint` を含みます）。Git フックは lefthook で管理され、`mise install` 後の `pnpm install` で導入されます
 3. 既存のコードスタイルに合わせて実装してください
 
 開発ルール・PR ワークフロー・リリース手順の詳細は [AGENTS.md](AGENTS.md) を参照してください。
 
 ### メンテナー向け: リリース手順
 
-リリースには自動リリーススクリプトを使用します。
+リリースには `/release` スキルを推奨します。パッチリリースの場合は `/release patch` を使います。
 
-```bash
-# 対話的リリース（バージョンを選択して実行）
-mise run release
-
-# または直接実行
-bash scripts/release.sh
-```
+ターミナルで対話的にバージョンを選ぶ場合は、`mise run release` または `bash scripts/release.sh` を実行します。
 
 リリース種別、自動で実行される処理、リリース前チェックリストは[リリース手順](docs/ja/release-process.md#自動化リリース推奨)を参照してください。
 

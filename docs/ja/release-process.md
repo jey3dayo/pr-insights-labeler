@@ -79,33 +79,9 @@ PR Insights Labeler の新バージョンをリリースするための手順書
 
 ### 1. コード品質
 
-- [ ] すべてのテストが成功しています（`pnpm test`）
+- [ ] `pnpm test` が成功し、Lint の警告もありません
 
-  ```bash
-  pnpm test
-  # 期待: All tests passed
-  ```
-
-- [ ] 型チェックにエラーがありません（`pnpm type-check`）
-
-  ```bash
-  pnpm type-check
-  # 期待: No errors
-  ```
-
-- [ ] Lint エラーや警告がありません（`pnpm lint`）
-
-  ```bash
-  pnpm lint
-  # 期待: No errors or warnings
-  ```
-
-- [ ] フォーマットが適用されています（`pnpm prettier`）
-
-  ```bash
-  pnpm prettier
-  # 期待: All matched files use Prettier code style!
-  ```
+  `pnpm test` は Vitest と `pnpm lint`（ESLint、型チェック、Prettier、knip）を実行します。
 
 ### 2. ビルド
 
@@ -258,15 +234,9 @@ git push origin main
 
 ### 自動化スクリプトを使う場合
 
-`scripts/release.sh` を使用すると、テンプレートに沿ったリリースノートが自動で生成されます。
+リリースには[自動化リリース（推奨）](#自動化リリース推奨)で説明する `/release` スキルを推奨します。
 
-```bash
-# インタラクティブリリース（推奨）
-./scripts/release.sh
-
-# または /release コマンド
-/release patch
-```
+ターミナルで対話的にバージョンを選ぶ場合は、`mise run release` または `bash scripts/release.sh` を実行します。スクリプトはテンプレートに沿ってリリースノートを生成します。
 
 ### Web UI で手動作成する場合
 

@@ -359,8 +359,8 @@ pnpm install
 # Build the action
 pnpm build
 
-# Run tests
-pnpm test
+# Run tests (pnpm test also runs lint)
+pnpm test:vitest
 ```
 
 ### リポジトリの設定を確認する
