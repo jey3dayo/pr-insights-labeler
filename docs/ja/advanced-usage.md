@@ -314,10 +314,8 @@ jobs:
 # .github/pr-labeler.yml (例の抜粋)
 language: ja
 
-size:
-  thresholds:
-    small: 50
-    medium: 200
+# サイズのしきい値は action 入力の size_thresholds で指定します
+# （YAML の size.thresholds は実行時に action 入力で上書きされます）
 
 categories:
   - label: "category/tests"
@@ -329,6 +327,7 @@ categories:
       ja: "テストファイル"
 
 labels:
+  # 不足ラベルを自動作成する（false では作成せずスキップし、既存ラベルは適用する）
   create_missing: true
   namespace_policies:
     "size/*": replace
