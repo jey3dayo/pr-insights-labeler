@@ -7,7 +7,7 @@ version: 1
 options:
   # 隠しファイル/ディレクトリ（.github等）をマッチ対象に含める
   dot: true
-  # 大文字小文字を区別しない（Windows互換性）
+  # 大文字小文字を区別する（true で区別しない。既定: false）
   nocase: false
   # ベース名のみマッチを有効にする
   matchBase: false

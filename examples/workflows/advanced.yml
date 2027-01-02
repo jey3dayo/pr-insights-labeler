@@ -103,7 +103,7 @@ jobs:
           # Uncomment to fail if too many files changed
           # fail_on_too_many_files: "true"
 
-          # Uncomment to fail if PR size exceeds threshold
+          # Uncomment to fail if PR size meets or exceeds threshold
           # Options: small, medium, large, xlarge, xxlarge
           # fail_on_pr_size: "xlarge"
 

@@ -122,7 +122,7 @@ jobs:
             echo "No markdown files changed"
           fi
 
-          # docs-onlyの判定（Markdownファイルのみの変更）
+          # docs-onlyの判定（Markdownファイルと docs/ 配下のみの変更。docs/ 配下の非 Markdown も docs-only になる）
           if [[ -n "$changed_files" && -z "$code_files" ]]; then
             echo "docs-only=true" >> "$GITHUB_OUTPUT"
             echo "This is a docs-only change"
@@ -288,7 +288,7 @@ jobs:
           echo "## 📦 Verify dist/ Build" >> "$GITHUB_STEP_SUMMARY"
 
           # 既存のdist/をバックアップ
-          cp -r dist/ dist-backup/
+          cp -R dist/ dist-backup/
 
           # 再ビルド
           pnpm build

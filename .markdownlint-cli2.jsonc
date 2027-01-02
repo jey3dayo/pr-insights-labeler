@@ -36,7 +36,7 @@
 
     // MD033: インラインHTML要素を許可
     // Claudeコマンドファイルで使用されるカスタムタグ
-    // README.md/README.ja.mdのアンカータグ（後方互換性）
+    // docs/ja/API.md の <a name> アンカータグ（後方互換性）
     "MD033": {
       "allowed_elements": [
         "a",

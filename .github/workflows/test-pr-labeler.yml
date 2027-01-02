@@ -164,5 +164,6 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           pr_number: ${{ inputs.pr_number }}
-          # Only required parameter - all others use defaults
+          # Minimal configuration: github_token is the only required input;
+          # enable_summary is optional (default true) and set explicitly here
           enable_summary: "true"
