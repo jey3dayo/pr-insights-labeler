@@ -198,14 +198,6 @@ jobs:
           restore-keys: |
             eslint-${{ runner.os }}-
 
-      - name: Restore TypeScript cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .tsbuildinfo
-          key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
-          restore-keys: |
-            tsbuildinfo-${{ runner.os }}-
-
       - name: Run linting
         run: |
           echo "## 🔍 Code Linting" >> "$GITHUB_STEP_SUMMARY"
@@ -265,14 +257,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Restore TypeScript cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .tsbuildinfo
-          key: tsbuildinfo-${{ runner.os }}-${{ hashFiles('tsconfig.json') }}
-          restore-keys: |
-            tsbuildinfo-${{ runner.os }}-
-
       - name: Run integration tests
         run: |
           echo "## 🔬 Integration Tests (Node ${{ matrix.node-version }})" >> "$GITHUB_STEP_SUMMARY"
@@ -288,7 +272,7 @@ jobs:
           echo "## 📦 Verify dist/ Build" >> "$GITHUB_STEP_SUMMARY"
 
           # 既存のdist/をバックアップ
-          cp -r dist/ dist-backup/
+          cp -R dist/ dist-backup/
 
           # 再ビルド
           pnpm build
